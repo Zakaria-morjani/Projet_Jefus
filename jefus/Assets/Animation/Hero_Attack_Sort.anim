@@ -24,7 +24,7 @@ AnimationClip:
       value: {fileID: 953470455, guid: 6af4ae92b228b164dbce4150684de23c, type: 3}
     - time: 0.2
       value: {fileID: 662683756, guid: 6af4ae92b228b164dbce4150684de23c, type: 3}
-    - time: 0.5
+    - time: 0.4
       value: {fileID: -990446855, guid: 6af4ae92b228b164dbce4150684de23c, type: 3}
     attribute: m_Sprite
     path: 
@@ -56,7 +56,7 @@ AnimationClip:
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.6
+    m_StopTime: 0.5
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
