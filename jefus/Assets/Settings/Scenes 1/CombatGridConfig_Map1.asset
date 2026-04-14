@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a723849706371246bf3fcad961770d2, type: 3}
+  m_Name: CombatGridConfig_Map1
+  m_EditorClassIdentifier: 
+  heroStartCell: {x: 2, y: 2}
+  monsterStartCell: {x: 8, y: 8}
+  bonusTiles:
+  - cell: {x: 10, y: 6}
+    type: 0
+    value: 2
+  - cell: {x: 3, y: 3}
+    type: 1
+    value: 3
+  - cell: {x: 5, y: 15}
+    type: 2
+    value: 2
