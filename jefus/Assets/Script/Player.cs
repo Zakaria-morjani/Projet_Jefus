@@ -1,22 +1,9 @@
-﻿using System;
-using UnityEngine;
-using UnityEngine.InputSystem;
+﻿using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D))]
-[RequireComponent(typeof(PlayerInput))]
 public class Player : Entity
 {
     private bool isMyTurn = false;
-    private Vector2 moveInput;
-
-    private Rigidbody2D rb;
-
-    public float speed = 5f;
-
-    void Start()
-    {
-        rb = GetComponent<Rigidbody2D>();
-    }
+    public float cellSize = 1f;
 
     public override void StartTurn()
     {
@@ -24,31 +11,43 @@ public class Player : Entity
         isMyTurn = true;
     }
 
-    void FixedUpdate()
+    void Update()
     {
         if (!isMyTurn) return;
 
-        rb.MovePosition(rb.position + moveInput * speed * Time.fixedDeltaTime);
+        if (Input.GetMouseButtonDown(0))
+        {
+            Vector2 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+
+            // Snap à la grille
+            Vector2 targetCell = new Vector2(
+                Mathf.Round(mouseWorld.x / cellSize) * cellSize,
+                Mathf.Round(mouseWorld.y / cellSize) * cellSize
+            );
+
+            MoveToCell(targetCell);
+        }
     }
 
-    // 🎮 déplacement WASD
-    public void OnMove(InputValue value)
+    void MoveToCell(Vector2 targetPos)
     {
-        if (!isMyTurn) return;
+        Vector2 diff = targetPos - (Vector2)transform.position;
 
-        moveInput = value.Get<Vector2>();
+        // Seulement cases adjacentes
+        if (Mathf.Abs(diff.x) + Mathf.Abs(diff.y) > cellSize * 1.5f)
+        {
+            print("Case trop loin !");
+            return;
+        }
+
+        transform.position = targetPos;
+        print("Joueur déplacé en " + targetPos);
     }
 
-    // 🔚 fin du tour
-    public void OnJump() 
+    public void EndTurn()
     {
         if (!isMyTurn) return;
-
-        print("Fin du tour joueur");
-
         isMyTurn = false;
-        moveInput = Vector2.zero;
-
         CombatManager.Instance.EndPlayerTurn();
     }
 }

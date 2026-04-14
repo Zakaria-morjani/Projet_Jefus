@@ -18,6 +18,12 @@ public class UIManager : MonoBehaviour
         turnText.gameObject.SetActive(true);
     }
 
+    public void ShowEnemyTurn()
+    {
+        turnText.text = "TOUR DU MONSTRE";
+        turnText.gameObject.SetActive(true);
+    }
+
     public void HideTurn()
     {
         turnText.gameObject.SetActive(false);
