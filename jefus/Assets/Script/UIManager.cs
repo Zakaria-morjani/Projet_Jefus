@@ -5,27 +5,31 @@ public class UIManager : MonoBehaviour
 {
     public static UIManager Instance;
 
-    public TextMeshProUGUI turnText;
+    public TextMeshProUGUI turnTextPlayer;
+    public TextMeshProUGUI turnTextEnemy;
 
     void Awake()
     {
         Instance = this;
+        turnTextPlayer.gameObject.SetActive(false);
+        turnTextEnemy.gameObject.SetActive(false);
     }
 
     public void ShowPlayerTurn()
     {
-        turnText.text = "TOUR DU JOUEUR";
-        turnText.gameObject.SetActive(true);
+        turnTextEnemy.gameObject.SetActive(false);
+        turnTextPlayer.gameObject.SetActive(true);
     }
 
     public void ShowEnemyTurn()
     {
-        turnText.text = "TOUR DU MONSTRE";
-        turnText.gameObject.SetActive(true);
+        turnTextPlayer.gameObject.SetActive(false);
+        turnTextEnemy.gameObject.SetActive(true);
     }
 
     public void HideTurn()
     {
-        turnText.gameObject.SetActive(false);
+        turnTextPlayer.gameObject.SetActive(false);
+        turnTextEnemy.gameObject.SetActive(false);
     }
 }

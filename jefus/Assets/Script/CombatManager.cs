@@ -30,22 +30,13 @@ public class CombatManager : MonoBehaviour
     void StartEnemyTurn()
     {
         print("=== TOUR MONSTRE ===");
-        UIManager.Instance.ShowEnemyTurn(); // 👈 au lieu de HideTurn()
+        UIManager.Instance.ShowEnemyTurn();
         enemy.StartTurn();
     }
 
     public void EndPlayerTurn()
     {
         StartEnemyTurn();
-    }
-
-    void StartEnemyTurn()
-    {
-        print("=== TOUR MONSTRE ===");
-
-        UIManager.Instance.HideTurn(); // 👈 disparaît
-
-        enemy.StartTurn();
     }
 
     public void EndEnemyTurn()
