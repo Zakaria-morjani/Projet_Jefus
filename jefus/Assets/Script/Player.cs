@@ -27,6 +27,12 @@ public class Player : Entity
 
             MoveToCell(targetCell);
         }
+
+        // Touche ESPACE pour passer le tour (temporaire, sera remplacé par le bouton HUD)
+        if (Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            EndTurn();
+        }
     }
 
     void MoveToCell(Vector2 targetPos)
@@ -41,6 +47,9 @@ public class Player : Entity
 
         transform.position = targetPos;
         print("Joueur déplacé en " + targetPos);
+
+        // Dès que le joueur bouge, son tour se termine → ennemi joue
+        EndTurn();
     }
 
     public void EndTurn()
