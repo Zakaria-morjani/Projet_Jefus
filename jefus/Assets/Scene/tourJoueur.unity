@@ -1014,7 +1014,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37b6297a4f11b0e4890ac13ad76861dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  turnText: {fileID: 409466251}
+  turnTextPlayer: {fileID: 760129068}
+  turnTextEnemy: {fileID: 409466251}
 --- !u!4 &1353873703
 Transform:
   m_ObjectHideFlags: 0

@@ -20,7 +20,6 @@ public class Player : Entity
         {
             Vector2 mouseWorld = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
 
-            // Snap à la grille
             Vector2 targetCell = new Vector2(
                 Mathf.Round(mouseWorld.x / cellSize) * cellSize,
                 Mathf.Round(mouseWorld.y / cellSize) * cellSize
@@ -34,7 +33,6 @@ public class Player : Entity
     {
         Vector2 diff = targetPos - (Vector2)transform.position;
 
-        // Seulement cases adjacentes
         if (Mathf.Abs(diff.x) + Mathf.Abs(diff.y) > cellSize * 1.5f)
         {
             print("Case trop loin !");
