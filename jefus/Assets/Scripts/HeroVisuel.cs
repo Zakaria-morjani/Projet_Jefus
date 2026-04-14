@@ -122,6 +122,19 @@ public class HeroVisual : MonoBehaviour
     }
 
     // ─────────────────────────────────────────
+    // PLACEMENT LOGIQUE (sans bouger le transform)
+    // Appelé par CombatManager qui gère lui-même
+    // la position monde via CombatGrid.CellToWorld()
+    // ─────────────────────────────────────────
+
+    public void SetCurrentCell(Vector2Int cell)
+    {
+        // Met à jour uniquement la case logique
+        // sans recalculer la position avec cellSize
+        currentCell = cell;
+    }
+
+    // ─────────────────────────────────────────
     // STATS
     // ─────────────────────────────────────────
 
