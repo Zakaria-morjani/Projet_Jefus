@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // CombatManager gère le démarrage et l'arrêt du mode combat.
-public class CombatManager : MonoBehaviour
+public class GridCombatManager : MonoBehaviour
 {
     [Header("Références")]
     [SerializeField] private CombatGrid combatGrid;
