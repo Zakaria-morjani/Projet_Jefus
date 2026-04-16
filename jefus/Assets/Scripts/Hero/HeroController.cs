@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PlayerController : MonoBehaviour
+public class HeroController : MonoBehaviour
 {
     public float moveSpeed = 5f;
     private Rigidbody2D rb;
