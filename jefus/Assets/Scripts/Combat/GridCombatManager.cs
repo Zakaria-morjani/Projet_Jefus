@@ -20,6 +20,13 @@ public class GridCombatManager : MonoBehaviour
     private void Start()
     {
         SetGridVisible(false);
+
+        // Cacher le HUD au démarrage
+        if (combatHUD != null)
+        {
+            combatHUD.SetActive(false);
+        }
+
     }
 
     private bool IsHeroNearOpp()
@@ -71,6 +78,12 @@ public class GridCombatManager : MonoBehaviour
         // Placer les personnages sur la grille
         PlaceHeroOnGrid();
         PlaceOppOnGrid();
+
+        // Étape 6 : Afficher l'interface de combat (HUD)
+        if (combatHUD != null)
+        {
+            combatHUD.SetActive(true);
+        }
 
         Debug.Log("Mode combat activé !");
     }
