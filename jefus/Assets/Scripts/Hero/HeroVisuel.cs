@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class HeroVisual : MonoBehaviour
 {
@@ -18,7 +17,11 @@ public class HeroVisual : MonoBehaviour
 
     void Start()
     {
-        animator = GetComponentInChildren<Animator>();
+        animator = GetComponent<Animator>();
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+        if (animator == null)
+            animator = GetComponentInParent<Animator>();
 
         if (animator == null)
             Debug.LogError("ANIMATOR INTROUVABLE !");
@@ -43,12 +46,23 @@ public class HeroVisual : MonoBehaviour
     }
 
     // ─────────────────────────────────────────
-    // ANIMATIONS
+    // PLACEMENT LOGIQUE (sans bouger le transform)
+    // Appelé par CombatManager qui gère lui-même
+    // la position monde via CombatGrid.CellToWorld()
     // ─────────────────────────────────────────
 
-    public void PlayWalk(bool IsWalking)
+    public void SetCurrentCell(Vector2Int cell)
     {
-        animator.SetBool("IsWalking", IsWalking);
+        currentCell = cell;
+    }
+
+    // ─────────────────────────────────────────
+    // ANIMATIONS — appelées par HeroController
+    // ─────────────────────────────────────────
+
+    public void PlayWalk(bool isWalking)
+    {
+        animator.SetBool("IsWalking", isWalking);
     }
 
     public void PlayAttack()
@@ -84,54 +98,6 @@ public class HeroVisual : MonoBehaviour
     public void PlayPause()
     {
         animator.SetBool("IsWalking", false);
-    }
-
-
-    // ─────────────────────────────────────────
-    // TEST TOUCHES — a supprimer apres les tests
-    // ─────────────────────────────────────────
-
-    void Update()
-    {
-        // Walk seulement quand W est tenu enfonce
-        if (Keyboard.current.wKey.wasPressedThisFrame)
-            PlayWalk(true);
-
-        if (Keyboard.current.wKey.wasReleasedThisFrame)
-            PlayWalk(false);  // retour a Pause automatiquement
-
-        // Attaque
-        if (Keyboard.current.aKey.wasPressedThisFrame)
-            PlayAttack();
-        
-        //Attack_Sort
-        if (Keyboard.current.sKey.wasPressedThisFrame)
-            PlayAttack_Sort();
-
-        // Die
-        if (Keyboard.current.dKey.wasPressedThisFrame)
-            PlayDie();
-
-        // Jump
-        if (Keyboard.current.jKey.wasPressedThisFrame)
-            PlayJump();
-
-        // Win
-        if (Keyboard.current.vKey.wasPressedThisFrame)
-            PlayWin();
-    }
-
-    // ─────────────────────────────────────────
-    // PLACEMENT LOGIQUE (sans bouger le transform)
-    // Appelé par CombatManager qui gère lui-même
-    // la position monde via CombatGrid.CellToWorld()
-    // ─────────────────────────────────────────
-
-    public void SetCurrentCell(Vector2Int cell)
-    {
-        // Met à jour uniquement la case logique
-        // sans recalculer la position avec cellSize
-        currentCell = cell;
     }
 
     // ─────────────────────────────────────────
