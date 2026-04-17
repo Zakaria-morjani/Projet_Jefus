@@ -16,6 +16,9 @@ public class GridCombatManager : MonoBehaviour
     // on la snappe sur le joueur avant de recalculer la grille
     [SerializeField] private CameraFollow cameraFollow;
 
+    // Système de déplacement sur la grille (BFS + clic)
+    [SerializeField] private MovementSystem movementSystem;
+
     // Est-ce qu'on est actuellement en mode combat ?
     private bool isInCombat = false;
 
@@ -75,6 +78,18 @@ public class GridCombatManager : MonoBehaviour
         // Étape 5 : placer le héros sur sa case de départ
         PlaceHeroOnGrid();
 
+        // Étape 6 : démarrer la phase de déplacement
+        // Le héros peut cliquer sur les cases bleues pour se déplacer
+        // GetComponentInChildren cherche sur l'objet ET ses enfants
+        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+        if (heroVisual == null)
+        {
+            Debug.LogError("[GridCombatManager] HeroVisual introuvable sur Hero ni ses enfants !");
+            return;
+        }
+        if (movementSystem != null)
+            movementSystem.StartMovementPhase(heroVisual);
+
         Debug.Log("Mode combat activé !");
     }
 
@@ -88,6 +103,10 @@ public class GridCombatManager : MonoBehaviour
         isInCombat = false;
 
         SetGridVisible(false);
+
+        // Arrêter le système de déplacement
+        if (movementSystem != null)
+            movementSystem.StopMovementPhase();
 
         // Réactiver le mouvement clavier
         HeroController heroController = heroObject.GetComponent<HeroController>();
@@ -154,7 +173,7 @@ public class GridCombatManager : MonoBehaviour
         // On utilise SetCurrentCell() et non PlaceOnCell() car
         // PlaceOnCell() recalculerait la position avec cellSize
         // ce qui déplacerait le héros au mauvais endroit
-        HeroVisual heroVisual = heroObject.GetComponent<HeroVisual>();
+        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         if (heroVisual != null)
             heroVisual.SetCurrentCell(startCell);
 

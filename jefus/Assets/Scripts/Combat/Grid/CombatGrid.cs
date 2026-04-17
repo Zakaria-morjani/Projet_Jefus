@@ -230,6 +230,20 @@ public class CombatGrid : MonoBehaviour
                coords.y >= 0 && coords.y < Height;
     }
 
+    // WorldToCell() convertit un clic souris (position monde) en coordonnées logiques de la grille.
+    // Retourne null si la position est hors de la grille.
+    // Utilisé par MovementSystem pour identifier la case cliquée.
+    public Vector2Int? WorldToCell(Vector3 worldPos)
+    {
+        Vector3Int tilemapCell = unityGrid.WorldToCell(worldPos);
+        Vector2Int logicalCell = new Vector2Int(
+            tilemapCell.x - gridOrigin.x,
+            tilemapCell.y - gridOrigin.y
+        );
+        if (!IsInBounds(logicalCell)) return null;
+        return logicalCell;
+    }
+
     // CellToWorld() convertit des coordonnées logiques (x,y)en position dans le monde Unity (Vector3).
     //
     // GetCellCenterWorld() retourne le CENTRE de la case (pas le coin bas-gauche), ce qu'on veut pour centrer les sprites des personnages sur leur case.
