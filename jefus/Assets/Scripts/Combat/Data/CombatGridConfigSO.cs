@@ -49,13 +49,23 @@ public enum BonusTileType
 [Serializable]
 public struct BonusTileDef
 {
-    [Tooltip("Coordonnées de la case bonus dans notre grille logique. " +
-             "Exemple : (3,4) = colonne 3, ligne 4 en partant du bas-gauche.")]
-    public Vector2Int cell;     // Position de la case dans la grille
+    // IMPORTANT : on stocke la position en coordonnées TILEMAP (fixes dans le monde),
+    // pas en coordonnées logiques de la grille.
+    // Pourquoi ? Parce que la grille se régénère centrée sur le joueur à chaque combat.
+    // Si on stockait (3,4) en logique, le bonus suivrait toujours le joueur.
+    // Avec les coordonnées tilemap, le bonus reste toujours au même endroit sur la map.
+    //
+    // Comment trouver les coordonnées tilemap d'une case dans Unity :
+    //   1. Clique sur l'objet Grid dans la Hierarchy
+    //   2. Dans la fenêtre Scene, survole la case voulue
+    //   3. En bas de la fenêtre Tile Palette, tu vois "X: Y:" → ce sont tes coordonnées
+    [Tooltip("Position FIXE de la case bonus sur la map (coordonnées tilemap Unity). " +
+             "Clique sur Grid dans la Hierarchy, survole la case dans Scene → note X et Y.")]
+    public Vector3Int tilemapCell; // Position fixe dans le monde (coordonnées tilemap)
 
     [Tooltip("Le type de bonus que cette case accorde au personnage qui marche dessus.")]
-    public BonusTileType type;  // Quel bonus (PM, PA ou dégâts)
+    public BonusTileType type;     // Quel bonus (PM, PA ou dégâts)
 
     [Tooltip("La quantité accordée. Exemple : 2 = +2 PM, 1 = +1 PA, 5 = +5 dégâts.")]
-    public int value;           // Combien de bonus
+    public int value;              // Combien de bonus
 }

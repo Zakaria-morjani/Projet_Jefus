@@ -135,8 +135,6 @@ public class CombatGrid : MonoBehaviour
     // DetectObstaclesFromTilemaps() parcourt chaque case de la grille et vérifie si un des tilemaps obstacles a une tuile à cet endroit. Si oui → la case devient un Obstacle.
     private void DetectObstaclesFromTilemaps()
     {
-        // Si aucun tilemap obstacle n'est assigné dans l'Inspector,
-        // on ne fait rien (pas d'erreur, juste pas d'obstacles auto)
         if (obstacleTilemaps == null || obstacleTilemaps.Length == 0)
             return;
 
@@ -155,6 +153,9 @@ public class CombatGrid : MonoBehaviour
                 // Vérifier chaque tilemap obstacle un par un
                 foreach (Tilemap tilemap in obstacleTilemaps)
                 {
+                    // Sécurité : ignorer les slots vides dans le tableau Inspector
+                    if (tilemap == null) continue;
+
                     // HasTile() retourne true s'il y a une tuile à cette position
                     if (tilemap.HasTile(tilemapCell))
                     {
@@ -163,8 +164,6 @@ public class CombatGrid : MonoBehaviour
                             new Vector2Int(x, y),
                             CellType.Obstacle
                         );
-                        // "break" = on arrête la boucle foreach dès qu'un
-                        // tilemap a une tuile ici. Inutile de vérifier les autres.
                         break;
                     }
                 }
@@ -173,23 +172,35 @@ public class CombatGrid : MonoBehaviour
     }
 
     // PlaceBonusTiles() lit la liste de bonus dans le SO et transforme les cases correspondantes en cases Bonus.
+    //
+    // Les bonus sont stockés en coordonnées TILEMAP (position fixe sur la map).
+    // On les convertit en coordonnées logiques (relatives à la grille) en soustrayant gridOrigin.
+    // Ainsi le bonus reste toujours au même endroit sur la map, peu importe où est le joueur.
     private void PlaceBonusTiles()
     {
         // On parcourt chaque bonus défini dans le ScriptableObject
         foreach (BonusTileDef bonus in config.bonusTiles)
         {
-            // Vérifier que la case existe bien dans la grille
-            // (protection contre une mauvaise config dans l'Inspector)
-            if (!IsInBounds(bonus.cell))
+            // Convertir les coordonnées tilemap fixes en coordonnées logiques de la grille.
+            // gridOrigin = coin bas-gauche de la grille dans la tilemap.
+            // Exemple : bonus à tilemap (10,5), gridOrigin (8,3) → logique (2,2)
+            Vector2Int logicalCoords = new Vector2Int(
+                bonus.tilemapCell.x - gridOrigin.x,
+                bonus.tilemapCell.y - gridOrigin.y
+            );
+
+            // Vérifier que cette case est visible dans la grille actuelle.
+            // Si le joueur est loin du bonus, il sera hors de la grille → on l'ignore.
+            if (!IsInBounds(logicalCoords))
             {
-                // LogWarning = message orange dans la Console (pas une erreur critique)
-                Debug.LogWarning($"Bonus ignoré : la case {bonus.cell} est hors de la grille.");
-                continue; // "continue" = passer au bonus suivant sans exécuter la suite
+                // Pas d'erreur — c'est normal si le joueur est loin du bonus
+                Debug.Log($"Bonus en ({bonus.tilemapCell.x},{bonus.tilemapCell.y}) hors de la grille actuelle, ignoré.");
+                continue;
             }
 
-            // Remplacer la case normale (ou obstacle) par une case bonus
-            cells[bonus.cell.x, bonus.cell.y] = new CombatCell(
-                bonus.cell,
+            // Remplacer la case normale par une case bonus
+            cells[logicalCoords.x, logicalCoords.y] = new CombatCell(
+                logicalCoords,
                 CellType.Bonus,
                 bonus.type,
                 bonus.value
