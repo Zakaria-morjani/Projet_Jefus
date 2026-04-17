@@ -10,6 +10,9 @@ public class GridCombatManager : MonoBehaviour
     [SerializeField] private CombatGridConfigSO config;
     [SerializeField] private CameraFollow cameraFollow;
 
+    [Header("UI")]
+    [SerializeField] private GameObject combatHUD;
+
     [Header("Proximité")]
     [SerializeField] private float combatTriggerDistance = 2f;
 
@@ -20,13 +23,8 @@ public class GridCombatManager : MonoBehaviour
     private void Start()
     {
         SetGridVisible(false);
-
-        // Cacher le HUD au démarrage
         if (combatHUD != null)
-        {
             combatHUD.SetActive(false);
-        }
-
     }
 
     private bool IsHeroNearOpp()
@@ -63,11 +61,14 @@ public class GridCombatManager : MonoBehaviour
             if (oppRb != null) oppRb.linearVelocity = Vector2.zero;
         }
 
-        // Snapper et figer la caméra
+        // Snapper et figer la caméra, puis la décaler vers le haut pour le HUD
         if (cameraFollow != null)
         {
             cameraFollow.SnapToTarget();
             cameraFollow.enabled = false;
+            Camera mainCam = Camera.main;
+            if (mainCam != null)
+                mainCam.transform.position += new Vector3(0, 2f, 0);
         }
 
         // Reconstruire la grille et l'afficher
@@ -79,11 +80,9 @@ public class GridCombatManager : MonoBehaviour
         PlaceHeroOnGrid();
         PlaceOppOnGrid();
 
-        // Étape 6 : Afficher l'interface de combat (HUD)
+        // Afficher le HUD de combat
         if (combatHUD != null)
-        {
             combatHUD.SetActive(true);
-        }
 
         Debug.Log("Mode combat activé !");
     }
@@ -94,6 +93,9 @@ public class GridCombatManager : MonoBehaviour
         isInCombat = false;
 
         SetGridVisible(false);
+
+        if (combatHUD != null)
+            combatHUD.SetActive(false);
 
         // Réactiver et repositionner le héros
         HeroController heroController = heroObject.GetComponent<HeroController>();
@@ -144,7 +146,7 @@ public class GridCombatManager : MonoBehaviour
     {
         if (oppObject == null) return;
 
-        // Placer l'opp en haut à droite (cherche une case libre en partant du coin)
+        // Cherche une case libre en haut à droite de la grille
         Vector2Int oppCell = Vector2Int.zero;
         CombatCell cell = null;
         for (int dx = 0; dx <= 4 && cell == null; dx++)
@@ -158,7 +160,7 @@ public class GridCombatManager : MonoBehaviour
         }
         if (cell == null)
         {
-            Debug.LogWarning("Aucune case libre trouvée pour l'opp en haut à droite !");
+            Debug.LogWarning("Aucune case libre trouvée pour l'opp !");
             return;
         }
 
@@ -172,7 +174,6 @@ public class GridCombatManager : MonoBehaviour
         Debug.Log($"Opp placé sur la case {oppCell}");
     }
 
-    // Centre un personnage visuellement sur une case (correction du pivot sprite)
     private void PlaceCharacterOnCell(GameObject character, Vector3 worldPos)
     {
         character.transform.position = worldPos;
