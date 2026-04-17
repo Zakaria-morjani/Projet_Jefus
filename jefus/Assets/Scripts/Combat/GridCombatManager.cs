@@ -69,6 +69,13 @@ public class GridCombatManager : MonoBehaviour
         {
             cameraFollow.SnapToTarget();
             cameraFollow.enabled = false; // fige la caméra pour tout le combat
+            // NOUVEAU : Décaler la caméra vers le haut pour faire de la place au HUD
+            // (Ajuste le "2f" selon tes préférences pour monter plus ou moins haut)
+            Camera mainCam = Camera.main;
+            if (mainCam != null)
+            {
+                mainCam.transform.position += new Vector3(0, 2f, 0);
+            }
         }
 
         // Étape 4 : recalculer la grille depuis la nouvelle position caméra.
