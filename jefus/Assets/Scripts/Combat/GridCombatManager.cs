@@ -14,7 +14,7 @@ public class GridCombatManager : MonoBehaviour
     [SerializeField] private GameObject combatHUD;
 
     [Header("Proximité")]
-    [SerializeField] private float combatTriggerDistance = 2f;
+    [SerializeField] private float combatTriggerDistance = 3f;
 
     private bool isInCombat = false;
     private Vector3 preCombatHeroPosition;
@@ -30,8 +30,7 @@ public class GridCombatManager : MonoBehaviour
     private bool IsHeroNearOpp()
     {
         if (oppObject == null) return false;
-        float dist = Vector2.Distance(heroObject.transform.position, oppObject.transform.position);
-        return dist <= combatTriggerDistance;
+        return Vector2.Distance(heroObject.transform.position, oppObject.transform.position) <= combatTriggerDistance;
     }
 
     public void EnterCombat()
