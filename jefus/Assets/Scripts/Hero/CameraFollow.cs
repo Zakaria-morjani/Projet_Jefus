@@ -14,4 +14,13 @@ public class CameraFollow : MonoBehaviour
             transform.position = Vector3.Lerp(transform.position, desiredPosition, smoothSpeed * Time.deltaTime);
         }
     }
+
+    // SnapToTarget() téléporte instantanément la caméra sur le joueur.
+    // Appelé au début du combat pour que la grille se génère
+    // exactement là où le joueur se trouve (sans délai de lerp).
+    public void SnapToTarget()
+    {
+        if (target != null)
+            transform.position = target.position + offset;
+    }
 }

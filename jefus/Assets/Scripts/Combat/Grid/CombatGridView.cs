@@ -135,6 +135,39 @@ public class CombatGridView : MonoBehaviour
     }
 
     // --------------------------------------------------------
+    // RebuildView() détruit l'ancienne grille visuelle et en
+    // crée une nouvelle à partir de la grille recalculée.
+    // Appelé par GridCombatManager à chaque entrée en combat,
+    // après que CombatGrid.Initialize() a recalculé la position.
+    // --------------------------------------------------------
+    public void RebuildView()
+    {
+        // Détruire l'ancien parent immédiatement (pas en fin de frame)
+        // pour qu'il n'y ait jamais deux "CombatGrid_Cells" en même temps.
+        if (cellsParent != null)
+        {
+            DestroyImmediate(cellsParent);
+            cellsParent = null;
+        }
+
+        cellRenderers.Clear();
+
+        // Reconstruire depuis zéro
+        BuildView();
+    }
+
+    // --------------------------------------------------------
+    // SetVisible() affiche ou cache la grille directement via
+    // la référence interne — sans passer par transform.Find().
+    // Utilisé par GridCombatManager à la place de Find().
+    // --------------------------------------------------------
+    public void SetVisible(bool visible)
+    {
+        if (cellsParent != null)
+            cellsParent.SetActive(visible);
+    }
+
+    // --------------------------------------------------------
     // BuildView() crée un GameObject par case de la grille.
     // --------------------------------------------------------
     public void BuildView()
@@ -161,9 +194,20 @@ public class CombatGridView : MonoBehaviour
 
     // --------------------------------------------------------
     // CreateCellObject() crée le GameObject visuel d'une case.
+    //
+    // Les cases obstacles (eau, murs...) ne sont PAS affichées :
+    // elles sont déjà visibles sur la map via les tilemaps,
+    // et on ne veut pas montrer de grille sur de l'eau ou des murs.
+    // Elles restent dans la grille logique (bloquent le mouvement),
+    // mais sont invisibles dans la vue.
     // --------------------------------------------------------
     private void CreateCellObject(CombatCell cell)
     {
+        // Les obstacles ne sont pas rendus — ils bloquent le mouvement
+        // mais on n'affiche pas de case de grille dessus (eau, murs...)
+        if (cell.Type == CellType.Obstacle)
+            return;
+
         GameObject cellObject = new GameObject($"Cell_{cell.Coords.x}_{cell.Coords.y}");
         cellObject.transform.SetParent(cellsParent.transform);
         cellObject.transform.position = combatGrid.CellToWorld(cell.Coords);
@@ -171,15 +215,9 @@ public class CombatGridView : MonoBehaviour
         SpriteRenderer sr = cellObject.AddComponent<SpriteRenderer>();
         sr.sortingOrder = sortingOrder;
 
-        // Cases obstacles → carré plein assombri (zone bloquée)
         // Cases bonus    → carré plein doré pour être bien visible
         // Cases normales → contour seulement (style Dofus)
-        if (cell.Type == CellType.Obstacle)
-        {
-            sr.sprite = filledSprite;
-            sr.color  = obstacleBorderColor;
-        }
-        else if (cell.Type == CellType.Bonus)
+        if (cell.Type == CellType.Bonus)
         {
             sr.sprite = filledSprite;
             sr.color  = bonusBorderColor;
