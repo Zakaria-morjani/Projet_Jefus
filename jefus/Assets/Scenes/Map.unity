@@ -134,6 +134,7 @@ GameObject:
   - component: {fileID: 177043255}
   - component: {fileID: 177043254}
   - component: {fileID: 177043257}
+  - component: {fileID: 177043258}
   m_Layer: 0
   m_Name: Hero
   m_TagString: Untagged
@@ -357,6 +358,23 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!114 &177043258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 177043250}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a184ea8a567af94180189a15b9bc0e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  startCell: {x: 0, y: 0}
+  cellSize: 1
+  movePoints: 10
+  actionPoints: 2
+  damage: 10
 --- !u!1 &230170200
 GameObject:
   m_ObjectHideFlags: 0
@@ -226660,6 +226678,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1848122840}
   - component: {fileID: 1848122839}
+  - component: {fileID: 1848122841}
   m_Layer: 0
   m_Name: CombatManager
   m_TagString: Untagged
@@ -226685,6 +226704,7 @@ MonoBehaviour:
   oppObject: {fileID: 451647269}
   config: {fileID: 11400000, guid: 3676715a6a82dbb45a9e579053710fc0, type: 2}
   cameraFollow: {fileID: 519420033}
+  movementSystem: {fileID: 1848122841}
   combatHUD: {fileID: 1889333392}
   combatTriggerDistance: 2
 --- !u!4 &1848122840
@@ -226702,6 +226722,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1848122841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1848122838}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd709f17dda19f347a95ad9c51ee98e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  combatGrid: {fileID: 1869651973}
+  combatGridView: {fileID: 1869651972}
+  combatCamera: {fileID: 519420031}
+  unityGrid: {fileID: 1066029341}
 --- !u!1 &1869651971
 GameObject:
   m_ObjectHideFlags: 0
@@ -226733,8 +226769,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   combatGrid: {fileID: 1869651973}
-  normalBorderColor: {r: 1, g: 1, b: 1, a: 0.4}
-  obstacleBorderColor: {r: 0.3, g: 0.3, b: 0.3, a: 0.6}
+  normalBorderColor: {r: 0.13181019, g: 0, b: 1, a: 0.8784314}
+  obstacleBorderColor: {r: 1, g: 0.042452812, b: 0.042452812, a: 0.8352941}
   bonusBorderColor: {r: 1, g: 0.85, b: 0, a: 0.8}
   moveHighlightColor: {r: 0.2, g: 0.5, b: 1, a: 0.4}
   spellHighlightColor: {r: 1, g: 0.2, b: 0.2, a: 0.4}
@@ -226755,7 +226791,7 @@ MonoBehaviour:
   obstacleTilemaps:
   - {fileID: 230170203}
   - {fileID: 414672376}
-  - {fileID: 414672376}
+  - {fileID: 1694959451}
   unityGrid: {fileID: 1066029341}
   combatCamera: {fileID: 519420031}
 --- !u!4 &1869651974

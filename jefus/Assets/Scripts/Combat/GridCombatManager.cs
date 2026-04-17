@@ -9,6 +9,7 @@ public class GridCombatManager : MonoBehaviour
     [SerializeField] private GameObject oppObject;
     [SerializeField] private CombatGridConfigSO config;
     [SerializeField] private CameraFollow cameraFollow;
+    [SerializeField] private MovementSystem movementSystem;
 
     [Header("UI")]
     [SerializeField] private GameObject combatHUD;
@@ -83,6 +84,18 @@ public class GridCombatManager : MonoBehaviour
         if (combatHUD != null)
             combatHUD.SetActive(true);
 
+        // Étape 6 : démarrer la phase de déplacement
+        // Le héros peut cliquer sur les cases bleues pour se déplacer
+        // GetComponentInChildren cherche sur l'objet ET ses enfants
+        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+        if (heroVisual == null)
+        {
+            Debug.LogError("[GridCombatManager] HeroVisual introuvable sur Hero ni ses enfants !");
+            return;
+        }
+        if (movementSystem != null)
+            movementSystem.StartMovementPhase(heroVisual);
+
         Debug.Log("Mode combat activé !");
     }
 
@@ -92,6 +105,10 @@ public class GridCombatManager : MonoBehaviour
         isInCombat = false;
 
         SetGridVisible(false);
+
+        // Arrêter le système de déplacement (efface les cases bleues)
+        if (movementSystem != null)
+            movementSystem.StopMovementPhase();
 
         if (combatHUD != null)
             combatHUD.SetActive(false);
@@ -133,7 +150,7 @@ public class GridCombatManager : MonoBehaviour
 
         PlaceCharacterOnCell(heroObject, combatGrid.CellToWorld(startCell));
 
-        HeroVisual heroVisual = heroObject.GetComponent<HeroVisual>();
+        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         if (heroVisual != null)
             heroVisual.SetCurrentCell(startCell);
 
