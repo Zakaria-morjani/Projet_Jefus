@@ -225995,7 +225995,7 @@ MonoBehaviour:
   combatGridView: {fileID: 1869651972}
   heroObject: {fileID: 177043250}
   config: {fileID: 11400000, guid: 3676715a6a82dbb45a9e579053710fc0, type: 2}
-  cameraFollow: {fileID: 0}
+  cameraFollow: {fileID: 519420033}
 --- !u!4 &1848122840
 Transform:
   m_ObjectHideFlags: 0
