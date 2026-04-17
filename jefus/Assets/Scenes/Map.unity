@@ -225993,8 +225993,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   combatGrid: {fileID: 1869651973}
   combatGridView: {fileID: 1869651972}
-  heroObject: {fileID: 0}
+  heroObject: {fileID: 177043250}
   config: {fileID: 11400000, guid: 3676715a6a82dbb45a9e579053710fc0, type: 2}
+  cameraFollow: {fileID: 0}
 --- !u!4 &1848122840
 Transform:
   m_ObjectHideFlags: 0
@@ -226062,6 +226063,7 @@ MonoBehaviour:
   config: {fileID: 11400000, guid: 3676715a6a82dbb45a9e579053710fc0, type: 2}
   obstacleTilemaps:
   - {fileID: 230170203}
+  - {fileID: 414672376}
   - {fileID: 414672376}
   unityGrid: {fileID: 1066029341}
   combatCamera: {fileID: 519420031}
