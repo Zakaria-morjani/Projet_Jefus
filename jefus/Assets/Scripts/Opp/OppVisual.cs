@@ -1,5 +1,4 @@
-﻿using UnityEngine;
-using UnityEngine.InputSystem;
+using UnityEngine;
 
 public class OppVisual : MonoBehaviour
 {
@@ -19,7 +18,11 @@ public class OppVisual : MonoBehaviour
 
     void Start()
     {
-        animator = GetComponentInChildren<Animator>();
+        animator = GetComponent<Animator>();
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+        if (animator == null)
+            animator = GetComponentInParent<Animator>();
 
         if (animator == null)
             Debug.LogError("ANIMATOR OPP INTROUVABLE !");
@@ -43,13 +46,23 @@ public class OppVisual : MonoBehaviour
         );
     }
 
+    public void SetCurrentCell(Vector2Int cell)
+    {
+        currentCell = cell;
+    }
+
     // ─────────────────────────────────────────
-    // ANIMATIONS
+    // ANIMATIONS — appelées par OppController (map) et CombatManager (arene)
     // ─────────────────────────────────────────
 
     public void PlayWalk(bool isWalking)
     {
         animator.SetBool("Walk", isWalking);
+    }
+
+    public void PlayPause()
+    {
+        animator.SetBool("Walk", false);
     }
 
     public void PlayAttack()
@@ -74,36 +87,6 @@ public class OppVisual : MonoBehaviour
     {
         animator.ResetTrigger("Die");
         animator.SetTrigger("Die");
-    }
-
-    public void PlayPause()
-    {
-        animator.SetBool("Walk", false);
-    }
-
-    // ─────────────────────────────────────────
-    // TEST TOUCHES — a supprimer apres les tests
-    // ─────────────────────────────────────────
-
-    void Update()
-    {
-        if (Keyboard.current.wKey.wasPressedThisFrame)
-            PlayWalk(true);
-
-        if (Keyboard.current.wKey.wasReleasedThisFrame)
-            PlayWalk(false);
-
-        if (Keyboard.current.aKey.wasPressedThisFrame)
-            PlayAttack();
-
-        if (Keyboard.current.sKey.wasPressedThisFrame)
-            PlayDefense();
-
-        if (Keyboard.current.dKey.wasPressedThisFrame)
-            PlayDie();
-
-        if (Keyboard.current.jKey.wasPressedThisFrame)
-            PlayHit();
     }
 
     // ─────────────────────────────────────────

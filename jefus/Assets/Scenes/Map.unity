@@ -199,7 +199,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 2
+  m_SortingOrder: 3
   m_Sprite: {fileID: -2478889539282618257, guid: 6af4ae92b228b164dbce4150684de23c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -199346,6 +199346,67 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!1001 &1736341513
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1678142421818544631, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
+      propertyPath: m_Name
+      value: Visual_Opp
+      objectReference: {fileID: 0}
+    - target: {fileID: 2792665489993223680, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
+      propertyPath: m_SortingOrder
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3589771032390247829, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -9.764766
+      objectReference: {fileID: 0}
+    - target: {fileID: 3589771032390247829, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 8.720964
+      objectReference: {fileID: 0}
+    - target: {fileID: 3589771032390247829, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3589771032390247829, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3589771032390247829, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3589771032390247829, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3589771032390247829, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3589771032390247829, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3589771032390247829, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3589771032390247829, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
 --- !u!1 &1745389335
 GameObject:
   m_ObjectHideFlags: 0
@@ -226616,9 +226677,11 @@ MonoBehaviour:
   combatGrid: {fileID: 1869651973}
   combatGridView: {fileID: 1869651972}
   heroObject: {fileID: 177043250}
+  oppObject: {fileID: 0}
   config: {fileID: 11400000, guid: 3676715a6a82dbb45a9e579053710fc0, type: 2}
-  combatHUD: {fileID: 1889333392}
   cameraFollow: {fileID: 519420033}
+  combatHUD: {fileID: 1889333392}
+  combatTriggerDistance: 2
 --- !u!4 &1848122840
 Transform:
   m_ObjectHideFlags: 0
@@ -226670,7 +226733,7 @@ MonoBehaviour:
   bonusBorderColor: {r: 1, g: 0.85, b: 0, a: 0.8}
   moveHighlightColor: {r: 0.2, g: 0.5, b: 1, a: 0.4}
   spellHighlightColor: {r: 1, g: 0.2, b: 0.2, a: 0.4}
-  sortingOrder: 10
+  sortingOrder: 2
 --- !u!114 &1869651973
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -226760,3 +226823,4 @@ SceneRoots:
   - {fileID: 177043251}
   - {fileID: 1127049687}
   - {fileID: 452796479}
+  - {fileID: 1736341513}
