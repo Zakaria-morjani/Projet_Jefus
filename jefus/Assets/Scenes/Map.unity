@@ -199114,7 +199114,7 @@ TilemapRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 10
   m_ChunkSize: {x: 32, y: 32, z: 32}
-  m_ChunkCullingBounds: {x: 1.2656252, y: 3.4806604, z: 0}
+  m_ChunkCullingBounds: {x: 1.265625, y: 1.859375, z: 0}
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
@@ -226704,6 +226704,7 @@ MonoBehaviour:
   oppObject: {fileID: 451647269}
   config: {fileID: 11400000, guid: 3676715a6a82dbb45a9e579053710fc0, type: 2}
   cameraFollow: {fileID: 519420033}
+  movementSystem: {fileID: 1848122841}
   combatHUD: {fileID: 1889333392}
   combatTriggerDistance: 2
 --- !u!4 &1848122840

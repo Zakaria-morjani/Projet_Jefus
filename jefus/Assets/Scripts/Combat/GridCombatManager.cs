@@ -9,6 +9,7 @@ public class GridCombatManager : MonoBehaviour
     [SerializeField] private GameObject oppObject;
     [SerializeField] private CombatGridConfigSO config;
     [SerializeField] private CameraFollow cameraFollow;
+    [SerializeField] private MovementSystem movementSystem;
 
     [Header("UI")]
     [SerializeField] private GameObject combatHUD;
@@ -105,6 +106,10 @@ public class GridCombatManager : MonoBehaviour
 
         SetGridVisible(false);
 
+        // Arrêter le système de déplacement (efface les cases bleues)
+        if (movementSystem != null)
+            movementSystem.StopMovementPhase();
+
         if (combatHUD != null)
             combatHUD.SetActive(false);
 
@@ -145,7 +150,7 @@ public class GridCombatManager : MonoBehaviour
 
         PlaceCharacterOnCell(heroObject, combatGrid.CellToWorld(startCell));
 
-        HeroVisual heroVisual = heroObject.GetComponent<HeroVisual>();
+        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         if (heroVisual != null)
             heroVisual.SetCurrentCell(startCell);
 
