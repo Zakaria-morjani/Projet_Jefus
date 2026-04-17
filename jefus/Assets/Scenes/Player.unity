@@ -245,7 +245,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &726710471
 Transform:
   m_ObjectHideFlags: 0
@@ -400,7 +400,7 @@ GameObject:
   - component: {fileID: 1323904213}
   - component: {fileID: 1323904212}
   - component: {fileID: 1323904211}
-  - component: {fileID: 1323904214}
+  - component: {fileID: 1715815969}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -491,7 +491,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1715815968}
-  - component: {fileID: 1715815969}
   m_Layer: 0
   m_Name: Opp
   m_TagString: Untagged
