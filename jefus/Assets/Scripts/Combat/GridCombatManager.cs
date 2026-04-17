@@ -12,6 +12,9 @@ public class GridCombatManager : MonoBehaviour
 
     [SerializeField] private CombatGridConfigSO config;
 
+    [Header("UI")] // <-- Nouvelle section
+    [SerializeField] private GameObject combatHUD;
+
     // Référence à la caméra qui suit le joueur —
     // on la snappe sur le joueur avant de recalculer la grille
     [SerializeField] private CameraFollow cameraFollow;
@@ -28,6 +31,13 @@ public class GridCombatManager : MonoBehaviour
         // Au démarrage → cacher la grille complètement
         // On la montre seulement quand le combat commence
         SetGridVisible(false);
+
+        // Cacher le HUD au démarrage
+        if (combatHUD != null)
+        {
+            combatHUD.SetActive(false);
+        }
+
     }
 
     // EnterCombat() démarre le mode combat.
@@ -75,6 +85,12 @@ public class GridCombatManager : MonoBehaviour
         // Étape 5 : placer le héros sur sa case de départ
         PlaceHeroOnGrid();
 
+        // Étape 6 : Afficher l'interface de combat (HUD)
+        if (combatHUD != null)
+        {
+            combatHUD.SetActive(true);
+        }
+
         Debug.Log("Mode combat activé !");
     }
 
@@ -88,6 +104,12 @@ public class GridCombatManager : MonoBehaviour
         isInCombat = false;
 
         SetGridVisible(false);
+
+        // Cacher l'interface de combat
+        if (combatHUD != null)
+        {
+            combatHUD.SetActive(false);
+        }
 
         // Réactiver le mouvement clavier
         HeroController heroController = heroObject.GetComponent<HeroController>();
