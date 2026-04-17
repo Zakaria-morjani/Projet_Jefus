@@ -32641,6 +32641,11 @@ TilemapCollider2D:
   m_MaximumTileChangeCount: 1000
   m_ExtrusionFactor: 0
   m_UseDelaunayMesh: 0
+--- !u!1 &451647269 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1678142421818544631, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
+  m_PrefabInstance: {fileID: 1736341513}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &452796476
 GameObject:
   m_ObjectHideFlags: 0
@@ -199356,7 +199361,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1678142421818544631, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
       propertyPath: m_Name
-      value: Visual_Opp
+      value: Opp
       objectReference: {fileID: 0}
     - target: {fileID: 2792665489993223680, guid: 47f752929135c4f40bf64661e962b80a, type: 3}
       propertyPath: m_SortingOrder
@@ -226677,7 +226682,7 @@ MonoBehaviour:
   combatGrid: {fileID: 1869651973}
   combatGridView: {fileID: 1869651972}
   heroObject: {fileID: 177043250}
-  oppObject: {fileID: 0}
+  oppObject: {fileID: 451647269}
   config: {fileID: 11400000, guid: 3676715a6a82dbb45a9e579053710fc0, type: 2}
   cameraFollow: {fileID: 519420033}
   combatHUD: {fileID: 1889333392}
