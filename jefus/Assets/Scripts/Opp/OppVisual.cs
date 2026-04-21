@@ -25,11 +25,14 @@ public class OppVisual : MonoBehaviour
     private Animator animator;
     private int baseMovePoints;
     private int baseActionPoints;
+    private Transform faceTarget;
+    private SpriteRenderer facingSR;
 
     void Start()
     {
-        baseMovePoints   = movePoints;    // valeur de l'Inspector
+        baseMovePoints   = movePoints;
         baseActionPoints = actionPoints;
+        facingSR = GetComponentInChildren<SpriteRenderer>();
         animator = GetComponent<Animator>();
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
@@ -43,6 +46,16 @@ public class OppVisual : MonoBehaviour
 
         PlaceOnCell(startCell);
     }
+
+    void Update()
+    {
+        if (faceTarget == null || facingSR == null) return;
+        float dx = faceTarget.position.x - transform.position.x;
+        if (Mathf.Abs(dx) < 0.01f) return;
+        facingSR.flipX = dx < 0; // héros à gauche → retourner le sprite vers la gauche
+    }
+
+    public void SetFaceTarget(Transform target) { faceTarget = target; }
 
     // ─────────────────────────────────────────
     // PLACEMENT SUR LA GRILLE

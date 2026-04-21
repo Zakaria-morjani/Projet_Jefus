@@ -17,9 +17,15 @@ public class HeroVisual : MonoBehaviour
     public Vector2Int currentCell { get; private set; }
 
     private Animator animator;
+    private int baseMovePoints;
+    private int baseActionPoints;
+    private Transform faceTarget;
 
     void Start()
     {
+        baseMovePoints   = movePoints;
+        baseActionPoints = actionPoints;
+
         animator = GetComponent<Animator>();
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
@@ -33,6 +39,18 @@ public class HeroVisual : MonoBehaviour
 
         PlaceOnCell(startCell);
     }
+
+    void Update()
+    {
+        if (faceTarget == null) return;
+        float dx = faceTarget.position.x - transform.position.x;
+        if (Mathf.Abs(dx) < 0.01f) return;
+        Vector3 scale = transform.localScale;
+        scale.x = dx > 0 ? Mathf.Abs(scale.x) : -Mathf.Abs(scale.x);
+        transform.localScale = scale;
+    }
+
+    public void SetFaceTarget(Transform target) { faceTarget = target; }
 
     // ─────────────────────────────────────────
     // PLACEMENT SUR LA GRILLE
@@ -166,9 +184,9 @@ public class HeroVisual : MonoBehaviour
     // ─────────────────────────────────────────
     public void ResetStats()
     {
-        health = maxHealth;
-        movePoints = 5;
-        actionPoints = 2;
+        health       = maxHealth;
+        movePoints   = baseMovePoints;
+        actionPoints = baseActionPoints;
         if (animator != null)
             animator.Rebind();
     }

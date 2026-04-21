@@ -53,7 +53,6 @@ public class CombatHUDManager : MonoBehaviour
     private bool isHeroTurn = false;
     private bool isAutoEndingTurn = false;
 
-    private SpriteRenderer oppSpriteRenderer;
 
     // ─── Bannière ────────────────────────────────────────────────────────────
     private static readonly Color playerBgColor  = new Color(0.10f, 0.35f, 0.10f, 0.85f);
@@ -90,7 +89,6 @@ public class CombatHUDManager : MonoBehaviour
         if (oppVisual != null)
         {
             oppMaxHealth = oppVisual.maxHealth;
-            oppSpriteRenderer = oppVisual.GetComponentInChildren<SpriteRenderer>();
             UpdateOppHealthBar();
         }
 
@@ -118,8 +116,6 @@ public class CombatHUDManager : MonoBehaviour
     // ─── Sorts ───────────────────────────────────────────────────────────────
     void Update()
     {
-        UpdateFacing();
-
         if (!IsSpellMode) return;
 
         // Clic droit : annuler
@@ -176,25 +172,6 @@ public class CombatHUDManager : MonoBehaviour
                 CancelSpellMode();
             }
         }
-    }
-
-    // ─── Orientation permanente ──────────────────────────────────────────────
-
-    private void UpdateFacing()
-    {
-        if (heroVisual == null || oppVisual == null) return;
-
-        float dx = oppVisual.transform.position.x - heroVisual.transform.position.x;
-        if (Mathf.Abs(dx) < 0.01f) return;
-
-        // Hero regarde vers l'opp
-        Vector3 scale = heroVisual.transform.localScale;
-        scale.x = dx > 0 ? Mathf.Abs(scale.x) : -Mathf.Abs(scale.x);
-        heroVisual.transform.localScale = scale;
-
-        // Opp regarde vers le héros
-        if (oppSpriteRenderer != null)
-            oppSpriteRenderer.flipX = dx > 0; // opp à droite → sprite retourné vers la gauche
     }
 
     void OnSpellButtonClicked(int index)
@@ -343,8 +320,12 @@ public class CombatHUDManager : MonoBehaviour
 
     public void SetButtonsInteractable(bool interactable)
     {
-        foreach (Button b in spellButtons)
-            if (b != null) b.interactable = interactable;
+        for (int i = 0; i < spellButtons.Length; i++)
+        {
+            if (spellButtons[i] == null) continue;
+            // Seul le bouton 1 (index 0 — attaque directe) reste actif pendant le tour joueur
+            spellButtons[i].interactable = interactable && i == 0;
+        }
         if (endTurnButton != null)
             endTurnButton.interactable = interactable;
     }

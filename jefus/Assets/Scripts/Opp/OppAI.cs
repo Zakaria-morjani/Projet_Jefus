@@ -131,39 +131,38 @@ public class OppAI : MonoBehaviour
         yield return new WaitForSeconds(pauseBeforeAction);
 
         // ── Phase action : attaque tant qu'il reste des PA et que le héros est vivant ──
+        // Chaque attaque coûte 1 PA (CaC ou distance selon la position).
+        // 25 % de chance d'utiliser l'attaque à distance même à portée CaC.
         while (remainingPA > 0 && heroVisual.health > 0)
         {
             FaceHero();
             int dist = ManhattanDist(oppVisual.currentCell, heroVisual.currentCell);
 
-            bool canMelee  = dist == 1 && remainingPA >= oppVisual.meleePACost;
-            bool canRanged = dist > 1 && dist <= oppVisual.rangedRange && remainingPA >= oppVisual.rangedPACost;
-            // 25 % de chance d'attaquer à distance même si le CaC est possible (comportement varié)
-            bool preferRanged = canMelee && canRanged && Random.value < 0.25f;
+            bool atMelee  = dist == 1;
+            bool atRanged = dist > 1 && dist <= oppVisual.rangedRange;
+            bool useRanged = atMelee && Random.value < 0.25f; // 25 % de préférer le tir à distance
 
-            if (canMelee && !preferRanged)
+            if (atMelee && !useRanged)
             {
-                // Corps à corps
                 oppVisual.PlayAttack();
                 yield return new WaitForSeconds(0.55f);
                 heroVisual.ReactToAttack(oppVisual.meleeDamage);
-                remainingPA -= oppVisual.meleePACost;
+                remainingPA--;
                 Debug.Log($"[OppAI] CaC ! {oppVisual.meleeDamage} dmg. PA restants : {remainingPA}");
                 yield return new WaitForSeconds(0.8f);
             }
-            else if (canRanged || preferRanged)
+            else if (atRanged || useRanged)
             {
-                // Distance
                 oppVisual.PlayAttack();
                 yield return new WaitForSeconds(0.55f);
                 heroVisual.ReactToAttack(oppVisual.rangedDamage);
-                remainingPA -= oppVisual.rangedPACost;
+                remainingPA--;
                 Debug.Log($"[OppAI] Distance ! {oppVisual.rangedDamage} dmg. PA restants : {remainingPA}");
                 yield return new WaitForSeconds(0.8f);
             }
             else
             {
-                break; // hors de portée ou PA insuffisants
+                break; // hors de toute portée
             }
 
             if (heroVisual.health <= 0) break;

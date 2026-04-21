@@ -102,6 +102,14 @@ public class GridCombatManager : MonoBehaviour
             combatHUD.SetActive(true);
 
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+        OppVisual  oppVisual  = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
+
+        // Brancher le facing : chaque perso regarde l'autre en permanence
+        if (heroVisual != null && oppVisual != null)
+        {
+            heroVisual.SetFaceTarget(oppVisual.transform);
+            oppVisual.SetFaceTarget(heroVisual.transform);
+        }
 
         // Mise à jour immédiate de tous les indicateurs avant le premier tour
         CombatHUDManager.Instance?.ForceRefreshHUD();
@@ -136,7 +144,10 @@ public class GridCombatManager : MonoBehaviour
 
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         if (heroVisual != null)
+        {
+            heroVisual.SetFaceTarget(null);   // désactiver le facing de combat
             heroVisual.ResetStats();
+        }
 
         HeroController heroController = heroObject.GetComponent<HeroController>();
         if (heroController != null)
@@ -148,6 +159,9 @@ public class GridCombatManager : MonoBehaviour
 
         if (oppObject != null)
         {
+            OppVisual oppVisualExit = oppObject.GetComponentInChildren<OppVisual>();
+            if (oppVisualExit != null) oppVisualExit.SetFaceTarget(null);
+
             OppController oppController = oppObject.GetComponent<OppController>();
             if (oppController != null) oppController.enabled = true;
             oppObject.transform.position = preCombatOppPosition;
@@ -269,22 +283,26 @@ public class GridCombatManager : MonoBehaviour
     public void RestartCombat()
     {
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
-        if (heroVisual != null)
-            heroVisual.ResetStats();
+        OppVisual  oppVisual  = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
+
+        if (heroVisual != null) heroVisual.ResetStats();
+        if (oppVisual  != null) oppVisual.ResetStats();
 
         if (oppObject != null)
         {
-            OppVisual oppVisual = oppObject.GetComponent<OppVisual>();
-            if (oppVisual != null)
-                oppVisual.ResetStats();
-
             OppAI oppAI = oppObject.GetComponent<OppAI>();
-            if (oppAI != null)
-                oppAI.ResetForCombat();
+            if (oppAI != null) oppAI.ResetForCombat();
         }
 
         PlaceHeroOnGrid();
         PlaceOppOnGrid();
+
+        // Rebrancher le facing pour la nouvelle partie
+        if (heroVisual != null && oppVisual != null)
+        {
+            heroVisual.SetFaceTarget(oppVisual.transform);
+            oppVisual.SetFaceTarget(heroVisual.transform);
+        }
 
         // Remet à jour tous les indicateurs immédiatement (PA, PM, vies)
         CombatHUDManager.Instance?.ForceRefreshHUD();
