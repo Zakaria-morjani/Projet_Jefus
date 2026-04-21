@@ -54,6 +54,10 @@ public class CombatHUDManager : MonoBehaviour
     private bool isHeroTurn = false;
     private bool isAutoEndingTurn = false;
 
+    // Bonus dégâts de sort accumulés depuis le début du combat (cases bonus dorées).
+    // Remis à zéro quand le combat commence ou recommence.
+    private int bonusSpellDamage = 0;
+
     // ─── Bannière ────────────────────────────────────────────────────────────
     private static readonly Color playerBgColor  = new Color(0.10f, 0.35f, 0.10f, 0.85f);
     private static readonly Color playerTextColor = new Color(0.60f, 1.00f, 0.60f, 1f);
@@ -96,7 +100,11 @@ public class CombatHUDManager : MonoBehaviour
         {
             int index = i;
             if (spellButtons[i] != null)
+            {
                 spellButtons[i].onClick.AddListener(() => OnSpellButtonClicked(index));
+                // Seul le premier sort (index 0) est actif — les autres sont désactivés
+                if (i > 0) spellButtons[i].interactable = false;
+            }
         }
 
         if (endTurnButton != null)
@@ -176,12 +184,13 @@ public class CombatHUDManager : MonoBehaviour
 
     void OnSpellButtonClicked(int index)
     {
-        if (currentPA <= 0) return;
+        if (remainingPA <= 0) return; // utiliser remainingPA (le vrai compteur décrémenté)
         if (heroVisual == null) return;
         if (combatGrid == null || combatGridView == null) return;
 
         IsSpellMode = true;
-        activeSpellDamage = spellDamages[index];
+        // Les dégâts de base du sort + le bonus accumulé via les cases bonus
+        activeSpellDamage = spellDamages[index] + bonusSpellDamage;
         heroVisual.PlayAttack_Sort();
         highlightedCells = GetCellsInRange(heroVisual.currentCell, spellRanges[index]);
         combatGridView.HighlightCells(highlightedCells, combatGridView.spellHighlightColor);
@@ -214,8 +223,9 @@ public class CombatHUDManager : MonoBehaviour
     // Appelé par CombatManager au début du tour joueur.
     public void OnPlayerTurn()
     {
-        currentPA = heroVisual != null ? heroVisual.actionPoints : 2;
-        currentPM = heroVisual != null ? heroVisual.movePoints   : 3;
+        currentPA   = heroVisual != null ? heroVisual.actionPoints : 2;
+        remainingPA = currentPA;   // ← synchroniser les deux compteurs PA dès le début du tour
+        currentPM   = heroVisual != null ? heroVisual.movePoints   : 3;
         isHeroTurn = true;
         isAutoEndingTurn = false;
         UpdatePAText();
@@ -248,23 +258,23 @@ public class CombatHUDManager : MonoBehaviour
 
     // ─── Passage automatique de tour ─────────────────────────────────────────
 
-    // Déclenche un passage automatique si PA = 0 ou PM = 0.
+    // Déclenche un passage automatique seulement si PA = 0 ET PM = 0.
+    // (Si PM = 0 mais PA > 0, le joueur peut encore lancer des sorts.)
     public void CheckAutoEndTurn()
     {
         if (!isHeroTurn || isAutoEndingTurn) return;
 
         bool pmEpuise = movementSystem == null || movementSystem.RemainingPM <= 0;
-        bool paEpuise = currentPA <= 0;
+        bool paEpuise = remainingPA <= 0; // remainingPA est le vrai compteur (décrémenté à chaque sort)
 
-        if (pmEpuise || paEpuise)
+        if (pmEpuise && paEpuise) // AND : les DEUX doivent être épuisés
             StartCoroutine(AutoEndTurnCoroutine());
     }
 
     private IEnumerator AutoEndTurnCoroutine()
     {
         isAutoEndingTurn = true;
-        string raison = currentPA <= 0 ? "PA épuisés" : "PM épuisés";
-        Debug.Log($"[HUD] {raison} — passage automatique du tour dans 1s.");
+        Debug.Log("[HUD] PM et PA épuisés — passage automatique du tour dans 1s.");
         yield return new WaitForSeconds(1f);
         if (isHeroTurn)
             OnEndTurnClicked();
@@ -302,10 +312,38 @@ public class CombatHUDManager : MonoBehaviour
 
     public void SetButtonsInteractable(bool interactable)
     {
-        foreach (Button b in spellButtons)
-            if (b != null) b.interactable = interactable;
+        for (int i = 0; i < spellButtons.Length; i++)
+            if (spellButtons[i] != null)
+                spellButtons[i].interactable = interactable && (i == 0); // seul le bouton 0 peut être actif
         if (endTurnButton != null)
             endTurnButton.interactable = interactable;
+    }
+
+    // ─── Bonus ramassés sur les cases dorées ────────────────────────────────
+
+    // Appelé par MovementSystem quand le héros marche sur une case bonus PA.
+    public void AddActionPoints(int value)
+    {
+        remainingPA = Mathf.Max(0, remainingPA + value);
+        currentPA   = Mathf.Max(0, currentPA   + value);
+        UpdateHealthBar(); // rafraîchit l'affichage PA
+        Debug.Log($"[HUD] ✦ Bonus PA +{value}. PA restants : {remainingPA}");
+    }
+
+    // Appelé par MovementSystem quand le héros marche sur une case bonus dégâts.
+    // Le bonus s'applique à tous les sorts lancés ce combat.
+    public void AddBonusDamage(int value)
+    {
+        bonusSpellDamage += value;
+        Debug.Log($"[HUD] ✦ Bonus dégâts de sort +{value} → bonus total : {bonusSpellDamage}");
+    }
+
+    // Appelé par GridCombatManager au début (ou redémarrage) du combat
+    // pour remettre à zéro les bonus accumulés sur les cases.
+    public void ResetCombatBonuses()
+    {
+        bonusSpellDamage = 0;
+        Debug.Log("[HUD] Bonus de combat réinitialisés.");
     }
 
     public void QuitCombat()
