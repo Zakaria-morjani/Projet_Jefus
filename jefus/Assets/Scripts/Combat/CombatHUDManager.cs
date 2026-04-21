@@ -48,6 +48,7 @@ public class CombatHUDManager : MonoBehaviour
     private int oppMaxHealth;
 
     private int currentPM;
+    private int currentPA;
 
     private int remainingPA = 0;
     private bool isHeroTurn = false;
@@ -150,6 +151,7 @@ public class CombatHUDManager : MonoBehaviour
                 {
                     // Heros joue l'animation d'attaque
                     HeroVisual heroViz = heroObject != null ? heroObject.GetComponentInChildren<HeroVisual>() : null;
+
                     heroViz?.PlayAttack();
 
                     // Deduire 1 PA

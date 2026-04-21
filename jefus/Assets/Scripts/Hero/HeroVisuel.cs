@@ -97,7 +97,7 @@ public class HeroVisual : MonoBehaviour
     {
         animator.ResetTrigger("Attack_Sort");
         animator.SetTrigger("Attack_Sort");
-        SoundManager.Instance?.PlayAttack();
+        //SoundManager.Instance?.PlayAttack();
     }
 
     public void PlayDie()
