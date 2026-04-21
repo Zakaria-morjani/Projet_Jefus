@@ -153,11 +153,13 @@ public class CombatGrid : MonoBehaviour
         }
 
         // ─── 2. Compléter jusqu'à 3 bonus — on compte ceux RÉELLEMENT placés dans les cells ───
+        int placed = 0;
         for (int x = 0; x < Width; x++)
             for (int y = 0; y < Height; y++)
                 if (cells[x, y] != null && cells[x, y].Type == CellType.Bonus)
                     placed++;
 
+        int manque = 3 - placed;
         if (manque > 0)
             GenerateRandomBonuses(manque);
     }

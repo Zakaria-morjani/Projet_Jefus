@@ -54,6 +54,7 @@ public class CombatHUDManager : MonoBehaviour
     private bool isHeroTurn = false;
     private bool isAutoEndingTurn = false;
 
+    // Bonus dégâts de sort accumulés depuis le début du combat (cases bonus dorées).
     // Remis à zéro quand le combat commence ou recommence.
     private int bonusSpellDamage = 0;
 
@@ -179,6 +180,7 @@ public class CombatHUDManager : MonoBehaviour
 
     void OnSpellButtonClicked(int index)
     {
+        if (remainingPA <= 0) return; // utiliser remainingPA (le vrai compteur décrémenté)
         if (heroVisual == null) return;
         if (combatGrid == null || combatGridView == null) return;
 
@@ -253,6 +255,7 @@ public class CombatHUDManager : MonoBehaviour
     // ─── Passage automatique de tour ─────────────────────────────────────────
 
     // Déclenche un passage automatique seulement si PA = 0 ET PM = 0.
+    // (Si PM = 0 mais PA > 0, le joueur peut encore lancer des sorts.)
     public void CheckAutoEndTurn()
     {
         if (!isHeroTurn || isAutoEndingTurn) return;
