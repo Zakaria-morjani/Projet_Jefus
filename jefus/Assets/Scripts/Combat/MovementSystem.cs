@@ -56,7 +56,7 @@ public class MovementSystem : MonoBehaviour
     private void Update()
     {
         // On écoute les clics seulement en phase de déplacement
-        if (!isActive) return;
+        if (!isActive || CombatHUDManager.IsSpellMode) return;
 
         // Input.GetMouseButtonDown(0) = clic gauche
         if (Input.GetMouseButtonDown(0))
