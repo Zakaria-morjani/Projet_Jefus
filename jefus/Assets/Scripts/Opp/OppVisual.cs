@@ -10,6 +10,7 @@ public class OppVisual : MonoBehaviour
     public int movePoints = 2;
     public int actionPoints = 1;
     public int damage = 8;
+    public int maxHealth = 20;
     public int health = 20;
 
     public Vector2Int currentCell { get; private set; }
@@ -90,9 +91,16 @@ public class OppVisual : MonoBehaviour
     }
 
     // ─────────────────────────────────────────
+    // RESET
+    // ─────────────────────────────────────────
+    public void ResetStats()
+    {
+        health = maxHealth;
+    }
+
+    // ─────────────────────────────────────────
     // STATS
     // ─────────────────────────────────────────
-
     public void SetMovePoints(int value) { movePoints = value; }
     public void SetActionPoints(int value) { actionPoints = value; }
     public void SetDamage(int value) { damage = value; }
