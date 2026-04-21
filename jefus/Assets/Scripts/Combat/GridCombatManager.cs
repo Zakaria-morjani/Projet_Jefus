@@ -44,7 +44,6 @@ public class GridCombatManager : MonoBehaviour
         if (oppObject != null)
             preCombatOppPosition = oppObject.transform.position;
 
-        // Désactiver le mouvement du héros
         HeroController heroController = heroObject.GetComponent<HeroController>();
         if (heroController != null)
         {
@@ -53,7 +52,6 @@ public class GridCombatManager : MonoBehaviour
             if (rb != null) rb.linearVelocity = Vector2.zero;
         }
 
-        // Désactiver le mouvement de l'opp
         if (oppObject != null)
         {
             OppController oppController = oppObject.GetComponent<OppController>();
@@ -62,7 +60,6 @@ public class GridCombatManager : MonoBehaviour
             if (oppRb != null) oppRb.linearVelocity = Vector2.zero;
         }
 
-        // Snapper et figer la caméra, puis la décaler vers le haut pour le HUD
         if (cameraFollow != null)
         {
             cameraFollow.SnapToTarget();
@@ -72,22 +69,16 @@ public class GridCombatManager : MonoBehaviour
                 mainCam.transform.position += new Vector3(0, 2f, 0);
         }
 
-        // Reconstruire la grille et l'afficher
         combatGrid.Initialize();
         combatGridView.RebuildView();
         SetGridVisible(true);
 
-        // Placer les personnages sur la grille
         PlaceHeroOnGrid();
         PlaceOppOnGrid();
 
-        // Afficher le HUD de combat
         if (combatHUD != null)
             combatHUD.SetActive(true);
 
-        // Étape 6 : démarrer la phase de déplacement
-        // Le héros peut cliquer sur les cases bleues pour se déplacer
-        // GetComponentInChildren cherche sur l'objet ET ses enfants
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         if (heroVisual == null)
         {
@@ -107,11 +98,9 @@ public class GridCombatManager : MonoBehaviour
 
         SetGridVisible(false);
 
-        // Arrêter le système de déplacement (efface les cases bleues)
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
 
-        // Cacher l'écran de fin et s'assurer que le jeu n'est pas en pause
         if (combatEndScreen != null)
             combatEndScreen.Hide();
         Time.timeScale = 1f;
@@ -119,7 +108,10 @@ public class GridCombatManager : MonoBehaviour
         if (combatHUD != null)
             combatHUD.SetActive(false);
 
-        // Réactiver et repositionner le héros
+        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+        if (heroVisual != null)
+            heroVisual.ResetStats();
+
         HeroController heroController = heroObject.GetComponent<HeroController>();
         if (heroController != null)
             heroController.enabled = true;
@@ -128,7 +120,6 @@ public class GridCombatManager : MonoBehaviour
         Rigidbody2D rb = heroObject.GetComponent<Rigidbody2D>();
         if (rb != null) rb.linearVelocity = Vector2.zero;
 
-        // Réactiver et repositionner l'opp
         if (oppObject != null)
         {
             OppController oppController = oppObject.GetComponent<OppController>();
@@ -168,7 +159,6 @@ public class GridCombatManager : MonoBehaviour
     {
         if (oppObject == null) return;
 
-        // Cherche une case libre en haut à droite de la grille
         Vector2Int oppCell = Vector2Int.zero;
         CombatCell cell = null;
         for (int dx = 0; dx <= 4 && cell == null; dx++)
@@ -216,52 +206,46 @@ public class GridCombatManager : MonoBehaviour
         combatGridView.SetVisible(visible);
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // FIN DE COMBAT — VICTOIRE / DÉFAITE
-    // ─────────────────────────────────────────────────────────────
-
-    // Appelé par le système de combat quand le monstre est vaincu.
     public void TriggerVictory()
     {
-        // Bloquer toute action de combat
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
 
-        // Afficher l'écran de victoire (met le jeu en pause)
         if (combatEndScreen != null)
             combatEndScreen.ShowVictory();
 
         Debug.Log("[GridCombatManager] Victoire !");
     }
 
-    // Appelé par le système de combat quand le héros est vaincu.
     public void TriggerDefeat()
     {
-        // Bloquer toute action de combat
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
 
-        // Afficher l'écran de défaite avec le bouton Rejouer (met le jeu en pause)
         if (combatEndScreen != null)
             combatEndScreen.ShowDefeat();
 
         Debug.Log("[GridCombatManager] Défaite !");
     }
 
-    // Appelé par CombatEndScreen quand le joueur clique "Rejouer".
-    // Relance le combat immédiatement avec le même monstre.
     public void RestartCombat()
     {
-        // Re-placer les personnages sur leurs cases de départ
+        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+        if (heroVisual != null)
+            heroVisual.ResetStats();
+
+        if (oppObject != null)
+        {
+            OppVisual oppVisual = oppObject.GetComponent<OppVisual>();
+            if (oppVisual != null)
+                oppVisual.ResetStats();
+        }
+
         PlaceHeroOnGrid();
         PlaceOppOnGrid();
 
-        // Redémarrer la phase de déplacement
-        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         if (heroVisual != null && movementSystem != null)
             movementSystem.StartMovementPhase(heroVisual);
-
-        Debug.Log("[GridCombatManager] Combat relancé !");
     }
 
     private void OnGUI()
@@ -279,7 +263,6 @@ public class GridCombatManager : MonoBehaviour
             if (GUI.Button(new Rect(10, 10, 150, 40), "Quitter le combat"))
                 ExitCombat();
 
-            // ── BOUTONS DE TEST TEMPORAIRES — à supprimer après validation ──
             if (GUI.Button(new Rect(10, 60, 150, 40), "TEST Victoire"))
                 TriggerVictory();
             if (GUI.Button(new Rect(10, 110, 150, 40), "TEST Défaite"))
