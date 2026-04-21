@@ -13,6 +13,7 @@ public class GridCombatManager : MonoBehaviour
 
     [Header("UI")]
     [SerializeField] private GameObject combatHUD;
+    [SerializeField] private CombatEndScreen combatEndScreen;
 
     [Header("Proximité")]
     [SerializeField] private float combatTriggerDistance = 3f;
@@ -109,6 +110,11 @@ public class GridCombatManager : MonoBehaviour
         // Arrêter le système de déplacement (efface les cases bleues)
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
+
+        // Cacher l'écran de fin et s'assurer que le jeu n'est pas en pause
+        if (combatEndScreen != null)
+            combatEndScreen.Hide();
+        Time.timeScale = 1f;
 
         if (combatHUD != null)
             combatHUD.SetActive(false);
@@ -210,6 +216,54 @@ public class GridCombatManager : MonoBehaviour
         combatGridView.SetVisible(visible);
     }
 
+    // ─────────────────────────────────────────────────────────────
+    // FIN DE COMBAT — VICTOIRE / DÉFAITE
+    // ─────────────────────────────────────────────────────────────
+
+    // Appelé par le système de combat quand le monstre est vaincu.
+    public void TriggerVictory()
+    {
+        // Bloquer toute action de combat
+        if (movementSystem != null)
+            movementSystem.StopMovementPhase();
+
+        // Afficher l'écran de victoire (met le jeu en pause)
+        if (combatEndScreen != null)
+            combatEndScreen.ShowVictory();
+
+        Debug.Log("[GridCombatManager] Victoire !");
+    }
+
+    // Appelé par le système de combat quand le héros est vaincu.
+    public void TriggerDefeat()
+    {
+        // Bloquer toute action de combat
+        if (movementSystem != null)
+            movementSystem.StopMovementPhase();
+
+        // Afficher l'écran de défaite avec le bouton Rejouer (met le jeu en pause)
+        if (combatEndScreen != null)
+            combatEndScreen.ShowDefeat();
+
+        Debug.Log("[GridCombatManager] Défaite !");
+    }
+
+    // Appelé par CombatEndScreen quand le joueur clique "Rejouer".
+    // Relance le combat immédiatement avec le même monstre.
+    public void RestartCombat()
+    {
+        // Re-placer les personnages sur leurs cases de départ
+        PlaceHeroOnGrid();
+        PlaceOppOnGrid();
+
+        // Redémarrer la phase de déplacement
+        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+        if (heroVisual != null && movementSystem != null)
+            movementSystem.StartMovementPhase(heroVisual);
+
+        Debug.Log("[GridCombatManager] Combat relancé !");
+    }
+
     private void OnGUI()
     {
         if (!isInCombat)
@@ -224,6 +278,12 @@ public class GridCombatManager : MonoBehaviour
         {
             if (GUI.Button(new Rect(10, 10, 150, 40), "Quitter le combat"))
                 ExitCombat();
+
+            // ── BOUTONS DE TEST TEMPORAIRES — à supprimer après validation ──
+            if (GUI.Button(new Rect(10, 60, 150, 40), "TEST Victoire"))
+                TriggerVictory();
+            if (GUI.Button(new Rect(10, 110, 150, 40), "TEST Défaite"))
+                TriggerDefeat();
         }
     }
 }
