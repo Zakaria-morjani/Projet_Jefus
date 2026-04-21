@@ -7,24 +7,28 @@ public class OppVisual : MonoBehaviour
     public float cellSize = 1f;
 
     [Header("Stats de l'ennemi")]
-    public int movePoints    = 4;
-    public int actionPoints  = 5;
+    public int movePoints    = 5;
+    public int actionPoints  = 2;
     public int health        = 20;
     public int maxHealth = 20;
 
     [Header("Sorts")]
-    public int meleeDamage  = 15;   // corps à corps (1 case)
+    public int meleeDamage  = 7;   // corps à corps (1 case)
     public int meleePACost  = 3;
-    public int rangedDamage = 6;    // à distance (5 cases max)
+    public int rangedDamage = 5;    // à distance (5 cases max)
     public int rangedPACost = 2;
     public int rangedRange  = 5;
 
     public Vector2Int currentCell { get; private set; }
 
     private Animator animator;
+    private int baseMovePoints;
+    private int baseActionPoints;
 
     void Start()
     {
+        baseMovePoints   = movePoints;    // valeur de l'Inspector
+        baseActionPoints = actionPoints;
         animator = GetComponent<Animator>();
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
@@ -101,7 +105,11 @@ public class OppVisual : MonoBehaviour
     // ─────────────────────────────────────────
     public void ResetStats()
     {
-        health = maxHealth;
+        health       = maxHealth;
+        movePoints   = baseMovePoints;    // valeur Inspector
+        actionPoints = baseActionPoints;
+        if (animator != null)
+            animator.Rebind();
     }
 
     // ─────────────────────────────────────────
@@ -117,9 +125,14 @@ public class OppVisual : MonoBehaviour
 
     public void TakeDamage(int amount)
     {
+        if (health <= 0) return;  // déjà mort, ignorer
         health -= amount;
-        Debug.Log($"Opp recoit {amount} degats. HP restants : {health}");
+        health = Mathf.Max(0, health);
+        Debug.Log($"[OppVisual] Opp reçoit {amount} dégâts. HP restants : {health}");
         if (health <= 0)
+        {
             PlayDie();
+            GridCombatManager.Instance?.TriggerVictory();
+        }
     }
 }

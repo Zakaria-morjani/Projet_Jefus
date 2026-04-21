@@ -2,27 +2,31 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Responsabilité : gérer le tour de l'OPP.
-//   - Phase déplacement : BFS case par case vers le héros (s'arrête à distance 1)
-//   - Phase action : attaque corps à corps (dist 1) ou à distance (dist ≤ rangedRange)
-//   - ReactToAttack : réaction aux sorts du héros (30 % Défense, 70 % Hit)
-// À attacher sur le GameObject Opp, même niveau que OppVisual.
+/// <summary>
+/// Gère le tour de l'OPP :
+///   - 4 PM : marche case par case vers le héros
+///   - 5 PA : attaque corps à corps (dist 1, 15 dmg, 3 PA) ou à distance (dist ≤ 5, 6 dmg, 2 PA)
+///   - Réagit aux attaques du héros : Defense (30%) ou Hit (70%)
+/// À attacher sur le GameObject Opp (même niveau que OppVisual).
+/// </summary>
 public class OppAI : MonoBehaviour
 {
     [Header("Références")]
     [SerializeField] private CombatGrid combatGrid;
     [SerializeField] private GameObject heroObject;
+    [SerializeField] private CombatHUDManager hudManager;
+    [SerializeField] private MovementSystem movementSystem;
 
     [Header("Comportement")]
     [Range(0f, 1f)]
-    [SerializeField] private float defenseChance     = 0.3f;
-    [SerializeField] private float turnStartDelay    = 1f;
-    [SerializeField] private float stepDuration      = 0.4f;
-    [SerializeField] private float pauseBeforeAction = 0.3f;
+    [SerializeField] private float defenseChance      = 0.3f;
+    [SerializeField] private float turnStartDelay     = 1f;    // délai après "Passer le tour" (max 2s)
+    [SerializeField] private float stepDuration       = 0.4f;  // durée d'un pas
+    [SerializeField] private float pauseBeforeAction  = 0.3f;
 
     private OppVisual oppVisual;
     private HeroVisual heroVisual;
-    private bool isTakingTurn;
+    private bool isTakingTurn = false;
 
     // ─────────────────────────────────────────
     // INIT
@@ -30,15 +34,18 @@ public class OppAI : MonoBehaviour
 
     void Awake()
     {
-        oppVisual = GetComponent<OppVisual>() ?? GetComponentInChildren<OppVisual>();
+        oppVisual = GetComponent<OppVisual>();
+        if (oppVisual == null)
+            oppVisual = GetComponentInChildren<OppVisual>();
     }
 
     void Start()
     {
         if (heroObject != null)
         {
-            heroVisual = heroObject.GetComponent<HeroVisual>()
-                      ?? heroObject.GetComponentInChildren<HeroVisual>();
+            heroVisual = heroObject.GetComponent<HeroVisual>();
+            if (heroVisual == null)
+                heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         }
     }
 
@@ -46,18 +53,28 @@ public class OppAI : MonoBehaviour
     // API PUBLIQUE
     // ─────────────────────────────────────────
 
-    // Démarre le tour de l'OPP — appelé par CombatManager.EndPlayerTurn().
+    /// <summary>Démarre le tour de l'OPP — appelé par CombatHUDManager.OnEndTurnClicked().</summary>
     public void StartTurn()
     {
         if (isTakingTurn || oppVisual == null || heroVisual == null) return;
-        if (oppVisual.health <= 0) { CombatManager.Instance?.EndEnemyTurn(); return; }
+        if (oppVisual.health <= 0) { hudManager.StartHeroTurn(); return; }
         StartCoroutine(TurnCoroutine());
     }
 
-    // Réaction à un sort du héros.
-    // 30 % : Défense → dégâts réduits de moitié.
-    // 70 % : Hit    → dégâts normaux.
-    // Appelé par CombatHUDManager quand un sort atterrit sur l'OPP.
+    /// <summary>Réinitialise l'IA pour un nouveau combat — appelé par GridCombatManager.</summary>
+    public void ResetForCombat()
+    {
+        StopAllCoroutines();
+        isTakingTurn = false;
+        oppVisual?.PlayPause();
+    }
+
+    /// <summary>
+    /// Réaction à une attaque du héros.
+    /// 30 % : joue Defense + dégâts réduits de moitié.
+    /// 70 % : joue Hit + dégâts normaux.
+    /// Appelé par CombatHUDManager à la place du ancien opp.PlayHit() + TakeDamage().
+    /// </summary>
     public void ReactToAttack(int damage)
     {
         if (oppVisual == null || oppVisual.health <= 0) return;
@@ -71,12 +88,9 @@ public class OppAI : MonoBehaviour
         }
         else
         {
+            oppVisual.PlayHit();
             oppVisual.TakeDamage(damage);
-            CombatHUDManager.Instance?.UpdateOppHealthBar();
-            if (oppVisual.health > 0)
-                oppVisual.PlayHit();
-            else
-                GridCombatManager.Instance?.TriggerVictory();
+            hudManager.UpdateHealthBar();
             Debug.Log($"[OppAI] Hit ! {damage} dégâts.");
         }
     }
@@ -88,13 +102,15 @@ public class OppAI : MonoBehaviour
     private IEnumerator TurnCoroutine()
     {
         isTakingTurn = true;
+        hudManager.SetButtonsInteractable(false);
 
-        yield return new WaitForSeconds(turnStartDelay);
+        yield return new WaitForSeconds(turnStartDelay);  // 1s — OPP réagit dans les 2s
 
-        int remainingPM = oppVisual.movePoints;
-        int remainingPA = oppVisual.actionPoints;
+        int remainingPM = oppVisual.movePoints;   // 4 PM
+        int remainingPA = oppVisual.actionPoints;  // 5 PA
 
-        // ── Phase déplacement ──
+        // ── Phase déplacement (jusqu'à 4 PM) ──
+        // S'arrête à distance 1 (corps à corps) pour éviter de marcher sur le héros.
         while (remainingPM > 0)
         {
             int dist = ManhattanDist(oppVisual.currentCell, heroVisual.currentCell);
@@ -110,31 +126,25 @@ public class OppAI : MonoBehaviour
         oppVisual.PlayWalk(false);
         yield return new WaitForSeconds(pauseBeforeAction);
 
-        // ── Phase action ──
+        // ── Phase action (sort corps à corps puis sort distance si PA restants) ──
         if (heroVisual.health > 0)
         {
             FaceHero();
             int dist = ManhattanDist(oppVisual.currentCell, heroVisual.currentCell);
 
-            // Corps à corps
+            // Sort corps à corps — distance 1, coûte 3 PA, 15 dégâts
             if (dist == 1 && remainingPA >= oppVisual.meleePACost)
             {
                 oppVisual.PlayAttack();
                 yield return new WaitForSeconds(0.55f);
                 heroVisual.TakeDamage(oppVisual.meleeDamage);
                 remainingPA -= oppVisual.meleePACost;
-                CombatHUDManager.Instance?.UpdateHeroHealthBar();
-                Debug.Log($"[OppAI] Sort CaC ! {oppVisual.meleeDamage} dégâts.");
-
-                if (heroVisual.health <= 0)
-                {
-                    isTakingTurn = false;
-                    GridCombatManager.Instance?.TriggerDefeat();
-                    yield break;
-                }
+                hudManager.UpdateHealthBar();
+                Debug.Log($"[OppAI] Sort CaC ! {oppVisual.meleeDamage} dégâts. PA restants : {remainingPA}");
             }
 
-            // À distance
+            // Sort à distance — distance ≤ 5, coûte 2 PA, 6 dégâts
+            // (animation sort à venir — pour l'instant on utilise PlayAttack en attendant)
             dist = ManhattanDist(oppVisual.currentCell, heroVisual.currentCell);
             if (dist > 1 && dist <= oppVisual.rangedRange && remainingPA >= oppVisual.rangedPACost)
             {
@@ -142,28 +152,23 @@ public class OppAI : MonoBehaviour
                 yield return new WaitForSeconds(0.55f);
                 heroVisual.TakeDamage(oppVisual.rangedDamage);
                 remainingPA -= oppVisual.rangedPACost;
-                CombatHUDManager.Instance?.UpdateHeroHealthBar();
-                Debug.Log($"[OppAI] Sort distance ! {oppVisual.rangedDamage} dégâts.");
-
-                if (heroVisual.health <= 0)
-                {
-                    isTakingTurn = false;
-                    GridCombatManager.Instance?.TriggerDefeat();
-                    yield break;
-                }
+                hudManager.UpdateHealthBar();
+                Debug.Log($"[OppAI] Sort distance ! {oppVisual.rangedDamage} dégâts. PA restants : {remainingPA}");
             }
         }
 
         yield return new WaitForSeconds(0.3f);
         isTakingTurn = false;
-        CombatManager.Instance?.EndEnemyTurn();
+        hudManager.StartHeroTurn();
     }
 
     private IEnumerator StepToCell(Vector2Int target)
     {
+        // Libérer l'ancienne case
         CombatCell oldCell = combatGrid.GetCell(oppVisual.currentCell);
         if (oldCell != null) oldCell.SetOccupied(false);
 
+        // Orienter le sprite selon la direction horizontale
         Vector2Int dir = target - oppVisual.currentCell;
         SpriteRenderer sr = GetSpriteRenderer();
         if (sr != null && dir.x != 0)
@@ -171,6 +176,7 @@ public class OppAI : MonoBehaviour
 
         oppVisual.PlayWalk(true);
 
+        // Interpolation visuelle case → case
         Vector3 startPos = oppVisual.transform.position;
         Vector3 endPos   = combatGrid.CellToWorld(target);
         float   elapsed  = 0f;
@@ -183,6 +189,7 @@ public class OppAI : MonoBehaviour
         }
         oppVisual.transform.position = endPos;
 
+        // Mettre à jour la case logique
         oppVisual.SetCurrentCell(target);
         CombatCell newCell = combatGrid.GetCell(target);
         if (newCell != null) newCell.SetOccupied(true);
@@ -190,11 +197,9 @@ public class OppAI : MonoBehaviour
 
     private IEnumerator ApplyDamageDelayed(int damage)
     {
-        yield return new WaitForSeconds(0.35f);
+        yield return new WaitForSeconds(0.35f);  // laisser l'anim Defense se lancer
         oppVisual.TakeDamage(damage);
-        CombatHUDManager.Instance?.UpdateOppHealthBar();
-        if (oppVisual.health <= 0)
-            GridCombatManager.Instance?.TriggerVictory();
+        hudManager.UpdateHealthBar();
     }
 
     // ─────────────────────────────────────────
@@ -203,8 +208,8 @@ public class OppAI : MonoBehaviour
 
     private Vector2Int? FindNextStep(Vector2Int from, Vector2Int destination)
     {
-        var queue   = new Queue<Vector2Int>();
-        var cameFrom = new Dictionary<Vector2Int, Vector2Int>();
+        Queue<Vector2Int>              queue    = new Queue<Vector2Int>();
+        Dictionary<Vector2Int, Vector2Int> cameFrom = new Dictionary<Vector2Int, Vector2Int>();
 
         queue.Enqueue(from);
         cameFrom[from] = from;
@@ -215,6 +220,7 @@ public class OppAI : MonoBehaviour
 
             if (current == destination)
             {
+                // Remonter le chemin pour trouver le premier pas depuis from
                 Vector2Int step = current;
                 while (cameFrom[step] != from)
                     step = cameFrom[step];
@@ -224,14 +230,17 @@ public class OppAI : MonoBehaviour
             foreach (CombatCell neighbor in combatGrid.GetNeighbors(current))
             {
                 if (cameFrom.ContainsKey(neighbor.Coords)) continue;
+
                 bool isDestination = neighbor.Coords == destination;
+                // Autorise la case du héros même si occupée (pour s'en approcher)
                 if (!neighbor.IsWalkable() && !isDestination) continue;
+
                 cameFrom[neighbor.Coords] = current;
                 queue.Enqueue(neighbor.Coords);
             }
         }
 
-        return null;
+        return null;  // aucun chemin trouvé
     }
 
     // ─────────────────────────────────────────
@@ -250,5 +259,8 @@ public class OppAI : MonoBehaviour
     }
 
     private SpriteRenderer GetSpriteRenderer()
-        => oppVisual.GetComponentInChildren<SpriteRenderer>();
+    {
+        SpriteRenderer sr = oppVisual.GetComponentInChildren<SpriteRenderer>();
+        return sr;
+    }
 }
