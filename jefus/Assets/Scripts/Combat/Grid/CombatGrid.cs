@@ -125,9 +125,12 @@ public class CombatGrid : MonoBehaviour
         // L'origine de notre grille = case en bas-à-gauche de la vue
         gridOrigin = new Vector2Int(cellBottomLeft.x, cellBottomLeft.y);
 
-        // La taille = différence entre le coin haut-droit et bas-gauche
-        Width = cellTopRight.x - cellBottomLeft.x;
-        Height = cellTopRight.y - cellBottomLeft.y;
+        // La taille = différence entre le coin haut-droit et bas-gauche.
+        // +1 pour inclure la case partiellement visible sur le bord droit/haut :
+        // WorldToCell retourne la case qui contient le point, mais si le bord
+        // de la caméra est au milieu d'une case, cette case est visible sans être comptée.
+        Width  = cellTopRight.x - cellBottomLeft.x + 1;
+        Height = cellTopRight.y - cellBottomLeft.y + 1;
 
         Debug.Log($"Caméra → grille de {Width}x{Height} cases, origine : {gridOrigin}");
     }
