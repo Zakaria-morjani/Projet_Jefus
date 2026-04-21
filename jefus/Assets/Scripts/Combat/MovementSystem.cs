@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -21,9 +22,8 @@ public class MovementSystem : MonoBehaviour
     // PM restants pour ce tour
     private int remainingPM;
 
-    // Cases accessibles avec leur coût en PM (issu du BFS)
-    // Key = coordonnées de la case, Value = PM nécessaires pour l'atteindre
-    private Dictionary<Vector2Int, int> reachableWithCost = new Dictionary<Vector2Int, int>();
+    private Dictionary<Vector2Int, int>       reachableWithCost   = new Dictionary<Vector2Int, int>();
+    private Dictionary<Vector2Int, Vector2Int> reachableParent     = new Dictionary<Vector2Int, Vector2Int>();
 
     // Est-ce qu'on est en phase de déplacement (en attente d'un clic) ?
     private bool isActive = false;
@@ -51,101 +51,125 @@ public class MovementSystem : MonoBehaviour
         reachableWithCost.Clear();
     }
 
+    // Appelé par CombatManager au début de chaque tour joueur.
+    public void ResumeMovementPhase()
+    {
+        if (heroVisual == null) return;
+        remainingPM = heroVisual.movePoints;
+        CalculateAndHighlight();
+        isActive = true;
+    }
+
     // DÉTECTION DU CLIC
 
     private void Update()
     {
-        // On écoute les clics seulement en phase de déplacement
-        if (!isActive || CombatHUDManager.IsSpellMode) return;
+        if (!isActive) return;
+        if (CombatManager.Instance != null && !CombatManager.PlayerCanAct) return;
 
-        // Input.GetMouseButtonDown(0) = clic gauche
         if (Input.GetMouseButtonDown(0))
             HandleClick();
     }
 
     private void HandleClick()
     {
-        // Convertir la position de la souris en position monde (z=0 en 2D)
         Vector3 worldPos = combatCamera.ScreenToWorldPoint(Input.mousePosition);
         worldPos.z = 0;
 
-        // Convertir la position monde en coordonnées logiques de la grille
         Vector2Int? clicked = combatGrid.WorldToCell(worldPos);
 
-        Debug.Log($"[MovementSystem] Clic détecté — worldPos : {worldPos}, cell : {clicked}");
-
-        // Si le clic est hors de la grille → ignorer
-        if (clicked == null)
-        {
-            Debug.Log("[MovementSystem] Clic hors de la grille.");
-            return;
-        }
+        if (clicked == null) return;
 
         Vector2Int targetCell = clicked.Value;
 
-        // Si la case n'est pas dans les cases accessibles → ignorer
         if (!reachableWithCost.ContainsKey(targetCell))
         {
             Debug.Log($"[MovementSystem] Case {targetCell} non accessible (pas dans les {reachableWithCost.Count} cases bleues).");
             return;
         }
 
-        MoveHeroTo(targetCell);
+        StartCoroutine(MoveHeroTo(targetCell));
     }
 
     // DÉPLACEMENT
 
-    private void MoveHeroTo(Vector2Int targetCell)
+    private IEnumerator MoveHeroTo(Vector2Int targetCell)
     {
-        // Coût exact en PM pour atteindre cette case (calculé par BFS)
+        isActive = false;
+
         int cost = reachableWithCost[targetCell];
+        List<Vector2Int> path = ReconstructPath(heroVisual.currentCell, targetCell);
 
-        // Libérer l'ancienne case
-        CombatCell oldCell = combatGrid.GetCell(heroVisual.currentCell);
-        if (oldCell != null) oldCell.SetOccupied(false);
-
-        // Déplacer le héros visuellement
-        heroVisual.transform.position = combatGrid.CellToWorld(targetCell);
-
-        // Mettre à jour la case logique du héros (sans recalculer la position)
-        heroVisual.SetCurrentCell(targetCell);
-
-        // Occuper la nouvelle case
-        CombatCell newCell = combatGrid.GetCell(targetCell);
-        if (newCell != null) newCell.SetOccupied(true);
-
-        // Déduire les PM dépensés
-        remainingPM -= cost;
-
-        // Effacer les anciens surlignages
         combatGridView.ClearHighlights();
+        heroVisual.PlayWalk(true);
 
-        heroVisual.movePoints = remainingPM;
-        if (CombatHUDManager.Instance != null)
+        foreach (Vector2Int step in path)
         {
-            CombatHUDManager.Instance.UpdateHealthBar();
+            Vector3 startPos = heroVisual.transform.position;
+            Vector3 endPos   = combatGrid.CellToWorld(step);
+
+            // Orienter le sprite
+            Vector3 scale = heroVisual.transform.localScale;
+            if (endPos.x < startPos.x)      scale.x = -Mathf.Abs(scale.x);
+            else if (endPos.x > startPos.x) scale.x =  Mathf.Abs(scale.x);
+            heroVisual.transform.localScale = scale;
+
+            // Libérer l'ancienne case
+            CombatCell old = combatGrid.GetCell(heroVisual.currentCell);
+            if (old != null) old.SetOccupied(false);
+
+            // Animer le déplacement vers cette case
+            float duration = 0.2f;
+            float elapsed  = 0f;
+            while (elapsed < duration)
+            {
+                heroVisual.transform.position = Vector3.Lerp(startPos, endPos, elapsed / duration);
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+            heroVisual.transform.position = endPos;
+
+            // Occuper la nouvelle case
+            heroVisual.SetCurrentCell(step);
+            CombatCell newCell = combatGrid.GetCell(step);
+            if (newCell != null) newCell.SetOccupied(true);
         }
+
+        heroVisual.PlayWalk(false);
+
+        remainingPM -= cost;
+        CombatHUDManager.Instance?.OnPlayerMoved(cost);
+
         if (remainingPM > 0)
         {
-            // Recalculer les cases accessibles depuis la nouvelle position
             CalculateAndHighlight();
-            Debug.Log($"Héros déplacé en {targetCell} — PM restants : {remainingPM}");
+            isActive = true;
         }
         else
         {
-            // Plus de PM : désactiver le déplacement pour ce tour
-            isActive = false;
             reachableWithCost.Clear();
-            Debug.Log("Plus de PM — déplacement impossible.");
+            reachableParent.Clear();
         }
+    }
+
+    private List<Vector2Int> ReconstructPath(Vector2Int start, Vector2Int target)
+    {
+        List<Vector2Int> path = new List<Vector2Int>();
+        Vector2Int current = target;
+        while (current != start)
+        {
+            path.Add(current);
+            if (!reachableParent.TryGetValue(current, out current)) break;
+        }
+        path.Reverse();
+        return path;
     }
 
     // BFS — CASES ACCESSIBLES
 
-    // Calcule les cases accessibles puis les surligne en bleu.
     private void CalculateAndHighlight()
     {
-        reachableWithCost = BFS(heroVisual.currentCell, remainingPM);
+        BFS(heroVisual.currentCell, remainingPM, out reachableWithCost, out reachableParent);
 
         // HighlightCells attend une List<Vector2Int> des coordonnées
         combatGridView.HighlightCells(
@@ -159,45 +183,36 @@ public class MovementSystem : MonoBehaviour
     // Chaque case coûte 1 PM à traverser.
     // Retourne un dictionnaire : case → coût en PM pour l'atteindre.
     // La case de départ est exclue (on ne se déplace pas sur sa propre case).
-    private Dictionary<Vector2Int, int> BFS(Vector2Int startCell, int pm)
+    private void BFS(Vector2Int startCell, int pm,
+                     out Dictionary<Vector2Int, int>       costs,
+                     out Dictionary<Vector2Int, Vector2Int> parents)
     {
-        // visited = cases explorées avec leur coût
-        Dictionary<Vector2Int, int> visited = new Dictionary<Vector2Int, int>();
+        costs   = new Dictionary<Vector2Int, int>();
+        parents = new Dictionary<Vector2Int, Vector2Int>();
 
-        // Queue = file d'attente pour explorer les cases dans l'ordre
         Queue<Vector2Int> queue = new Queue<Vector2Int>();
-
-        // Ajouter la case de départ avec coût 0
-        visited[startCell] = 0;
+        costs[startCell] = 0;
         queue.Enqueue(startCell);
 
         while (queue.Count > 0)
         {
-            Vector2Int current = queue.Dequeue();
-            int currentCost   = visited[current];
+            Vector2Int current     = queue.Dequeue();
+            int        currentCost = costs[current];
 
-            // Explorer les 4 voisins (haut, bas, gauche, droite)
             foreach (CombatCell neighbor in combatGrid.GetNeighbors(current))
             {
-                // Déjà visité → passer
-                if (visited.ContainsKey(neighbor.Coords)) continue;
-
-                // Case bloquée (obstacle ou occupée) → passer
+                if (costs.ContainsKey(neighbor.Coords)) continue;
                 if (!neighbor.IsWalkable()) continue;
 
                 int newCost = currentCost + 1;
-
-                // Trop loin (dépasse le budget PM) → passer
                 if (newCost > pm) continue;
 
-                // Case accessible → l'ajouter
-                visited[neighbor.Coords] = newCost;
+                costs[neighbor.Coords]   = newCost;
+                parents[neighbor.Coords] = current;
                 queue.Enqueue(neighbor.Coords);
             }
         }
 
-        // Enlever la case de départ : on ne "se déplace" pas sur sa propre case
-        visited.Remove(startCell);
-        return visited;
+        costs.Remove(startCell);
     }
 }

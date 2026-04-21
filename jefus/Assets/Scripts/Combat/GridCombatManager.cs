@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class GridCombatManager : MonoBehaviour
 {
+    public static GridCombatManager Instance { get; private set; }
+
     [Header("Références")]
     [SerializeField] private CombatGrid combatGrid;
     [SerializeField] private CombatGridView combatGridView;
@@ -28,6 +30,11 @@ public class GridCombatManager : MonoBehaviour
     private Vector3 preCombatHeroPosition;
     private Vector3 preCombatOppPosition;
     Camera mainCam;
+
+    void Awake()
+    {
+        Instance = this;
+    }
 
     private void Start()
     {
@@ -94,13 +101,13 @@ public class GridCombatManager : MonoBehaviour
             combatHUD.SetActive(true);
 
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
-        if (heroVisual == null)
-        {
-            Debug.LogError("[GridCombatManager] HeroVisual introuvable sur Hero ni ses enfants !");
-            return;
-        }
         if (movementSystem != null)
             movementSystem.StartMovementPhase(heroVisual);
+
+        if (CombatManager.Instance != null)
+        {
+            CombatManager.Instance.StartPlayerTurn();
+        }
 
         Debug.Log("Mode combat activé !");
     }
@@ -150,9 +157,7 @@ public class GridCombatManager : MonoBehaviour
             cameraFollow.enabled = true;
             mainCam = Camera.main;
             if (mainCam != null)
-            {
                 mainCam.orthographicSize = originalZoomSize;
-            }
         }
 
         Debug.Log("Mode combat terminé !");
@@ -267,8 +272,12 @@ public class GridCombatManager : MonoBehaviour
         PlaceHeroOnGrid();
         PlaceOppOnGrid();
 
+        CombatHUDManager.Instance?.UpdateHealthBars();
+
         if (heroVisual != null && movementSystem != null)
             movementSystem.StartMovementPhase(heroVisual);
+
+        CombatManager.Instance?.StartPlayerTurn();
     }
 
     private void OnGUI()
