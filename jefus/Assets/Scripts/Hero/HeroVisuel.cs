@@ -10,9 +10,8 @@ public class HeroVisual : MonoBehaviour
     public int movePoints = 3;
     public int actionPoints = 2;
     public int damage = 10;
-    [Header("Stats du Héros")]
-    public int health = 30;       
     public int maxHealth = 30;
+    public int health = 30;
 
     public Vector2Int currentCell { get; private set; }
 
@@ -104,13 +103,22 @@ public class HeroVisual : MonoBehaviour
     }
 
     // ─────────────────────────────────────────
+    // RESET
+    // ─────────────────────────────────────────
+    public void ResetStats()
+    {
+        health = maxHealth;
+        movePoints = 3;
+        actionPoints = 2;
+    }
+
+    // ─────────────────────────────────────────
     // STATS
     // ─────────────────────────────────────────
 
     public void SetMovePoints(int value) { movePoints = value; }
     public void SetActionPoints(int value) { actionPoints = value; }
     public void SetDamage(int value) { damage = value; }
-
     public int GetMovePoints() => movePoints;
     public int GetActionPoints() => actionPoints;
     public int GetDamage() => damage;

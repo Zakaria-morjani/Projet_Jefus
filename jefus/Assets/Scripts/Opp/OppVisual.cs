@@ -96,9 +96,16 @@ public class OppVisual : MonoBehaviour
     }
 
     // ─────────────────────────────────────────
+    // RESET
+    // ─────────────────────────────────────────
+    public void ResetStats()
+    {
+        health = maxHealth;
+    }
+
+    // ─────────────────────────────────────────
     // STATS
     // ─────────────────────────────────────────
-
     public void SetMovePoints(int value) { movePoints = value; }
     public void SetActionPoints(int value) { actionPoints = value; }
     public void SetHealth(int value) { health = value; }
