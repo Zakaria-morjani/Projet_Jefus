@@ -203,10 +203,7 @@ public class CombatGridView : MonoBehaviour
     // --------------------------------------------------------
     private void CreateCellObject(CombatCell cell)
     {
-        // Les obstacles ne sont pas rendus — ils bloquent le mouvement
-        // mais on n'affiche pas de case de grille dessus (eau, murs...)
-        if (cell.Type == CellType.Obstacle)
-            return;
+        // On ne fait PLUS de "return" pour les obstacles !
 
         GameObject cellObject = new GameObject($"Cell_{cell.Coords.x}_{cell.Coords.y}");
         cellObject.transform.SetParent(cellsParent.transform);
@@ -215,20 +212,26 @@ public class CombatGridView : MonoBehaviour
         SpriteRenderer sr = cellObject.AddComponent<SpriteRenderer>();
         sr.sortingOrder = sortingOrder;
 
-        // Cases bonus    → carré plein doré pour être bien visible
-        // Cases normales → contour seulement (style Dofus)
-        if (cell.Type == CellType.Bonus)
+        if (cell.Type == CellType.Obstacle)
         {
+            // Les obstacles : carré plein, couleur grise transparente
             sr.sprite = filledSprite;
-            sr.color  = bonusBorderColor;
+            sr.color = obstacleBorderColor;
+        }
+        else if (cell.Type == CellType.Bonus)
+        {
+            // Les bonus : carré plein doré
+            sr.sprite = filledSprite;
+            sr.color = bonusBorderColor;
         }
         else
         {
+            // Cases normales : contour seulement
             sr.sprite = outlineSprite;
-            sr.color  = normalBorderColor;
+            sr.color = normalBorderColor;
         }
 
-        // Stocker dans le dictionnaire pour accès rapide lors du highlighting
+        // Stocker dans le dictionnaire pour accès rapide
         cellRenderers[cell.Coords] = sr;
     }
 
