@@ -16,8 +16,10 @@ public class CombatHUDManager : MonoBehaviour
     [SerializeField] private CombatGrid combatGrid;
     [SerializeField] private CombatGridView combatGridView;
     [SerializeField] private GameObject oppObject;
-    [SerializeField] private GameObject heroObject; // Ajouté pour éviter les FindObjectOfType
-    [SerializeField] private GridCombatManager gridCombatManager; // Pour pouvoir quitter proprement
+    [SerializeField] private GameObject heroObject;
+    [SerializeField] private GridCombatManager gridCombatManager;
+    [SerializeField] private OppAI oppAI;
+    [SerializeField] private MovementSystem movementSystem;
 
     [Header("UI Textes - Stats")]
     [SerializeField] private TMPro.TextMeshProUGUI heroPAText;
@@ -47,7 +49,7 @@ public class CombatHUDManager : MonoBehaviour
             spellButtons[0].onClick.AddListener(() => OnSpellButtonClicked(0));
         }
 
-        // Désactiver les autres boutons pour l'instant
+        // Dï¿½sactiver les autres boutons pour l'instant
         for (int i = 1; i < spellButtons.Length; i++)
         {
             if (spellButtons[i] != null) spellButtons[i].interactable = false;
@@ -102,23 +104,28 @@ public class CombatHUDManager : MonoBehaviour
                 {
                     OppVisual opp = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
 
-                    // Si on clique sur la case où se trouve l'ennemi
+                    // Si on clique sur la case oï¿½ se trouve l'ennemi
                     if (opp != null && opp.currentCell == clickedCell)
                     {
-                        opp.TakeDamage(activeSpellDamage);
-                        opp.PlayHit();
-                        UpdateHealthBar();
-                        Debug.Log("Cible touchée !");
+                        if (oppAI != null)
+                            oppAI.ReactToAttack(activeSpellDamage);
+                        else
+                        {
+                            opp.PlayHit();
+                            opp.TakeDamage(activeSpellDamage);
+                            UpdateHealthBar();
+                        }
+                        Debug.Log("Cible touchÃ©e !");
                     }
                     else
                     {
-                        Debug.Log("Attaque lancée dans le vide.");
+                        Debug.Log("Attaque lancï¿½e dans le vide.");
                     }
                     CancelSpellMode();
                 }
                 else
                 {
-                    // Clic hors portée -> Annuler
+                    // Clic hors portï¿½e -> Annuler
                     CancelSpellMode();
                 }
             }
@@ -141,8 +148,22 @@ public class CombatHUDManager : MonoBehaviour
     void OnEndTurnClicked()
     {
         CancelSpellMode();
-        Debug.Log("Fin du tour cliquée");
-        // Plus tard, on appellera la logique pour passer au tour de l'ennemi
+        SetButtonsInteractable(false);  // verrouille les boutons immÃ©diatement
+        Debug.Log("Fin du tour hÃ©ros â€” tour de l'OPP commence.");
+        if (oppAI != null)
+            oppAI.StartTurn();
+        else
+            Debug.LogWarning("[CombatHUDManager] OppAI non assignÃ© dans l'Inspector !");
+    }
+
+    /// <summary>AppelÃ© par OppAI quand son tour est terminÃ©. Relance le tour du hÃ©ros.</summary>
+    public void StartHeroTurn()
+    {
+        SetButtonsInteractable(true);
+        HeroVisual hero = heroObject != null ? heroObject.GetComponentInChildren<HeroVisual>() : null;
+        if (hero != null && movementSystem != null)
+            movementSystem.StartMovementPhase(hero);
+        Debug.Log("Tour du hÃ©ros commencÃ© !");
     }
 
     List<Vector2Int> GetCellsInRange(Vector2Int center, int range)
@@ -173,13 +194,13 @@ public class CombatHUDManager : MonoBehaviour
     {
         IsSpellMode = false;
         highlightedCells.Clear();
-        // On demande à la vue de remettre les couleurs normales
+        // On demande ï¿½ la vue de remettre les couleurs normales
         combatGridView.ClearHighlights();
     }
 
     public void UpdateHealthBar()
     {
-        // On récupère le héros via la référence assignée, c'est plus performant
+        // On rï¿½cupï¿½re le hï¿½ros via la rï¿½fï¿½rence assignï¿½e, c'est plus performant
         if (heroObject != null)
         {
             HeroVisual hero = heroObject.GetComponentInChildren<HeroVisual>();
@@ -192,7 +213,7 @@ public class CombatHUDManager : MonoBehaviour
             if (heroPMText != null) heroPMText.text = $"PM : {hero.movePoints}";
         }
 
-        // --- MISE À JOUR MONSTRE (Droite) ---
+        // --- MISE ï¿½ JOUR MONSTRE (Droite) ---
         OppVisual opp = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
         if (opp != null && oppHealthSlider != null && oppMaxHealth > 0)
         {
@@ -203,7 +224,7 @@ public class CombatHUDManager : MonoBehaviour
 
     public void SetButtonsInteractable(bool interactable)
     {
-        // On active/désactive seulement le bouton 1 pour l'instant
+        // On active/dï¿½sactive seulement le bouton 1 pour l'instant
         if (spellButtons.Length > 0 && spellButtons[0] != null)
             spellButtons[0].interactable = interactable;
 

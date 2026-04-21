@@ -7,10 +7,16 @@ public class OppVisual : MonoBehaviour
     public float cellSize = 1f;
 
     [Header("Stats de l'ennemi")]
-    public int movePoints = 2;
-    public int actionPoints = 1;
-    public int damage = 8;
-    public int health = 20;
+    public int movePoints    = 4;
+    public int actionPoints  = 5;
+    public int health        = 20;
+
+    [Header("Sorts")]
+    public int meleeDamage  = 15;   // corps à corps (1 case)
+    public int meleePACost  = 3;
+    public int rangedDamage = 6;    // à distance (5 cases max)
+    public int rangedPACost = 2;
+    public int rangedRange  = 5;
 
     public Vector2Int currentCell { get; private set; }
 
@@ -95,12 +101,10 @@ public class OppVisual : MonoBehaviour
 
     public void SetMovePoints(int value) { movePoints = value; }
     public void SetActionPoints(int value) { actionPoints = value; }
-    public void SetDamage(int value) { damage = value; }
     public void SetHealth(int value) { health = value; }
 
     public int GetMovePoints() => movePoints;
     public int GetActionPoints() => actionPoints;
-    public int GetDamage() => damage;
     public int GetHealth() => health;
 
     public void TakeDamage(int amount)
