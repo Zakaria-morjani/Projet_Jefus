@@ -120,6 +120,11 @@ public class MovementSystem : MonoBehaviour
         // Effacer les anciens surlignages
         combatGridView.ClearHighlights();
 
+        heroVisual.movePoints = remainingPM;
+        if (CombatHUDManager.Instance != null)
+        {
+            CombatHUDManager.Instance.UpdateHealthBar();
+        }
         if (remainingPM > 0)
         {
             // Recalculer les cases accessibles depuis la nouvelle position

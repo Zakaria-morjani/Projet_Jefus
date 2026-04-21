@@ -112,8 +112,10 @@ public class CombatHUDManager : MonoBehaviour
                     }
                     else
                     {
+
                         Debug.Log("Attaque lancée dans le vide.");
                     }
+
                     CancelSpellMode();
                 }
                 else

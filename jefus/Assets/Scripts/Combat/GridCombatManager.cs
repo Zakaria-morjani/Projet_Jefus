@@ -66,7 +66,7 @@ public class GridCombatManager : MonoBehaviour
             cameraFollow.enabled = false;
             Camera mainCam = Camera.main;
             if (mainCam != null)
-                mainCam.transform.position += new Vector3(0, 2f, 0);
+                mainCam.transform.position += new Vector3(0, 4f, 0);
         }
 
         combatGrid.Initialize();
