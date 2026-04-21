@@ -90,12 +90,14 @@ public class HeroVisual : MonoBehaviour
     {
         animator.ResetTrigger("Attack");
         animator.SetTrigger("Attack");
+        SoundManager.Instance?.PlayAttack();
     }
 
     public void PlayAttack_Sort()
     {
         animator.ResetTrigger("Attack_Sort");
         animator.SetTrigger("Attack_Sort");
+        SoundManager.Instance?.PlayAttack();
     }
 
     public void PlayDie()
@@ -174,6 +176,7 @@ public class HeroVisual : MonoBehaviour
 
     private IEnumerator DieAndTriggerDefeat()
     {
+        SoundManager.Instance?.PlayDie();
         PlayDie();
         yield return new WaitForSeconds(1.2f);
         GridCombatManager.Instance?.TriggerDefeat();

@@ -264,6 +264,7 @@ public class GridCombatManager : MonoBehaviour
     {
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         heroVisual?.PlayWin();
+        SoundManager.Instance?.PlayVictory();
         yield return new WaitForSeconds(1.0f);
         if (combatEndScreen != null)
             combatEndScreen.ShowVictory();
@@ -322,16 +323,6 @@ public class GridCombatManager : MonoBehaviour
                 if (GUI.Button(new Rect(10, 10, 150, 40), "Lancer le combat"))
                     EnterCombat();
             }
-        }
-        else
-        {
-            if (GUI.Button(new Rect(10, 10, 150, 40), "Quitter le combat"))
-                ExitCombat();
-
-            if (GUI.Button(new Rect(10, 60, 150, 40), "TEST Victoire"))
-                TriggerVictory();
-            if (GUI.Button(new Rect(10, 110, 150, 40), "TEST Défaite"))
-                TriggerDefeat();
         }
     }
 
