@@ -81,11 +81,22 @@ public class CombatGrid : MonoBehaviour
         int finalEndX = Mathf.Min(camTopRight.x, groundBounds.xMax);
         int finalEndY = Mathf.Min(camTopRight.y, groundBounds.yMax);
 
-        gridOrigin = new Vector2Int(finalStartX, finalStartY);
+        // Dimensions brutes calculées
+        int rawWidth = Mathf.Max(0, finalEndX - finalStartX + 1);
+        int rawHeight = Mathf.Max(0, finalEndY - finalStartY + 1);
 
-        // Calcul de la taille (on s'assure que ce n'est pas négatif)
-        Width = Mathf.Max(0, finalEndX - finalStartX + 1);
-        Height = Mathf.Max(0, finalEndY - finalStartY + 1);
+        // Application de la limite de largeur (20 maximum)
+        Width = Mathf.Min(rawWidth, 22);
+
+        // Calcul de la hauteur stricte selon le ratio 6:16 (Hauteur = Largeur * 16 / 9)
+        Height = Mathf.RoundToInt(Width * (9f / 16f));
+
+        // Calcul du décalage pour centrer la grille si les dimensions ont été réduites
+        int offsetX = (rawWidth - Width) / 2;
+        int offsetY = (rawHeight - Height) / 2;
+
+        // Assigner l'origine avec le décalage de centrage
+        gridOrigin = new Vector2Int(finalStartX + offsetX, finalStartY + offsetY);
     }
 
     private void DetectObstaclesFromTilemaps()

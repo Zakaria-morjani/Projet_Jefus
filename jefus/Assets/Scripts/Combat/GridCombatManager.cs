@@ -14,18 +14,20 @@ public class GridCombatManager : MonoBehaviour
     [Header("UI")]
     [SerializeField] private GameObject combatHUD;
     [SerializeField] private CombatEndScreen combatEndScreen;
+    [SerializeField] private GameObject combatVignette;
 
     [Header("Proximité")]
     [SerializeField] private float combatTriggerDistance = 3f;
 
     [Header("Caméra de Combat")]
-    [Tooltip("Le zoom de la caméra pendant le combat")]
-    [SerializeField] private float combatZoomSize = 8f;
+    [SerializeField] private float combatZoomSize = 7f;
+    [SerializeField] private float cameraYOffset = -2f;
     private float originalZoomSize;
 
     private bool isInCombat = false;
     private Vector3 preCombatHeroPosition;
     private Vector3 preCombatOppPosition;
+    Camera mainCam;
 
     private void Start()
     {
@@ -49,6 +51,8 @@ public class GridCombatManager : MonoBehaviour
         if (oppObject != null)
             preCombatOppPosition = oppObject.transform.position;
 
+        if (combatVignette != null) combatVignette.SetActive(true);
+
         HeroController heroController = heroObject.GetComponent<HeroController>();
         if (heroController != null)
         {
@@ -69,13 +73,7 @@ public class GridCombatManager : MonoBehaviour
         {
             cameraFollow.SnapToTarget();
             cameraFollow.enabled = false;
-            Camera mainCam = Camera.main;
-            if (mainCam != null)
-            {
-                originalZoomSize = mainCam.orthographicSize;
-                mainCam.orthographicSize = combatZoomSize;
-                mainCam.transform.position += new Vector3(0, 2f, 0);
-            }
+            mainCam = Camera.main;
         }
 
         combatGrid.Initialize();
@@ -85,6 +83,13 @@ public class GridCombatManager : MonoBehaviour
         PlaceHeroOnGrid();
         PlaceOppOnGrid();
 
+        if (mainCam != null)
+        {
+            originalZoomSize = mainCam.orthographicSize;
+            mainCam.orthographicSize = combatZoomSize;
+            mainCam.transform.position += new Vector3(0, cameraYOffset, 0);
+        }
+        
         if (combatHUD != null)
             combatHUD.SetActive(true);
 
@@ -117,6 +122,8 @@ public class GridCombatManager : MonoBehaviour
         if (combatHUD != null)
             combatHUD.SetActive(false);
 
+        if (combatVignette != null) combatVignette.SetActive(false);
+
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         if (heroVisual != null)
             heroVisual.ResetStats();
@@ -141,7 +148,7 @@ public class GridCombatManager : MonoBehaviour
         if (cameraFollow != null)
         {
             cameraFollow.enabled = true;
-            Camera mainCam = Camera.main;
+            mainCam = Camera.main;
             if (mainCam != null)
             {
                 mainCam.orthographicSize = originalZoomSize;
