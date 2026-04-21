@@ -138,12 +138,12 @@ TextureImporter:
       name: Take Hit_0
       rect:
         serializedVersion: 2
-        x: 59
-        y: 48
-        width: 47
-        height: 53
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 57
+        y: 47
+        width: 52
+        height: 58
+      alignment: 9
+      pivot: {x: 0.45246622, y: 0.18342091}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -160,12 +160,12 @@ TextureImporter:
       name: Take Hit_1
       rect:
         serializedVersion: 2
-        x: 209
-        y: 48
-        width: 47
-        height: 53
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 204
+        y: 47
+        width: 52
+        height: 58
+      alignment: 9
+      pivot: {x: 0.45246622, y: 0.18342091}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -183,11 +183,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 349
-        y: 48
-        width: 52
-        height: 53
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        y: 47
+        width: 53
+        height: 58
+      alignment: 9
+      pivot: {x: 0.45246622, y: 0.18342091}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -205,11 +205,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 501
-        y: 48
-        width: 52
-        height: 55
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        y: 47
+        width: 54
+        height: 58
+      alignment: 9
+      pivot: {x: 0.45246622, y: 0.18342091}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -226,7 +226,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: d70d435424fda14469c1c596625706c2
     internalID: 0
     vertices: []
     indices: 

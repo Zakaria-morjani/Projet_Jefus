@@ -122,4 +122,13 @@ public class HeroVisual : MonoBehaviour
     public int GetMovePoints() => movePoints;
     public int GetActionPoints() => actionPoints;
     public int GetDamage() => damage;
+
+    public void TakeDamage(int amount)
+    {
+        health -= amount;
+        health = Mathf.Max(0, health);
+        Debug.Log($"[HeroVisual] Héros reçoit {amount} dégâts. HP restants : {health}");
+        if (health <= 0)
+            PlayDie();
+    }
 }
