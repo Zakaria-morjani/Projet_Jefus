@@ -328,7 +328,7 @@ RectTransform:
   m_GameObject: {fileID: 1148010868353061349}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.7438693, y: 1.7438693, z: 1.7438693}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7928118508523883528}
@@ -427,13 +427,10 @@ MonoBehaviour:
   combatGrid: {fileID: 0}
   combatGridView: {fileID: 0}
   oppObject: {fileID: 0}
-  heroObject: {fileID: 0}
-  gridCombatManager: {fileID: 0}
-  heroPAText: {fileID: 1095552483476582836}
-  heroPMText: {fileID: 1173689917408550914}
-  oppHealthText: {fileID: 9180584847265336022}
   heroHealthSlider: {fileID: 1795424220582699098}
   oppHealthSlider: {fileID: 4614390106141519403}
+  paText: {fileID: 0}
+  pmText: {fileID: 0}
 --- !u!1 &1726456413192807951
 GameObject:
   m_ObjectHideFlags: 0
