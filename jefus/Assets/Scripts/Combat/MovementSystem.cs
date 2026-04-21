@@ -28,6 +28,8 @@ public class MovementSystem : MonoBehaviour
     // Est-ce qu'on est en phase de déplacement (en attente d'un clic) ?
     private bool isActive = false;
 
+    public int RemainingPM => remainingPM;
+
     // DÉMARRAGE / ARRÊT
 
     // Appelé par GridCombatManager quand le combat commence

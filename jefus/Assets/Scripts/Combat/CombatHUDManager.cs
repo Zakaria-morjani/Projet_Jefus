@@ -9,7 +9,8 @@ using UnityEngine.UI;
 // Responsabilités :
 //   1. HUD combat (PA, PM, barres de vie, boutons sorts / fin de tour)
 //   2. Mode sort : surlignage des cases, détection du clic, application des dégâts via OppAI
-//   3. Bannière de tour (absorbée depuis l'ancien UIManager)
+//   3. Bannière de tour
+//   4. Passage automatique de tour quand PA = 0 ou PM = 0
 public class CombatHUDManager : MonoBehaviour
 {
     public static CombatHUDManager Instance { get; private set; }
@@ -22,14 +23,15 @@ public class CombatHUDManager : MonoBehaviour
     [SerializeField] private CombatGrid combatGrid;
     [SerializeField] private CombatGridView combatGridView;
     [SerializeField] private GameObject oppObject;
+    [SerializeField] private GameObject heroObject;
+    [SerializeField] private MovementSystem movementSystem;
 
-    [Header("Barres de vie")]
+    [Header("UI Textes - Stats")]
+    [SerializeField] private TextMeshProUGUI heroPAText;
+    [SerializeField] private TextMeshProUGUI heroPMText;
+    [SerializeField] private TextMeshProUGUI oppHealthText;
     [SerializeField] private Slider heroHealthSlider;
     [SerializeField] private Slider oppHealthSlider;
-
-    [Header("Textes PA et PM")]
-    [SerializeField] private TextMeshProUGUI paText;
-    [SerializeField] private TextMeshProUGUI pmText;
 
     private HeroVisual heroVisual;
     private OppVisual oppVisual;
@@ -48,11 +50,15 @@ public class CombatHUDManager : MonoBehaviour
     private int currentPA;
     private int currentPM;
 
+    private int remainingPA = 0;
+    private bool isHeroTurn = false;
+    private bool isAutoEndingTurn = false;
+
     // ─── Bannière ────────────────────────────────────────────────────────────
-    private static readonly Color playerBgColor   = new Color(0.10f, 0.35f, 0.10f, 0.85f);
-    private static readonly Color playerTextColor  = new Color(0.60f, 1.00f, 0.60f, 1f);
-    private static readonly Color enemyBgColor    = new Color(0.40f, 0.05f, 0.05f, 0.85f);
-    private static readonly Color enemyTextColor   = new Color(1.00f, 0.40f, 0.40f, 1f);
+    private static readonly Color playerBgColor  = new Color(0.10f, 0.35f, 0.10f, 0.85f);
+    private static readonly Color playerTextColor = new Color(0.60f, 1.00f, 0.60f, 1f);
+    private static readonly Color enemyBgColor   = new Color(0.40f, 0.05f, 0.05f, 0.85f);
+    private static readonly Color enemyTextColor  = new Color(1.00f, 0.40f, 0.40f, 1f);
 
     private Image bannerBg;
     private TextMeshProUGUI bannerText;
@@ -68,11 +74,12 @@ public class CombatHUDManager : MonoBehaviour
 
     void Start()
     {
-        heroVisual = FindFirstObjectByType<HeroVisual>();
-        oppVisual  = oppObject != null ? oppObject.GetComponent<OppVisual>()
-                                       : FindFirstObjectByType<OppVisual>();
-        oppAI      = oppObject != null ? oppObject.GetComponent<OppAI>()
-                                       : FindFirstObjectByType<OppAI>();
+        heroVisual = heroObject != null ? heroObject.GetComponentInChildren<HeroVisual>()
+                                        : FindFirstObjectByType<HeroVisual>();
+        oppVisual  = oppObject  != null ? oppObject.GetComponent<OppVisual>()
+                                        : FindFirstObjectByType<OppVisual>();
+        oppAI      = oppObject  != null ? oppObject.GetComponent<OppAI>()
+                                        : FindFirstObjectByType<OppAI>();
 
         if (heroVisual != null)
         {
@@ -95,64 +102,89 @@ public class CombatHUDManager : MonoBehaviour
         if (endTurnButton != null)
             endTurnButton.onClick.AddListener(OnEndTurnClicked);
 
+        // Câblage du bouton quitter (X) dans RightControls_Panel
+        Transform rightPanel = transform.Find("RightControls_Panel");
+        if (rightPanel != null)
+        {
+            Button quitBtn = rightPanel.Find("Quit_Button")?.GetComponent<Button>();
+            if (quitBtn != null) quitBtn.onClick.AddListener(QuitCombat);
+        }
+
         SetButtonsInteractable(false);
     }
 
+    // ─── Sorts ───────────────────────────────────────────────────────────────
     void Update()
     {
         if (!IsSpellMode) return;
-        if (!Mouse.current.leftButton.wasPressedThisFrame) return;
-        if (EventSystem.current.IsPointerOverGameObject()) return;
 
-        Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-        Vector2Int? clickedCell = combatGrid.WorldToCell(mouseWorld);
-        if (clickedCell == null) return;
-
-        if (highlightedCells.Contains(clickedCell.Value))
+        // Clic droit : annuler
+        if (Input.GetMouseButtonDown(1))
         {
-            if (oppVisual != null && oppVisual.currentCell == clickedCell.Value)
+            CancelSpellMode();
+            return;
+        }
+
+        // Clic gauche : tenter une attaque
+        if (Input.GetMouseButtonDown(0))
+        {
+            Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            mouseWorld.z = 0f;
+            Vector2Int? clickedCellNullable = combatGrid.WorldToCell(mouseWorld);
+            if (clickedCellNullable == null) return;
+
+            Vector2Int clickedCell = clickedCellNullable.Value;
+
+            if (highlightedCells.Contains(clickedCell))
             {
-                if (oppAI != null)
-                    oppAI.ReactToAttack(activeSpellDamage);
+                OppVisual opp = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
+
+                if (opp != null && opp.currentCell == clickedCell)
+                {
+                    // Heros joue l'animation d'attaque
+                    HeroVisual heroViz = heroObject != null ? heroObject.GetComponentInChildren<HeroVisual>() : null;
+                    heroViz?.PlayAttack();
+
+                    // Deduire 1 PA
+                    remainingPA = Mathf.Max(0, remainingPA - 1);
+
+                    // Reaction de l'OPP (Hit ou Defense)
+                    if (oppAI != null)
+                        oppAI.ReactToAttack(activeSpellDamage);
+                    else
+                    {
+                        opp.PlayHit();
+                        opp.TakeDamage(activeSpellDamage);
+                    }
+
+                    UpdateHealthBar();
+                    CheckAutoEndTurn();
+                    Debug.Log($"[HUD] Attaque ! PA restants : {remainingPA}");
+                }
                 else
                 {
-                    oppVisual.TakeDamage(activeSpellDamage);
-                    UpdateOppHealthBar();
-                    if (oppVisual.health > 0)
-                        oppVisual.PlayHit();
-                    else
-                        GridCombatManager.Instance?.TriggerVictory();
+                    Debug.Log("[HUD] Attaque dans le vide.");
                 }
-                currentPA = Mathf.Max(0, currentPA - 1);
-                UpdatePAText();
+                CancelSpellMode();
             }
-            CancelSpellMode();
-        }
-        else
-        {
-            CancelSpellMode();
+            else
+            {
+                CancelSpellMode();
+            }
         }
     }
-
-    // ─── Sorts ───────────────────────────────────────────────────────────────
 
     void OnSpellButtonClicked(int index)
     {
         if (currentPA <= 0) return;
         if (heroVisual == null) return;
+        if (combatGrid == null || combatGridView == null) return;
 
         IsSpellMode = true;
         activeSpellDamage = spellDamages[index];
         heroVisual.PlayAttack_Sort();
-        if (combatGrid == null || combatGridView == null) return;
         highlightedCells = GetCellsInRange(heroVisual.currentCell, spellRanges[index]);
         combatGridView.HighlightCells(highlightedCells, combatGridView.spellHighlightColor);
-    }
-
-    void OnEndTurnClicked()
-    {
-        CancelSpellMode();
-        CombatManager.Instance?.EndPlayerTurn();
     }
 
     List<Vector2Int> GetCellsInRange(Vector2Int center, int range)
@@ -179,19 +211,31 @@ public class CombatHUDManager : MonoBehaviour
 
     // ─── Gestion des tours ───────────────────────────────────────────────────
 
+    // Appelé par CombatManager au début du tour joueur.
     public void OnPlayerTurn()
     {
         currentPA = heroVisual != null ? heroVisual.actionPoints : 2;
         currentPM = heroVisual != null ? heroVisual.movePoints   : 3;
+        isHeroTurn = true;
+        isAutoEndingTurn = false;
         UpdatePAText();
         UpdatePMText();
         SetButtonsInteractable(true);
     }
 
+    // Appelé par CombatManager au début du tour ennemi.
     public void OnEnemyTurn()
     {
+        isHeroTurn = false;
         CancelSpellMode();
         SetButtonsInteractable(false);
+    }
+
+    void OnEndTurnClicked()
+    {
+        if (!isHeroTurn) return;
+        CancelSpellMode();
+        CombatManager.Instance?.EndPlayerTurn();
     }
 
     // Appelé par MovementSystem après chaque déplacement (pmCost = cases parcourues).
@@ -199,14 +243,31 @@ public class CombatHUDManager : MonoBehaviour
     {
         currentPM = Mathf.Max(0, currentPM - pmCost);
         UpdatePMText();
+        CheckAutoEndTurn();
     }
 
-    public void SetButtonsInteractable(bool interactable)
+    // ─── Passage automatique de tour ─────────────────────────────────────────
+
+    // Déclenche un passage automatique si PA = 0 ou PM = 0.
+    public void CheckAutoEndTurn()
     {
-        foreach (Button b in spellButtons)
-            if (b != null) b.interactable = interactable;
-        if (endTurnButton != null)
-            endTurnButton.interactable = interactable;
+        if (!isHeroTurn || isAutoEndingTurn) return;
+
+        bool pmEpuise = movementSystem == null || movementSystem.RemainingPM <= 0;
+        bool paEpuise = currentPA <= 0;
+
+        if (pmEpuise || paEpuise)
+            StartCoroutine(AutoEndTurnCoroutine());
+    }
+
+    private IEnumerator AutoEndTurnCoroutine()
+    {
+        isAutoEndingTurn = true;
+        string raison = currentPA <= 0 ? "PA épuisés" : "PM épuisés";
+        Debug.Log($"[HUD] {raison} — passage automatique du tour dans 1s.");
+        yield return new WaitForSeconds(1f);
+        if (isHeroTurn)
+            OnEndTurnClicked();
     }
 
     // ─── Barres de vie ───────────────────────────────────────────────────────
@@ -221,6 +282,8 @@ public class CombatHUDManager : MonoBehaviour
     {
         if (oppVisual != null && oppHealthSlider != null && oppMaxHealth > 0)
             oppHealthSlider.value = (float)oppVisual.health / oppMaxHealth;
+        if (oppVisual != null && oppHealthText != null)
+            oppHealthText.text = $"Vie : {oppVisual.health}";
     }
 
     public void UpdateHealthBars()
@@ -229,13 +292,31 @@ public class CombatHUDManager : MonoBehaviour
         UpdateOppHealthBar();
     }
 
-    void UpdatePAText() { if (paText != null) paText.text = "PA : " + currentPA; }
-    void UpdatePMText() { if (pmText != null) pmText.text = "PM : " + currentPM; }
+    void UpdatePAText() { if (heroPAText != null) heroPAText.text = "PA : " + currentPA; }
+    void UpdatePMText()
+    {
+        if (heroPMText == null) return;
+        int pm = movementSystem != null ? movementSystem.RemainingPM : currentPM;
+        heroPMText.text = "PM : " + pm;
+    }
+
+    public void SetButtonsInteractable(bool interactable)
+    {
+        foreach (Button b in spellButtons)
+            if (b != null) b.interactable = interactable;
+        if (endTurnButton != null)
+            endTurnButton.interactable = interactable;
+    }
+
+    public void QuitCombat()
+    {
+        GridCombatManager.Instance?.ExitCombat();
+    }
 
     // ─── Bannière de tour ────────────────────────────────────────────────────
 
-    public void ShowPlayerTurn() => ShowBanner("C'est ton tour !",   playerBgColor, playerTextColor);
-    public void ShowEnemyTurn()  => ShowBanner("Tour du monstre !",  enemyBgColor,  enemyTextColor);
+    public void ShowPlayerTurn() => ShowBanner("C'est ton tour !",  playerBgColor, playerTextColor);
+    public void ShowEnemyTurn()  => ShowBanner("Tour du monstre !", enemyBgColor,  enemyTextColor);
 
     void CreateBanner()
     {
@@ -304,5 +385,54 @@ public class CombatHUDManager : MonoBehaviour
         }
         bannerBg.color   = new Color(bgColor.r,  bgColor.g,  bgColor.b,  bgColor.a  * to);
         bannerText.color = new Color(txtColor.r, txtColor.g, txtColor.b, txtColor.a * to);
+    }
+
+    public void StartHeroTurn()
+    {
+        isAutoEndingTurn = false;
+
+        // Reset PA pour le nouveau tour
+        HeroVisual hero = heroObject != null ? heroObject.GetComponentInChildren<HeroVisual>() : null;
+        if (hero != null) remainingPA = hero.actionPoints;
+
+        SetButtonsInteractable(true);
+        isHeroTurn = true;
+
+        // Relancer la phase mouvement (remet les PM a leur valeur de base)
+        if (hero != null && movementSystem != null)
+            movementSystem.StartMovementPhase(hero);
+
+        UpdateHealthBar();
+        Debug.Log("[HUD] Tour du heros commence !");
+    }
+
+    public void UpdateHealthBar()
+    {
+        // ── HEROS (gauche) ──
+        if (heroObject != null)
+        {
+            HeroVisual hero = heroObject.GetComponentInChildren<HeroVisual>();
+            if (hero != null)
+            {
+                if (heroHealthSlider != null)
+                    heroHealthSlider.value = hero.maxHealth > 0
+                        ? (float)hero.health / hero.maxHealth
+                        : 0f;
+
+                if (heroPAText != null)
+                    heroPAText.text = $"PA : {remainingPA}";
+
+                if (heroPMText != null)
+                    heroPMText.text = $"PM : {(movementSystem != null ? movementSystem.RemainingPM : hero.movePoints)}";
+            }
+        }
+
+        // ── OPP (droite) ──
+        OppVisual opp = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
+        if (opp != null && oppHealthSlider != null && oppMaxHealth > 0)
+        {
+            oppHealthSlider.value = (float)opp.health / oppMaxHealth;
+            if (oppHealthText != null) oppHealthText.text = $"Vie : {opp.health}";
+        }
     }
 }

@@ -7,11 +7,11 @@ public class HeroVisual : MonoBehaviour
     public float cellSize = 1f;
 
     [Header("Stats du heros")]
-    public int movePoints = 3;
+    public int movePoints = 5;
     public int actionPoints = 2;
-    public int damage = 10;
-    public int maxHealth = 30;
-    public int health = 30;
+    public int damage = 5;
+    public int maxHealth = 25;
+    public int health = 25;
 
     public Vector2Int currentCell { get; private set; }
 
@@ -108,7 +108,7 @@ public class HeroVisual : MonoBehaviour
     public void ResetStats()
     {
         health = maxHealth;
-        movePoints = 3;
+        movePoints = 5;
         actionPoints = 2;
     }
 
