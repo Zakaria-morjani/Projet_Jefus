@@ -18,6 +18,11 @@ public class GridCombatManager : MonoBehaviour
     [Header("Proximité")]
     [SerializeField] private float combatTriggerDistance = 3f;
 
+    [Header("Caméra de Combat")]
+    [Tooltip("Le zoom de la caméra pendant le combat")]
+    [SerializeField] private float combatZoomSize = 8f;
+    private float originalZoomSize;
+
     private bool isInCombat = false;
     private Vector3 preCombatHeroPosition;
     private Vector3 preCombatOppPosition;
@@ -66,7 +71,11 @@ public class GridCombatManager : MonoBehaviour
             cameraFollow.enabled = false;
             Camera mainCam = Camera.main;
             if (mainCam != null)
+            {
+                originalZoomSize = mainCam.orthographicSize;
+                mainCam.orthographicSize = combatZoomSize;
                 mainCam.transform.position += new Vector3(0, 2f, 0);
+            }
         }
 
         combatGrid.Initialize();
@@ -130,7 +139,14 @@ public class GridCombatManager : MonoBehaviour
         }
 
         if (cameraFollow != null)
+        {
             cameraFollow.enabled = true;
+            Camera mainCam = Camera.main;
+            if (mainCam != null)
+            {
+                mainCam.orthographicSize = originalZoomSize;
+            }
+        }
 
         Debug.Log("Mode combat terminé !");
     }
