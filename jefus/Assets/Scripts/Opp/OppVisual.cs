@@ -10,6 +10,7 @@ public class OppVisual : MonoBehaviour
     public int movePoints    = 4;
     public int actionPoints  = 5;
     public int health        = 20;
+    public int maxHealth = 20;
 
     [Header("Sorts")]
     public int meleeDamage  = 15;   // corps à corps (1 case)
