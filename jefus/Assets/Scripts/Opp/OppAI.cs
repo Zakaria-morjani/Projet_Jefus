@@ -14,8 +14,6 @@ public class OppAI : MonoBehaviour
     [Header("Références")]
     [SerializeField] private CombatGrid combatGrid;
     [SerializeField] private GameObject heroObject;
-    [SerializeField] private CombatHUDManager hudManager;
-    [SerializeField] private MovementSystem movementSystem;
 
     [Header("Comportement")]
     [Range(0f, 1f)]
@@ -43,21 +41,26 @@ public class OppAI : MonoBehaviour
     {
         if (heroObject != null)
         {
-            heroVisual = heroObject.GetComponent<HeroVisual>();
-            if (heroVisual == null)
-                heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+            heroVisual = heroObject.GetComponent<HeroVisual>()
+                      ?? heroObject.GetComponentInChildren<HeroVisual>(true);
         }
+        if (heroVisual == null)
+            Debug.LogError("[OppAI] HeroVisual introuvable ! Assigner Hero Object dans l'Inspector.");
     }
 
     // ─────────────────────────────────────────
     // API PUBLIQUE
     // ─────────────────────────────────────────
 
-    /// <summary>Démarre le tour de l'OPP — appelé par CombatHUDManager.OnEndTurnClicked().</summary>
+    /// <summary>Démarre le tour de l'OPP — appelé par CombatManager.EnemyTurnRoutine().</summary>
     public void StartTurn()
     {
-        if (isTakingTurn || oppVisual == null || heroVisual == null) return;
-        if (oppVisual.health <= 0) { hudManager.StartHeroTurn(); return; }
+        if (isTakingTurn) return;
+        if (oppVisual == null || heroVisual == null || oppVisual.health <= 0)
+        {
+            CombatManager.Instance?.EndEnemyTurn();
+            return;
+        }
         StartCoroutine(TurnCoroutine());
     }
 
@@ -90,7 +93,7 @@ public class OppAI : MonoBehaviour
         {
             oppVisual.PlayHit();
             oppVisual.TakeDamage(damage);
-            hudManager.UpdateHealthBar();
+            CombatHUDManager.Instance?.UpdateHealthBars();
             Debug.Log($"[OppAI] Hit ! {damage} dégâts.");
         }
     }
@@ -102,7 +105,7 @@ public class OppAI : MonoBehaviour
     private IEnumerator TurnCoroutine()
     {
         isTakingTurn = true;
-        hudManager.SetButtonsInteractable(false);
+        CombatHUDManager.Instance?.SetButtonsInteractable(false);
 
         yield return new WaitForSeconds(turnStartDelay);  // 1s — OPP réagit dans les 2s
 
@@ -139,7 +142,7 @@ public class OppAI : MonoBehaviour
                 yield return new WaitForSeconds(0.55f);
                 heroVisual.TakeDamage(oppVisual.meleeDamage);
                 remainingPA -= oppVisual.meleePACost;
-                hudManager.UpdateHealthBar();
+                CombatHUDManager.Instance?.UpdateHealthBars();
                 Debug.Log($"[OppAI] Sort CaC ! {oppVisual.meleeDamage} dégâts. PA restants : {remainingPA}");
             }
 
@@ -152,14 +155,14 @@ public class OppAI : MonoBehaviour
                 yield return new WaitForSeconds(0.55f);
                 heroVisual.TakeDamage(oppVisual.rangedDamage);
                 remainingPA -= oppVisual.rangedPACost;
-                hudManager.UpdateHealthBar();
+                CombatHUDManager.Instance?.UpdateHealthBars();
                 Debug.Log($"[OppAI] Sort distance ! {oppVisual.rangedDamage} dégâts. PA restants : {remainingPA}");
             }
         }
 
         yield return new WaitForSeconds(0.3f);
         isTakingTurn = false;
-        hudManager.StartHeroTurn();
+        CombatManager.Instance?.EndEnemyTurn();
     }
 
     private IEnumerator StepToCell(Vector2Int target)
@@ -199,7 +202,7 @@ public class OppAI : MonoBehaviour
     {
         yield return new WaitForSeconds(0.35f);  // laisser l'anim Defense se lancer
         oppVisual.TakeDamage(damage);
-        hudManager.UpdateHealthBar();
+        CombatHUDManager.Instance?.UpdateHealthBars();
     }
 
     // ─────────────────────────────────────────

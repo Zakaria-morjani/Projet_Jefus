@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class GridCombatManager : MonoBehaviour
@@ -300,5 +301,30 @@ public class GridCombatManager : MonoBehaviour
             if (GUI.Button(new Rect(10, 110, 150, 40), "TEST Défaite"))
                 TriggerDefeat();
         }
+    }
+
+    public void ExitCombatVictory()
+    {
+        ExitCombat();
+        StartCoroutine(RespawnOppCoroutine());
+    }
+
+    private IEnumerator RespawnOppCoroutine()
+    {
+        if (oppObject == null) yield break;
+
+        // Cacher l'OPP immédiatement
+        oppObject.SetActive(false);
+
+        yield return new WaitForSeconds(5f);
+
+        // Remettre l'OPP à sa position de départ avec ses stats
+        oppObject.transform.position = preCombatOppPosition;
+        OppVisual oppVisual = oppObject.GetComponentInChildren<OppVisual>();
+        if (oppVisual != null)
+            oppVisual.ResetStats();
+
+        oppObject.SetActive(true);
+        Debug.Log("[GridCombatManager] OPP réapparu à sa position de départ.");
     }
 }

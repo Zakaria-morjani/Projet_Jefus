@@ -7,15 +7,15 @@ public class OppVisual : MonoBehaviour
     public float cellSize = 1f;
 
     [Header("Stats de l'ennemi")]
-    public int movePoints    = 5;
-    public int actionPoints  = 2;
-    public int health        = 20;
+    public int movePoints = 5;
+    public int actionPoints = 2;
+    public int health = 20;
     public int maxHealth = 20;
 
     [Header("Sorts")]
-    public int meleeDamage  = 7;   // corps à corps (1 case)
+    public int meleeDamage  = 7;
     public int meleePACost  = 3;
-    public int rangedDamage = 5;    // à distance (5 cases max)
+    public int rangedDamage = 3;
     public int rangedPACost = 2;
     public int rangedRange  = 5;
 

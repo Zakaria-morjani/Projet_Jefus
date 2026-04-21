@@ -114,48 +114,63 @@ public class CombatHUDManager : MonoBehaviour
     }
 
     // ─── Sorts ───────────────────────────────────────────────────────────────
-
     void Update()
     {
         if (!IsSpellMode) return;
 
-        // Clic droit : annuler le mode sort
-        if (Input.GetMouseButtonDown(1)) { CancelSpellMode(); return; }
-
-        if (!Mouse.current.leftButton.wasPressedThisFrame) return;
-        if (EventSystem.current.IsPointerOverGameObject()) return;
-
-        Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-        Vector2Int? clickedCell = combatGrid.WorldToCell(mouseWorld);
-        if (clickedCell == null) return;
-
-        if (highlightedCells.Contains(clickedCell.Value))
+        // Clic droit : annuler
+        if (Input.GetMouseButtonDown(1))
         {
-            if (oppVisual != null && oppVisual.currentCell == clickedCell.Value)
-            {
-                heroVisual?.PlayAttack();
+            CancelSpellMode();
+            return;
+        }
 
-                if (oppAI != null)
-                    oppAI.ReactToAttack(activeSpellDamage);
+        // Clic gauche : tenter une attaque
+        if (Input.GetMouseButtonDown(0))
+        {
+            Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            mouseWorld.z = 0f;
+            Vector2Int? clickedCellNullable = combatGrid.WorldToCell(mouseWorld);
+            if (clickedCellNullable == null) return;
+
+            Vector2Int clickedCell = clickedCellNullable.Value;
+
+            if (highlightedCells.Contains(clickedCell))
+            {
+                OppVisual opp = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
+
+                if (opp != null && opp.currentCell == clickedCell)
+                {
+                    // Heros joue l'animation d'attaque
+                    HeroVisual heroViz = heroObject != null ? heroObject.GetComponentInChildren<HeroVisual>() : null;
+                    heroViz?.PlayAttack();
+
+                    // Deduire 1 PA
+                    remainingPA = Mathf.Max(0, remainingPA - 1);
+
+                    // Reaction de l'OPP (Hit ou Defense)
+                    if (oppAI != null)
+                        oppAI.ReactToAttack(activeSpellDamage);
+                    else
+                    {
+                        opp.PlayHit();
+                        opp.TakeDamage(activeSpellDamage);
+                    }
+
+                    UpdateHealthBar();
+                    CheckAutoEndTurn();
+                    Debug.Log($"[HUD] Attaque ! PA restants : {remainingPA}");
+                }
                 else
                 {
-                    oppVisual.TakeDamage(activeSpellDamage);
-                    UpdateOppHealthBar();
-                    if (oppVisual.health > 0)
-                        oppVisual.PlayHit();
-                    else
-                        GridCombatManager.Instance?.TriggerVictory();
+                    Debug.Log("[HUD] Attaque dans le vide.");
                 }
-
-                currentPA = Mathf.Max(0, currentPA - 1);
-                UpdatePAText();
-                CheckAutoEndTurn();
+                CancelSpellMode();
             }
-            CancelSpellMode();
-        }
-        else
-        {
-            CancelSpellMode();
+            else
+            {
+                CancelSpellMode();
+            }
         }
     }
 

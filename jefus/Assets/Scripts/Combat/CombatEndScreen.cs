@@ -59,13 +59,9 @@ public class CombatEndScreen : MonoBehaviour
         if (combatManager == null) return;
 
         if (isVictoryState)
-        {
-            combatManager.ExitCombat();
-        }
+            combatManager.ExitCombatVictory();
         else
-        {
             combatManager.RestartCombat();
-        }
     }
 
     public void Hide()
