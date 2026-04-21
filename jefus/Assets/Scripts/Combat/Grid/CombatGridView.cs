@@ -33,7 +33,7 @@ public class CombatGridView : MonoBehaviour
     [Header("Highlighting (déplacement / sort)")]
 
     [Tooltip("Couleur de remplissage pour les cases de déplacement")]
-    public Color moveHighlightColor = new Color(0.2f, 0.5f, 1f, 0.4f);
+    public Color moveHighlightColor = new Color(0.2f, 0.5f, 1f, 0.22f); // alpha réduit → plus transparent
 
     [Tooltip("Couleur de remplissage pour les cases de portée de sort")]
     public Color spellHighlightColor = new Color(1f, 0.2f, 0.2f, 0.4f);
@@ -243,12 +243,23 @@ public class CombatGridView : MonoBehaviour
     {
         foreach (Vector2Int coord in coords)
         {
-            // TryGetValue = récupère la valeur si la clé existe,
-            // sinon retourne false (pas d'erreur si case introuvable)
             if (cellRenderers.TryGetValue(coord, out SpriteRenderer sr))
             {
-                sr.sprite = filledSprite; // passer au sprite plein
-                sr.color  = color;
+                CombatCell cell = combatGrid.GetCell(coord);
+
+                // Les cases bonus non ramassées gardent leur couleur dorée
+                // même quand elles sont dans la zone de déplacement/sort.
+                // → le joueur voit qu'il y a un bonus à ramasser en passant.
+                if (cell != null && cell.Type == CellType.Bonus && !cell.BonusCollected)
+                {
+                    sr.sprite = filledSprite;
+                    sr.color  = bonusBorderColor; // rester doré
+                }
+                else
+                {
+                    sr.sprite = filledSprite;
+                    sr.color  = color; // bleu (déplacement) ou rouge (sort)
+                }
             }
         }
     }
@@ -279,8 +290,18 @@ public class CombatGridView : MonoBehaviour
                 }
                 else if (cell.Type == CellType.Bonus)
                 {
-                    sr.sprite = filledSprite;
-                    sr.color  = bonusBorderColor;
+                    if (!cell.BonusCollected)
+                    {
+                        // Bonus encore disponible → doré
+                        sr.sprite = filledSprite;
+                        sr.color  = bonusBorderColor;
+                    }
+                    else
+                    {
+                        // Bonus déjà ramassé → case normale
+                        sr.sprite = outlineSprite;
+                        sr.color  = normalBorderColor;
+                    }
                 }
                 else
                 {
@@ -288,6 +309,25 @@ public class CombatGridView : MonoBehaviour
                     sr.color  = normalBorderColor;
                 }
             }
+        }
+    }
+
+    // --------------------------------------------------------
+    // RefreshCellVisual() met à jour l'apparence d'UNE case
+    // immédiatement après qu'un bonus a été ramassé.
+    // Appelé par MovementSystem juste après CollectBonus().
+    // --------------------------------------------------------
+    public void RefreshCellVisual(Vector2Int coords)
+    {
+        if (!cellRenderers.TryGetValue(coords, out SpriteRenderer sr)) return;
+        CombatCell cell = combatGrid.GetCell(coords);
+        if (cell == null) return;
+
+        // Si le bonus est ramassé, on passe à l'apparence normale
+        if (cell.Type == CellType.Bonus && cell.BonusCollected)
+        {
+            sr.sprite = outlineSprite;
+            sr.color  = normalBorderColor;
         }
     }
 }

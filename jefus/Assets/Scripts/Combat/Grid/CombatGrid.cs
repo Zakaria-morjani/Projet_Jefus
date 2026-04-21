@@ -133,6 +133,7 @@ public class CombatGrid : MonoBehaviour
 
     private void PlaceBonusTiles()
     {
+        // ─── 1. Bonus définis manuellement dans le ScriptableObject ───
         foreach (BonusTileDef bonus in config.bonusTiles)
         {
             Vector2Int logicalCoords = new Vector2Int(
@@ -141,6 +142,7 @@ public class CombatGrid : MonoBehaviour
             );
 
             if (!IsInBounds(logicalCoords)) continue;
+            if (cells[logicalCoords.x, logicalCoords.y].Type == CellType.Obstacle) continue;
 
             cells[logicalCoords.x, logicalCoords.y] = new CombatCell(
                 logicalCoords,
@@ -148,6 +150,46 @@ public class CombatGrid : MonoBehaviour
                 bonus.type,
                 bonus.value
             );
+        }
+
+        // ─── 2. Compléter jusqu'à 3 bonus — on compte ceux RÉELLEMENT placés dans les cells ───
+        for (int x = 0; x < Width; x++)
+            for (int y = 0; y < Height; y++)
+                if (cells[x, y] != null && cells[x, y].Type == CellType.Bonus)
+                    placed++;
+
+        if (manque > 0)
+            GenerateRandomBonuses(manque);
+    }
+
+    // Génère `count` bonus sur des cases normales aléatoires, bien espacées.
+    // On part d'un pool global (pas des zones fixes) pour gérer les maps avec beaucoup d'obstacles.
+    private void GenerateRandomBonuses(int count)
+    {
+        BonusTileType[] types  = { BonusTileType.MovementPoints, BonusTileType.ActionPoints, BonusTileType.SpellDamage };
+        int[]           values = { 2, 1, 5 };
+
+        // Toutes les cases normales sans exception
+        List<Vector2Int> pool = new List<Vector2Int>();
+        for (int x = 0; x < Width; x++)
+            for (int y = 0; y < Height; y++)
+                if (cells[x, y] != null && cells[x, y].Type == CellType.Normal)
+                    pool.Add(new Vector2Int(x, y));
+
+        if (pool.Count == 0) { Debug.LogWarning("[CombatGrid] Aucune case normale pour les bonus !"); return; }
+
+        // Shuffle
+        for (int i = pool.Count - 1; i > 0; i--)
+        {
+            int j = UnityEngine.Random.Range(0, i + 1);
+            Vector2Int tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+        }
+
+        int placed = Mathf.Min(count, pool.Count);
+        for (int i = 0; i < placed; i++)
+        {
+            cells[pool[i].x, pool[i].y] = new CombatCell(pool[i], CellType.Bonus, types[i], values[i]);
+            Debug.Log($"[CombatGrid] Bonus {types[i]} (+{values[i]}) sur {pool[i]}");
         }
     }
 

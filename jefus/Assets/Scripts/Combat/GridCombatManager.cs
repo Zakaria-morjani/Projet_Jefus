@@ -101,6 +101,9 @@ public class GridCombatManager : MonoBehaviour
         if (combatHUD != null)
             combatHUD.SetActive(true);
 
+        // Réinitialiser les bonus (dégâts de sort etc.) avant chaque combat
+        CombatHUDManager.Instance?.ResetCombatBonuses();
+
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         if (movementSystem != null)
             movementSystem.StartMovementPhase(heroVisual);
@@ -272,6 +275,9 @@ public class GridCombatManager : MonoBehaviour
 
         PlaceHeroOnGrid();
         PlaceOppOnGrid();
+
+        // Réinitialiser les bonus accumulés lors du combat précédent
+        CombatHUDManager.Instance?.ResetCombatBonuses();
 
         CombatHUDManager.Instance?.UpdateHealthBars();
 

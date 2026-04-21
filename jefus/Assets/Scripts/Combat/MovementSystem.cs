@@ -105,6 +105,10 @@ public class MovementSystem : MonoBehaviour
         combatGridView.ClearHighlights();
         heroVisual.PlayWalk(true);
 
+        // Accumuler les bonus PM rencontrés — on les applique APRÈS la déduction du coût
+        // pour que le joueur voie clairement le gain (PM va de 0 → +bonus, pas de 5 → 7 → 2)
+        int pmBonusGained = 0;
+
         foreach (Vector2Int step in path)
         {
             Vector3 startPos = heroVisual.transform.position;
@@ -135,11 +139,41 @@ public class MovementSystem : MonoBehaviour
             heroVisual.SetCurrentCell(step);
             CombatCell newCell = combatGrid.GetCell(step);
             if (newCell != null) newCell.SetOccupied(true);
+
+            // ─── Ramasser le bonus si la case en contient un ───
+            if (newCell != null && newCell.Type == CellType.Bonus && !newCell.BonusCollected)
+            {
+                newCell.CollectBonus();
+                combatGridView.RefreshCellVisual(step);
+
+                if (newCell.BonusType == BonusTileType.MovementPoints)
+                {
+                    // PM : accumuler pour appliquer après le déplacement
+                    pmBonusGained += newCell.BonusValue;
+                    Debug.Log($"[MovementSystem] ✦ Bonus PM collecté (+{newCell.BonusValue}) — sera appliqué après le déplacement.");
+                }
+                else
+                {
+                    // PA et Dégâts : appliquer immédiatement
+                    ApplyBonusToHero(newCell);
+                }
+            }
         }
 
         heroVisual.PlayWalk(false);
 
+        // 1. Déduire le coût du déplacement
         remainingPM -= cost;
+        remainingPM  = Mathf.Max(0, remainingPM);
+
+        // 2. Ajouter le bonus PM APRÈS la déduction → le joueur voit clairement le gain
+        if (pmBonusGained > 0)
+        {
+            remainingPM += pmBonusGained;
+            CombatHUDManager.Instance?.UpdateHealthBar();
+            Debug.Log($"[MovementSystem] ✦ Bonus PM appliqué ! +{pmBonusGained} PM → PM restants : {remainingPM}");
+        }
+
         CombatHUDManager.Instance?.OnPlayerMoved(cost);
 
         if (remainingPM > 0)
@@ -152,6 +186,31 @@ public class MovementSystem : MonoBehaviour
             reachableWithCost.Clear();
             reachableParent.Clear();
         }
+    }
+
+    // ─────────────────────────────────────────
+    // BONUS — appliqué quand le héros marche sur une case bonus
+    // ─────────────────────────────────────────
+
+    // Applique l'effet du bonus sur le héros et notifie le HUD.
+    // Applique un bonus PA ou Dégâts de sort (appelé immédiatement quand le héros marche dessus).
+    // Le bonus PM est traité séparément dans MoveHeroTo (après déduction du coût).
+    private void ApplyBonusToHero(CombatCell bonusCell)
+    {
+        switch (bonusCell.BonusType)
+        {
+            case BonusTileType.ActionPoints:
+                CombatHUDManager.Instance?.AddActionPoints(bonusCell.BonusValue);
+                Debug.Log($"[MovementSystem] ✦ Bonus PA ramassé ! +{bonusCell.BonusValue} PA.");
+                break;
+
+            case BonusTileType.SpellDamage:
+                CombatHUDManager.Instance?.AddBonusDamage(bonusCell.BonusValue);
+                Debug.Log($"[MovementSystem] ✦ Bonus dégâts de sort ramassé ! +{bonusCell.BonusValue} dégâts.");
+                break;
+        }
+
+        CombatHUDManager.Instance?.UpdateHealthBar();
     }
 
     private List<Vector2Int> ReconstructPath(Vector2Int start, Vector2Int target)
