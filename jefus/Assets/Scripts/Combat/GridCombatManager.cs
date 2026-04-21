@@ -105,13 +105,23 @@ public class GridCombatManager : MonoBehaviour
         CombatHUDManager.Instance?.ResetCombatBonuses();
 
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+        OppVisual  oppVisual  = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
+
+        // Brancher le facing : chaque perso regarde l'autre en permanence
+        if (heroVisual != null && oppVisual != null)
+        {
+            heroVisual.SetFaceTarget(oppVisual.transform);
+            oppVisual.SetFaceTarget(heroVisual.transform);
+        }
+
+        // Mise à jour immédiate de tous les indicateurs avant le premier tour
+        CombatHUDManager.Instance?.ForceRefreshHUD();
+
         if (movementSystem != null)
             movementSystem.StartMovementPhase(heroVisual);
 
         if (CombatManager.Instance != null)
-        {
             CombatManager.Instance.StartPlayerTurn();
-        }
 
         Debug.Log("Mode combat activé !");
     }
@@ -137,7 +147,10 @@ public class GridCombatManager : MonoBehaviour
 
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         if (heroVisual != null)
+        {
+            heroVisual.SetFaceTarget(null);   // désactiver le facing de combat
             heroVisual.ResetStats();
+        }
 
         HeroController heroController = heroObject.GetComponent<HeroController>();
         if (heroController != null)
@@ -149,6 +162,9 @@ public class GridCombatManager : MonoBehaviour
 
         if (oppObject != null)
         {
+            OppVisual oppVisualExit = oppObject.GetComponentInChildren<OppVisual>();
+            if (oppVisualExit != null) oppVisualExit.SetFaceTarget(null);
+
             OppController oppController = oppObject.GetComponent<OppController>();
             if (oppController != null) oppController.enabled = true;
             oppObject.transform.position = preCombatOppPosition;
@@ -243,10 +259,18 @@ public class GridCombatManager : MonoBehaviour
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
 
+        StartCoroutine(VictorySequence());
+        Debug.Log("[GridCombatManager] Victoire !");
+    }
+
+    private IEnumerator VictorySequence()
+    {
+        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+        heroVisual?.PlayWin();
+        SoundManager.Instance?.PlayVictory();
+        yield return new WaitForSeconds(1.0f);
         if (combatEndScreen != null)
             combatEndScreen.ShowVictory();
-
-        Debug.Log("[GridCombatManager] Victoire !");
     }
 
     public void TriggerDefeat()
@@ -263,19 +287,29 @@ public class GridCombatManager : MonoBehaviour
     public void RestartCombat()
     {
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
-        if (heroVisual != null)
-            heroVisual.ResetStats();
+        OppVisual  oppVisual  = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
+
+        if (heroVisual != null) heroVisual.ResetStats();
+        if (oppVisual  != null) oppVisual.ResetStats();
 
         if (oppObject != null)
         {
-            OppVisual oppVisual = oppObject.GetComponent<OppVisual>();
-            if (oppVisual != null)
-                oppVisual.ResetStats();
+            OppAI oppAI = oppObject.GetComponent<OppAI>();
+            if (oppAI != null) oppAI.ResetForCombat();
         }
 
         PlaceHeroOnGrid();
         PlaceOppOnGrid();
 
+        // Rebrancher le facing pour la nouvelle partie
+        if (heroVisual != null && oppVisual != null)
+        {
+            heroVisual.SetFaceTarget(oppVisual.transform);
+            oppVisual.SetFaceTarget(heroVisual.transform);
+        }
+
+        // Remet à jour tous les indicateurs immédiatement (PA, PM, vies)
+        CombatHUDManager.Instance?.ForceRefreshHUD();
         // Réinitialiser les bonus accumulés lors du combat précédent
         CombatHUDManager.Instance?.ResetCombatBonuses();
 
@@ -296,16 +330,6 @@ public class GridCombatManager : MonoBehaviour
                 if (GUI.Button(new Rect(10, 10, 150, 40), "Lancer le combat"))
                     EnterCombat();
             }
-        }
-        else
-        {
-            if (GUI.Button(new Rect(10, 10, 150, 40), "Quitter le combat"))
-                ExitCombat();
-
-            if (GUI.Button(new Rect(10, 60, 150, 40), "TEST Victoire"))
-                TriggerVictory();
-            if (GUI.Button(new Rect(10, 110, 150, 40), "TEST Défaite"))
-                TriggerDefeat();
         }
     }
 

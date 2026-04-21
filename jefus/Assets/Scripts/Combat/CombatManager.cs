@@ -42,11 +42,10 @@ public class CombatManager : MonoBehaviour
     private IEnumerator PlayerTurnRoutine()
     {
         PlayerCanAct = false;
+        CombatHUDManager.Instance?.OnPlayerTurn();
         CombatHUDManager.Instance?.ShowPlayerTurn();
         yield return new WaitForSeconds(bannerDuration);
         PlayerCanAct = true;
-        // ResumeMovementPhase AVANT OnPlayerTurn : elle remet remainingPM à sa valeur de base,
-        // comme ça OnPlayerTurn → UpdatePMText() lit la bonne valeur (5 et non 0).
         FindFirstObjectByType<MovementSystem>()?.ResumeMovementPhase();
         CombatHUDManager.Instance?.OnPlayerTurn();
     }

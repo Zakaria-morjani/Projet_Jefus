@@ -47,8 +47,8 @@ public class CombatHUDManager : MonoBehaviour
     private int heroMaxHealth;
     private int oppMaxHealth;
 
-    private int currentPA;
     private int currentPM;
+    private int currentPA;
 
     private int remainingPA = 0;
     private bool isHeroTurn = false;
@@ -151,6 +151,7 @@ public class CombatHUDManager : MonoBehaviour
                 {
                     // Heros joue l'animation d'attaque
                     HeroVisual heroViz = heroObject != null ? heroObject.GetComponentInChildren<HeroVisual>() : null;
+
                     heroViz?.PlayAttack();
 
                     // Deduire 1 PA
@@ -184,7 +185,7 @@ public class CombatHUDManager : MonoBehaviour
 
     void OnSpellButtonClicked(int index)
     {
-        if (remainingPA <= 0) return; // utiliser remainingPA (le vrai compteur décrémenté)
+        if (remainingPA <= 0) return;
         if (heroVisual == null) return;
         if (combatGrid == null || combatGridView == null) return;
 
@@ -251,7 +252,7 @@ public class CombatHUDManager : MonoBehaviour
     // Appelé par MovementSystem après chaque déplacement (pmCost = cases parcourues).
     public void OnPlayerMoved(int pmCost)
     {
-        currentPM = Mathf.Max(0, currentPM - pmCost);
+        currentPM = movementSystem != null ? movementSystem.RemainingPM : Mathf.Max(0, currentPM - pmCost);
         UpdatePMText();
         CheckAutoEndTurn();
     }
@@ -265,7 +266,7 @@ public class CombatHUDManager : MonoBehaviour
         if (!isHeroTurn || isAutoEndingTurn) return;
 
         bool pmEpuise = movementSystem == null || movementSystem.RemainingPM <= 0;
-        bool paEpuise = remainingPA <= 0; // remainingPA est le vrai compteur (décrémenté à chaque sort)
+        bool paEpuise = remainingPA <= 0;
 
         if (pmEpuise && paEpuise) // AND : les DEUX doivent être épuisés
             StartCoroutine(AutoEndTurnCoroutine());
@@ -274,7 +275,7 @@ public class CombatHUDManager : MonoBehaviour
     private IEnumerator AutoEndTurnCoroutine()
     {
         isAutoEndingTurn = true;
-        Debug.Log("[HUD] PM et PA épuisés — passage automatique du tour dans 1s.");
+        string raison = remainingPA <= 0 ? "PA épuisés" : "PM épuisés";
         yield return new WaitForSeconds(1f);
         if (isHeroTurn)
             OnEndTurnClicked();
@@ -302,19 +303,39 @@ public class CombatHUDManager : MonoBehaviour
         UpdateOppHealthBar();
     }
 
-    void UpdatePAText() { if (heroPAText != null) heroPAText.text = "PA : " + currentPA; }
+    void UpdatePAText() { if (heroPAText != null) heroPAText.text = "PA : " + remainingPA; }
     void UpdatePMText()
     {
         if (heroPMText == null) return;
-        int pm = movementSystem != null ? movementSystem.RemainingPM : currentPM;
-        heroPMText.text = "PM : " + pm;
+        heroPMText.text = "PM : " + currentPM;
+    }
+
+    /// <summary>
+    /// Remet à jour immédiatement tous les indicateurs du HUD (PA, PM, vies).
+    /// À appeler dès qu'une partie commence ou redémarre, peu importe le tour en cours.
+    /// </summary>
+    public void ForceRefreshHUD()
+    {
+        if (heroVisual != null)
+        {
+            remainingPA = heroVisual.actionPoints;
+            currentPM   = heroVisual.movePoints;
+        }
+        isHeroTurn       = false;
+        isAutoEndingTurn = false;
+        UpdatePAText();
+        UpdatePMText();
+        UpdateHealthBars();
+        SetButtonsInteractable(false); // les boutons seront activés par OnPlayerTurn
     }
 
     public void SetButtonsInteractable(bool interactable)
     {
         for (int i = 0; i < spellButtons.Length; i++)
-            if (spellButtons[i] != null)
-                spellButtons[i].interactable = interactable && (i == 0); // seul le bouton 0 peut être actif
+        {
+            if (spellButtons[i] == null) continue;
+            spellButtons[i].interactable = interactable && i == 0;
+        }
         if (endTurnButton != null)
             endTurnButton.interactable = interactable;
     }

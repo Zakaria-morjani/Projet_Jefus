@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class OppVisual : MonoBehaviour
@@ -24,11 +25,14 @@ public class OppVisual : MonoBehaviour
     private Animator animator;
     private int baseMovePoints;
     private int baseActionPoints;
+    private Transform faceTarget;
+    private SpriteRenderer facingSR;
 
     void Start()
     {
-        baseMovePoints   = movePoints;    // valeur de l'Inspector
+        baseMovePoints   = movePoints;
         baseActionPoints = actionPoints;
+        facingSR = GetComponentInChildren<SpriteRenderer>();
         animator = GetComponent<Animator>();
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
@@ -42,6 +46,16 @@ public class OppVisual : MonoBehaviour
 
         PlaceOnCell(startCell);
     }
+
+    void Update()
+    {
+        if (faceTarget == null || facingSR == null) return;
+        float dx = faceTarget.position.x - transform.position.x;
+        if (Mathf.Abs(dx) < 0.01f) return;
+        facingSR.flipX = dx < 0; // héros à gauche → retourner le sprite vers la gauche
+    }
+
+    public void SetFaceTarget(Transform target) { faceTarget = target; }
 
     // ─────────────────────────────────────────
     // PLACEMENT SUR LA GRILLE
@@ -80,6 +94,7 @@ public class OppVisual : MonoBehaviour
     {
         animator.ResetTrigger("Attack");
         animator.SetTrigger("Attack");
+        SoundManager.Instance?.PlayAttack();
     }
 
     public void PlayDefense()
@@ -130,9 +145,13 @@ public class OppVisual : MonoBehaviour
         health = Mathf.Max(0, health);
         Debug.Log($"[OppVisual] Opp reçoit {amount} dégâts. HP restants : {health}");
         if (health <= 0)
-        {
-            PlayDie();
-            GridCombatManager.Instance?.TriggerVictory();
-        }
+            StartCoroutine(DieAndTriggerVictory());
+    }
+
+    private IEnumerator DieAndTriggerVictory()
+    {
+        PlayDie();
+        yield return new WaitForSeconds(1.2f);
+        GridCombatManager.Instance?.TriggerVictory();
     }
 }
