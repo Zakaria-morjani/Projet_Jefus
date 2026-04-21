@@ -129,6 +129,9 @@ public class HeroVisual : MonoBehaviour
         health = Mathf.Max(0, health);
         Debug.Log($"[HeroVisual] Héros reçoit {amount} dégâts. HP restants : {health}");
         if (health <= 0)
+        {
             PlayDie();
+            GridCombatManager.Instance?.TriggerDefeat();
+        }
     }
 }

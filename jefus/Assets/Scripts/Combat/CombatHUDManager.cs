@@ -100,7 +100,11 @@ public class CombatHUDManager : MonoBehaviour
         {
             int index = i;
             if (spellButtons[i] != null)
+            {
                 spellButtons[i].onClick.AddListener(() => OnSpellButtonClicked(index));
+                // Seul le premier sort (index 0) est actif — les autres sont désactivés
+                if (i > 0) spellButtons[i].interactable = false;
+            }
         }
 
         if (endTurnButton != null)
@@ -308,8 +312,9 @@ public class CombatHUDManager : MonoBehaviour
 
     public void SetButtonsInteractable(bool interactable)
     {
-        foreach (Button b in spellButtons)
-            if (b != null) b.interactable = interactable;
+        for (int i = 0; i < spellButtons.Length; i++)
+            if (spellButtons[i] != null)
+                spellButtons[i].interactable = interactable && (i == 0); // seul le bouton 0 peut être actif
         if (endTurnButton != null)
             endTurnButton.interactable = interactable;
     }
