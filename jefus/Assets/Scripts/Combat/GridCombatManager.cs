@@ -1,0 +1,360 @@
+using System.Collections;
+using UnityEngine;
+
+public class GridCombatManager : MonoBehaviour
+{
+    public static GridCombatManager Instance { get; private set; }
+
+    [Header("Références")]
+    [SerializeField] private CombatGrid combatGrid;
+    [SerializeField] private CombatGridView combatGridView;
+    [SerializeField] private GameObject heroObject;
+    [SerializeField] private GameObject oppObject;
+    [SerializeField] private CombatGridConfigSO config;
+    [SerializeField] private CameraFollow cameraFollow;
+    [SerializeField] private MovementSystem movementSystem;
+
+    [Header("UI")]
+    [SerializeField] private GameObject combatHUD;
+    [SerializeField] private CombatEndScreen combatEndScreen;
+    [SerializeField] private GameObject combatVignette;
+
+    [Header("Proximité")]
+    [SerializeField] private float combatTriggerDistance = 3f;
+
+    [Header("Caméra de Combat")]
+    [SerializeField] private float combatZoomSize = 7f;
+    [SerializeField] private float cameraYOffset = -2f;
+    private float originalZoomSize;
+
+    private bool isInCombat = false;
+    private Vector3 preCombatHeroPosition;
+    private Vector3 preCombatOppPosition;
+    Camera mainCam;
+
+    void Awake()
+    {
+        Instance = this;
+    }
+
+    private void Start()
+    {
+        SetGridVisible(false);
+        if (combatHUD != null)
+            combatHUD.SetActive(false);
+    }
+
+    private bool IsHeroNearOpp()
+    {
+        if (oppObject == null) return false;
+        return Vector2.Distance(heroObject.transform.position, oppObject.transform.position) <= combatTriggerDistance;
+    }
+
+    public void EnterCombat()
+    {
+        if (isInCombat) return;
+        isInCombat = true;
+
+        preCombatHeroPosition = heroObject.transform.position;
+        if (oppObject != null)
+            preCombatOppPosition = oppObject.transform.position;
+
+        if (combatVignette != null) combatVignette.SetActive(true);
+
+        HeroController heroController = heroObject.GetComponent<HeroController>();
+        if (heroController != null)
+        {
+            heroController.enabled = false;
+            Rigidbody2D rb = heroObject.GetComponent<Rigidbody2D>();
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+        }
+
+        if (oppObject != null)
+        {
+            OppController oppController = oppObject.GetComponent<OppController>();
+            if (oppController != null) oppController.enabled = false;
+            Rigidbody2D oppRb = oppObject.GetComponent<Rigidbody2D>();
+            if (oppRb != null) oppRb.linearVelocity = Vector2.zero;
+        }
+
+        if (cameraFollow != null)
+        {
+            cameraFollow.SnapToTarget();
+            cameraFollow.enabled = false;
+            mainCam = Camera.main;
+        }
+
+        combatGrid.Initialize();
+        combatGridView.RebuildView();
+        SetGridVisible(true);
+
+        PlaceHeroOnGrid();
+        PlaceOppOnGrid();
+
+        if (mainCam != null)
+        {
+            originalZoomSize = mainCam.orthographicSize;
+            mainCam.orthographicSize = combatZoomSize;
+            mainCam.transform.position += new Vector3(0, cameraYOffset, 0);
+        }
+        
+        if (combatHUD != null)
+            combatHUD.SetActive(true);
+
+        // Réinitialiser les bonus (dégâts de sort etc.) avant chaque combat
+        CombatHUDManager.Instance?.ResetCombatBonuses();
+
+        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+        OppVisual  oppVisual  = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
+
+        // Brancher le facing : chaque perso regarde l'autre en permanence
+        if (heroVisual != null && oppVisual != null)
+        {
+            heroVisual.SetFaceTarget(oppVisual.transform);
+            oppVisual.SetFaceTarget(heroVisual.transform);
+        }
+
+        // Mise à jour immédiate de tous les indicateurs avant le premier tour
+        CombatHUDManager.Instance?.ForceRefreshHUD();
+
+        if (movementSystem != null)
+            movementSystem.StartMovementPhase(heroVisual);
+
+        if (CombatManager.Instance != null)
+            CombatManager.Instance.StartPlayerTurn();
+
+        Debug.Log("Mode combat activé !");
+    }
+
+    public void ExitCombat()
+    {
+        if (!isInCombat) return;
+        isInCombat = false;
+
+        SetGridVisible(false);
+
+        if (movementSystem != null)
+            movementSystem.StopMovementPhase();
+
+        if (combatEndScreen != null)
+            combatEndScreen.Hide();
+        Time.timeScale = 1f;
+
+        if (combatHUD != null)
+            combatHUD.SetActive(false);
+
+        if (combatVignette != null) combatVignette.SetActive(false);
+
+        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+        if (heroVisual != null)
+        {
+            heroVisual.SetFaceTarget(null);   // désactiver le facing de combat
+            heroVisual.ResetStats();
+        }
+
+        HeroController heroController = heroObject.GetComponent<HeroController>();
+        if (heroController != null)
+            heroController.enabled = true;
+
+        heroObject.transform.position = preCombatHeroPosition;
+        Rigidbody2D rb = heroObject.GetComponent<Rigidbody2D>();
+        if (rb != null) rb.linearVelocity = Vector2.zero;
+
+        if (oppObject != null)
+        {
+            OppVisual oppVisualExit = oppObject.GetComponentInChildren<OppVisual>();
+            if (oppVisualExit != null) oppVisualExit.SetFaceTarget(null);
+
+            OppController oppController = oppObject.GetComponent<OppController>();
+            if (oppController != null) oppController.enabled = true;
+            oppObject.transform.position = preCombatOppPosition;
+            Rigidbody2D oppRb = oppObject.GetComponent<Rigidbody2D>();
+            if (oppRb != null) oppRb.linearVelocity = Vector2.zero;
+        }
+
+        if (cameraFollow != null)
+        {
+            cameraFollow.enabled = true;
+            mainCam = Camera.main;
+            if (mainCam != null)
+                mainCam.orthographicSize = originalZoomSize;
+        }
+
+        Debug.Log("Mode combat terminé !");
+    }
+
+    private void PlaceHeroOnGrid()
+    {
+        Vector2Int startCell = config.heroStartCell;
+        CombatCell cell = combatGrid.GetCell(startCell);
+        if (cell == null || !cell.IsWalkable())
+        {
+            Debug.LogWarning($"Case héros ({startCell}) invalide !");
+            return;
+        }
+
+        PlaceCharacterOnCell(heroObject, combatGrid.CellToWorld(startCell));
+
+        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+        if (heroVisual != null)
+            heroVisual.SetCurrentCell(startCell);
+
+        cell.SetOccupied(true);
+        Debug.Log($"Héros placé sur la case {startCell}");
+    }
+
+    private void PlaceOppOnGrid()
+    {
+        if (oppObject == null) return;
+
+        Vector2Int oppCell = Vector2Int.zero;
+        CombatCell cell = null;
+        for (int dx = 0; dx <= 4 && cell == null; dx++)
+        {
+            for (int dy = 0; dy <= 4 && cell == null; dy++)
+            {
+                Vector2Int candidate = new Vector2Int(combatGrid.Width - 3 - dx, combatGrid.Height - 3 - dy);
+                CombatCell c = combatGrid.GetCell(candidate);
+                if (c != null && c.IsWalkable()) { cell = c; oppCell = candidate; }
+            }
+        }
+        if (cell == null)
+        {
+            Debug.LogWarning("Aucune case libre trouvée pour l'opp !");
+            return;
+        }
+
+        PlaceCharacterOnCell(oppObject, combatGrid.CellToWorld(oppCell));
+
+        OppVisual oppVisual = oppObject.GetComponent<OppVisual>();
+        if (oppVisual != null)
+            oppVisual.SetCurrentCell(oppCell);
+
+        cell.SetOccupied(true);
+        Debug.Log($"Opp placé sur la case {oppCell}");
+    }
+
+    private void PlaceCharacterOnCell(GameObject character, Vector3 worldPos)
+    {
+        character.transform.position = worldPos;
+        SpriteRenderer sr = character.GetComponentInChildren<SpriteRenderer>();
+        if (sr != null && sr.sprite != null)
+        {
+            float normalizedPivotX = sr.sprite.pivot.x / sr.sprite.rect.width;
+            float normalizedPivotY = sr.sprite.pivot.y / sr.sprite.rect.height;
+            Vector2 spriteSize = sr.bounds.size;
+            float offsetX = (0.5f - normalizedPivotX) * spriteSize.x;
+            float offsetY = (0.5f - normalizedPivotY) * spriteSize.y;
+            character.transform.position = worldPos - new Vector3(offsetX, offsetY, 0);
+        }
+    }
+
+    private void SetGridVisible(bool visible)
+    {
+        combatGridView.SetVisible(visible);
+    }
+
+    public void TriggerVictory()
+    {
+        if (movementSystem != null)
+            movementSystem.StopMovementPhase();
+
+        StartCoroutine(VictorySequence());
+        Debug.Log("[GridCombatManager] Victoire !");
+    }
+
+    private IEnumerator VictorySequence()
+    {
+        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+        heroVisual?.PlayWin();
+        SoundManager.Instance?.PlayVictory();
+        yield return new WaitForSeconds(1.0f);
+        if (combatEndScreen != null)
+            combatEndScreen.ShowVictory();
+    }
+
+    public void TriggerDefeat()
+    {
+        if (movementSystem != null)
+            movementSystem.StopMovementPhase();
+
+        if (combatEndScreen != null)
+            combatEndScreen.ShowDefeat();
+
+        Debug.Log("[GridCombatManager] Défaite !");
+    }
+
+    public void RestartCombat()
+    {
+        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+        OppVisual  oppVisual  = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
+
+        if (heroVisual != null) heroVisual.ResetStats();
+        if (oppVisual  != null) oppVisual.ResetStats();
+
+        if (oppObject != null)
+        {
+            OppAI oppAI = oppObject.GetComponent<OppAI>();
+            if (oppAI != null) oppAI.ResetForCombat();
+        }
+
+        PlaceHeroOnGrid();
+        PlaceOppOnGrid();
+
+        // Rebrancher le facing pour la nouvelle partie
+        if (heroVisual != null && oppVisual != null)
+        {
+            heroVisual.SetFaceTarget(oppVisual.transform);
+            oppVisual.SetFaceTarget(heroVisual.transform);
+        }
+
+        // Remet à jour tous les indicateurs immédiatement (PA, PM, vies)
+        CombatHUDManager.Instance?.ForceRefreshHUD();
+        // Réinitialiser les bonus accumulés lors du combat précédent
+        CombatHUDManager.Instance?.ResetCombatBonuses();
+
+        CombatHUDManager.Instance?.UpdateHealthBars();
+
+        if (heroVisual != null && movementSystem != null)
+            movementSystem.StartMovementPhase(heroVisual);
+
+        CombatManager.Instance?.StartPlayerTurn();
+    }
+
+    private void OnGUI()
+    {
+        if (!isInCombat)
+        {
+            if (IsHeroNearOpp())
+            {
+                if (GUI.Button(new Rect(10, 10, 150, 40), "Lancer le combat"))
+                    EnterCombat();
+            }
+        }
+    }
+
+    public void ExitCombatVictory()
+    {
+        ExitCombat();
+        StartCoroutine(RespawnOppCoroutine());
+    }
+
+    private IEnumerator RespawnOppCoroutine()
+    {
+        if (oppObject == null) yield break;
+
+        // Cacher l'OPP immédiatement
+        oppObject.SetActive(false);
+
+        yield return new WaitForSeconds(5f);
+
+        // Remettre l'OPP à sa position de départ avec ses stats
+        oppObject.transform.position = preCombatOppPosition;
+        OppVisual oppVisual = oppObject.GetComponentInChildren<OppVisual>();
+        if (oppVisual != null)
+            oppVisual.ResetStats();
+
+        oppObject.SetActive(true);
+        Debug.Log("[GridCombatManager] OPP réapparu à sa position de départ.");
+    }
+}
