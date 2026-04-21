@@ -153,13 +153,13 @@ TextureImporter:
       name: Attack_0
       rect:
         serializedVersion: 2
-        x: 59
-        y: 0
+        x: 29
+        y: 35
         width: 112
-        height: 118
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+        height: 85
+      alignment: 9
+      pivot: {x: 0.4558615, y: 0.2507475}
+      border: {x: 26, y: 0, z: 33, w: 0}
       customData: 
       outline: []
       physicsShape: []
@@ -175,13 +175,13 @@ TextureImporter:
       name: Attack_1
       rect:
         serializedVersion: 2
-        x: 206
-        y: 0
+        x: 176
+        y: 35
         width: 112
-        height: 118
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+        height: 85
+      alignment: 9
+      pivot: {x: 0.4558615, y: 0.2507475}
+      border: {x: 26, y: 0, z: 33, w: 0}
       customData: 
       outline: []
       physicsShape: []
@@ -197,13 +197,13 @@ TextureImporter:
       name: Attack_2
       rect:
         serializedVersion: 2
-        x: 353
-        y: 0
+        x: 318
+        y: 35
         width: 112
-        height: 118
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+        height: 85
+      alignment: 9
+      pivot: {x: 0.4558615, y: 0.2507475}
+      border: {x: 26, y: 0, z: 33, w: 0}
       customData: 
       outline: []
       physicsShape: []
@@ -219,13 +219,13 @@ TextureImporter:
       name: Attack_3
       rect:
         serializedVersion: 2
-        x: 500
-        y: 0
+        x: 468
+        y: 35
         width: 112
-        height: 118
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+        height: 85
+      alignment: 9
+      pivot: {x: 0.4558615, y: 0.2507475}
+      border: {x: 26, y: 0, z: 33, w: 0}
       customData: 
       outline: []
       physicsShape: []
@@ -241,13 +241,13 @@ TextureImporter:
       name: Attack_4
       rect:
         serializedVersion: 2
-        x: 647
-        y: 0
+        x: 621
+        y: 35
         width: 112
-        height: 118
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+        height: 85
+      alignment: 9
+      pivot: {x: 0.4558615, y: 0.2507475}
+      border: {x: 26, y: 0, z: 33, w: 0}
       customData: 
       outline: []
       physicsShape: []
@@ -263,13 +263,13 @@ TextureImporter:
       name: Attack_5
       rect:
         serializedVersion: 2
-        x: 794
-        y: 0
+        x: 774
+        y: 35
         width: 112
-        height: 118
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+        height: 85
+      alignment: 9
+      pivot: {x: 0.4558615, y: 0.2507475}
+      border: {x: 26, y: 0, z: 33, w: 0}
       customData: 
       outline: []
       physicsShape: []
@@ -285,13 +285,13 @@ TextureImporter:
       name: Attack_6
       rect:
         serializedVersion: 2
-        x: 941
-        y: 0
+        x: 937
+        y: 35
         width: 112
-        height: 118
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+        height: 85
+      alignment: 9
+      pivot: {x: 0.4558615, y: 0.2507475}
+      border: {x: 22, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
@@ -307,13 +307,13 @@ TextureImporter:
       name: Attack_7
       rect:
         serializedVersion: 2
-        x: 1088
-        y: 0
+        x: 1087
+        y: 35
         width: 112
-        height: 118
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+        height: 85
+      alignment: 9
+      pivot: {x: 0.4558615, y: 0.2507475}
+      border: {x: 23, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []

@@ -165,12 +165,12 @@ TextureImporter:
       name: Death_0
       rect:
         serializedVersion: 2
-        x: 18
-        y: 0
-        width: 96
-        height: 118
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 54
+        y: 41
+        width: 60
+        height: 77
+      alignment: 9
+      pivot: {x: 0.44703394, y: 0.1927509}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -187,12 +187,12 @@ TextureImporter:
       name: Death_1
       rect:
         serializedVersion: 2
-        x: 179
-        y: 0
-        width: 96
-        height: 118
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 201
+        y: 41
+        width: 60
+        height: 77
+      alignment: 9
+      pivot: {x: 0.44703394, y: 0.1927509}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -209,12 +209,12 @@ TextureImporter:
       name: Death_2
       rect:
         serializedVersion: 2
-        x: 340
-        y: 0
-        width: 96
-        height: 118
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 352
+        y: 41
+        width: 60
+        height: 77
+      alignment: 9
+      pivot: {x: 0.44703394, y: 0.1927509}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -232,11 +232,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 501
-        y: 0
-        width: 96
-        height: 118
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        y: 41
+        width: 60
+        height: 77
+      alignment: 9
+      pivot: {x: 0.44703394, y: 0.1927509}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
