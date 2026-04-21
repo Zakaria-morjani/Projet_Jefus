@@ -144,6 +144,7 @@ public class CombatHUDManager : MonoBehaviour
         IsSpellMode = true;
         activeSpellDamage = spellDamages[index];
         heroVisual.PlayAttack_Sort();
+        if (combatGrid == null || combatGridView == null) return;
         highlightedCells = GetCellsInRange(heroVisual.currentCell, spellRanges[index]);
         combatGridView.HighlightCells(highlightedCells, combatGridView.spellHighlightColor);
     }
@@ -173,7 +174,7 @@ public class CombatHUDManager : MonoBehaviour
     {
         IsSpellMode = false;
         highlightedCells.Clear();
-        combatGridView.ClearHighlights();
+        combatGridView?.ClearHighlights();
     }
 
     // ─── Gestion des tours ───────────────────────────────────────────────────
