@@ -102,13 +102,15 @@ public class GridCombatManager : MonoBehaviour
             combatHUD.SetActive(true);
 
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+
+        // Mise à jour immédiate de tous les indicateurs avant le premier tour
+        CombatHUDManager.Instance?.ForceRefreshHUD();
+
         if (movementSystem != null)
             movementSystem.StartMovementPhase(heroVisual);
 
         if (CombatManager.Instance != null)
-        {
             CombatManager.Instance.StartPlayerTurn();
-        }
 
         Debug.Log("Mode combat activé !");
     }
@@ -240,10 +242,17 @@ public class GridCombatManager : MonoBehaviour
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
 
+        StartCoroutine(VictorySequence());
+        Debug.Log("[GridCombatManager] Victoire !");
+    }
+
+    private IEnumerator VictorySequence()
+    {
+        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
+        heroVisual?.PlayWin();
+        yield return new WaitForSeconds(1.0f);
         if (combatEndScreen != null)
             combatEndScreen.ShowVictory();
-
-        Debug.Log("[GridCombatManager] Victoire !");
     }
 
     public void TriggerDefeat()
@@ -268,12 +277,17 @@ public class GridCombatManager : MonoBehaviour
             OppVisual oppVisual = oppObject.GetComponent<OppVisual>();
             if (oppVisual != null)
                 oppVisual.ResetStats();
+
+            OppAI oppAI = oppObject.GetComponent<OppAI>();
+            if (oppAI != null)
+                oppAI.ResetForCombat();
         }
 
         PlaceHeroOnGrid();
         PlaceOppOnGrid();
 
-        CombatHUDManager.Instance?.UpdateHealthBars();
+        // Remet à jour tous les indicateurs immédiatement (PA, PM, vies)
+        CombatHUDManager.Instance?.ForceRefreshHUD();
 
         if (heroVisual != null && movementSystem != null)
             movementSystem.StartMovementPhase(heroVisual);

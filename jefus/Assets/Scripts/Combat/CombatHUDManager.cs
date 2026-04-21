@@ -47,12 +47,13 @@ public class CombatHUDManager : MonoBehaviour
     private int heroMaxHealth;
     private int oppMaxHealth;
 
-    private int currentPA;
     private int currentPM;
 
     private int remainingPA = 0;
     private bool isHeroTurn = false;
     private bool isAutoEndingTurn = false;
+
+    private SpriteRenderer oppSpriteRenderer;
 
     // ─── Bannière ────────────────────────────────────────────────────────────
     private static readonly Color playerBgColor  = new Color(0.10f, 0.35f, 0.10f, 0.85f);
@@ -89,6 +90,7 @@ public class CombatHUDManager : MonoBehaviour
         if (oppVisual != null)
         {
             oppMaxHealth = oppVisual.maxHealth;
+            oppSpriteRenderer = oppVisual.GetComponentInChildren<SpriteRenderer>();
             UpdateOppHealthBar();
         }
 
@@ -116,6 +118,8 @@ public class CombatHUDManager : MonoBehaviour
     // ─── Sorts ───────────────────────────────────────────────────────────────
     void Update()
     {
+        UpdateFacing();
+
         if (!IsSpellMode) return;
 
         // Clic droit : annuler
@@ -174,9 +178,28 @@ public class CombatHUDManager : MonoBehaviour
         }
     }
 
+    // ─── Orientation permanente ──────────────────────────────────────────────
+
+    private void UpdateFacing()
+    {
+        if (heroVisual == null || oppVisual == null) return;
+
+        float dx = oppVisual.transform.position.x - heroVisual.transform.position.x;
+        if (Mathf.Abs(dx) < 0.01f) return;
+
+        // Hero regarde vers l'opp
+        Vector3 scale = heroVisual.transform.localScale;
+        scale.x = dx > 0 ? Mathf.Abs(scale.x) : -Mathf.Abs(scale.x);
+        heroVisual.transform.localScale = scale;
+
+        // Opp regarde vers le héros
+        if (oppSpriteRenderer != null)
+            oppSpriteRenderer.flipX = dx > 0; // opp à droite → sprite retourné vers la gauche
+    }
+
     void OnSpellButtonClicked(int index)
     {
-        if (currentPA <= 0) return;
+        if (remainingPA <= 0) return;
         if (heroVisual == null) return;
         if (combatGrid == null || combatGridView == null) return;
 
@@ -214,8 +237,8 @@ public class CombatHUDManager : MonoBehaviour
     // Appelé par CombatManager au début du tour joueur.
     public void OnPlayerTurn()
     {
-        currentPA = heroVisual != null ? heroVisual.actionPoints : 2;
-        currentPM = heroVisual != null ? heroVisual.movePoints   : 3;
+        remainingPA = heroVisual != null ? heroVisual.actionPoints : 2;
+        currentPM   = heroVisual != null ? heroVisual.movePoints   : 3;
         isHeroTurn = true;
         isAutoEndingTurn = false;
         UpdatePAText();
@@ -241,7 +264,7 @@ public class CombatHUDManager : MonoBehaviour
     // Appelé par MovementSystem après chaque déplacement (pmCost = cases parcourues).
     public void OnPlayerMoved(int pmCost)
     {
-        currentPM = Mathf.Max(0, currentPM - pmCost);
+        currentPM = movementSystem != null ? movementSystem.RemainingPM : Mathf.Max(0, currentPM - pmCost);
         UpdatePMText();
         CheckAutoEndTurn();
     }
@@ -254,7 +277,7 @@ public class CombatHUDManager : MonoBehaviour
         if (!isHeroTurn || isAutoEndingTurn) return;
 
         bool pmEpuise = movementSystem == null || movementSystem.RemainingPM <= 0;
-        bool paEpuise = currentPA <= 0;
+        bool paEpuise = remainingPA <= 0;
 
         if (pmEpuise || paEpuise)
             StartCoroutine(AutoEndTurnCoroutine());
@@ -263,7 +286,7 @@ public class CombatHUDManager : MonoBehaviour
     private IEnumerator AutoEndTurnCoroutine()
     {
         isAutoEndingTurn = true;
-        string raison = currentPA <= 0 ? "PA épuisés" : "PM épuisés";
+        string raison = remainingPA <= 0 ? "PA épuisés" : "PM épuisés";
         Debug.Log($"[HUD] {raison} — passage automatique du tour dans 1s.");
         yield return new WaitForSeconds(1f);
         if (isHeroTurn)
@@ -292,12 +315,30 @@ public class CombatHUDManager : MonoBehaviour
         UpdateOppHealthBar();
     }
 
-    void UpdatePAText() { if (heroPAText != null) heroPAText.text = "PA : " + currentPA; }
+    void UpdatePAText() { if (heroPAText != null) heroPAText.text = "PA : " + remainingPA; }
     void UpdatePMText()
     {
         if (heroPMText == null) return;
-        int pm = movementSystem != null ? movementSystem.RemainingPM : currentPM;
-        heroPMText.text = "PM : " + pm;
+        heroPMText.text = "PM : " + currentPM;
+    }
+
+    /// <summary>
+    /// Remet à jour immédiatement tous les indicateurs du HUD (PA, PM, vies).
+    /// À appeler dès qu'une partie commence ou redémarre, peu importe le tour en cours.
+    /// </summary>
+    public void ForceRefreshHUD()
+    {
+        if (heroVisual != null)
+        {
+            remainingPA = heroVisual.actionPoints;
+            currentPM   = heroVisual.movePoints;
+        }
+        isHeroTurn       = false;
+        isAutoEndingTurn = false;
+        UpdatePAText();
+        UpdatePMText();
+        UpdateHealthBars();
+        SetButtonsInteractable(false); // les boutons seront activés par OnPlayerTurn
     }
 
     public void SetButtonsInteractable(bool interactable)

@@ -42,10 +42,10 @@ public class CombatManager : MonoBehaviour
     private IEnumerator PlayerTurnRoutine()
     {
         PlayerCanAct = false;
+        CombatHUDManager.Instance?.OnPlayerTurn();          // PA/PM visibles immédiatement
         CombatHUDManager.Instance?.ShowPlayerTurn();
         yield return new WaitForSeconds(bannerDuration);
         PlayerCanAct = true;
-        CombatHUDManager.Instance?.OnPlayerTurn();
         FindFirstObjectByType<MovementSystem>()?.ResumeMovementPhase();
     }
 

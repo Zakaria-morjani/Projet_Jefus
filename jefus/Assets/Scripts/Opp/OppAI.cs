@@ -112,12 +112,13 @@ public class OppAI : MonoBehaviour
         int remainingPM = oppVisual.movePoints;   // 4 PM
         int remainingPA = oppVisual.actionPoints;  // 5 PA
 
-        // ── Phase déplacement (jusqu'à 4 PM) ──
-        // S'arrête à distance 1 (corps à corps) pour éviter de marcher sur le héros.
+        // ── Phase déplacement ──
+        // L'opp essaie TOUJOURS d'atteindre la case adjacente au héros (dist 1).
+        // Si les PM s'épuisent avant, il attaquera à distance depuis sa position.
         while (remainingPM > 0)
         {
             int dist = ManhattanDist(oppVisual.currentCell, heroVisual.currentCell);
-            if (dist <= 1) break;
+            if (dist <= 1) break;   // déjà au corps à corps
 
             Vector2Int? next = FindNextStep(oppVisual.currentCell, heroVisual.currentCell);
             if (next == null) break;
@@ -129,40 +130,49 @@ public class OppAI : MonoBehaviour
         oppVisual.PlayWalk(false);
         yield return new WaitForSeconds(pauseBeforeAction);
 
-        // ── Phase action (sort corps à corps puis sort distance si PA restants) ──
-        if (heroVisual.health > 0)
+        // ── Phase action : attaque tant qu'il reste des PA et que le héros est vivant ──
+        while (remainingPA > 0 && heroVisual.health > 0)
         {
             FaceHero();
             int dist = ManhattanDist(oppVisual.currentCell, heroVisual.currentCell);
 
-            // Sort corps à corps — distance 1, coûte 3 PA, 15 dégâts
-            if (dist == 1 && remainingPA >= oppVisual.meleePACost)
+            bool canMelee  = dist == 1 && remainingPA >= oppVisual.meleePACost;
+            bool canRanged = dist > 1 && dist <= oppVisual.rangedRange && remainingPA >= oppVisual.rangedPACost;
+            // 25 % de chance d'attaquer à distance même si le CaC est possible (comportement varié)
+            bool preferRanged = canMelee && canRanged && Random.value < 0.25f;
+
+            if (canMelee && !preferRanged)
             {
+                // Corps à corps
                 oppVisual.PlayAttack();
                 yield return new WaitForSeconds(0.55f);
-                heroVisual.TakeDamage(oppVisual.meleeDamage);
+                heroVisual.ReactToAttack(oppVisual.meleeDamage);
                 remainingPA -= oppVisual.meleePACost;
-                CombatHUDManager.Instance?.UpdateHealthBars();
-                Debug.Log($"[OppAI] Sort CaC ! {oppVisual.meleeDamage} dégâts. PA restants : {remainingPA}");
+                Debug.Log($"[OppAI] CaC ! {oppVisual.meleeDamage} dmg. PA restants : {remainingPA}");
+                yield return new WaitForSeconds(0.8f);
+            }
+            else if (canRanged || preferRanged)
+            {
+                // Distance
+                oppVisual.PlayAttack();
+                yield return new WaitForSeconds(0.55f);
+                heroVisual.ReactToAttack(oppVisual.rangedDamage);
+                remainingPA -= oppVisual.rangedPACost;
+                Debug.Log($"[OppAI] Distance ! {oppVisual.rangedDamage} dmg. PA restants : {remainingPA}");
+                yield return new WaitForSeconds(0.8f);
+            }
+            else
+            {
+                break; // hors de portée ou PA insuffisants
             }
 
-            // Sort à distance — distance ≤ 5, coûte 2 PA, 6 dégâts
-            // (animation sort à venir — pour l'instant on utilise PlayAttack en attendant)
-            dist = ManhattanDist(oppVisual.currentCell, heroVisual.currentCell);
-            if (dist > 1 && dist <= oppVisual.rangedRange && remainingPA >= oppVisual.rangedPACost)
-            {
-                oppVisual.PlayAttack();
-                yield return new WaitForSeconds(0.55f);
-                heroVisual.TakeDamage(oppVisual.rangedDamage);
-                remainingPA -= oppVisual.rangedPACost;
-                CombatHUDManager.Instance?.UpdateHealthBars();
-                Debug.Log($"[OppAI] Sort distance ! {oppVisual.rangedDamage} dégâts. PA restants : {remainingPA}");
-            }
+            if (heroVisual.health <= 0) break;
         }
 
         yield return new WaitForSeconds(0.3f);
         isTakingTurn = false;
-        CombatManager.Instance?.EndEnemyTurn();
+        if (heroVisual.health > 0)
+            CombatManager.Instance?.EndEnemyTurn();
     }
 
     private IEnumerator StepToCell(Vector2Int target)

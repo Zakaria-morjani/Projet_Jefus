@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 
 public class HeroVisual : MonoBehaviour
 {
@@ -97,9 +98,67 @@ public class HeroVisual : MonoBehaviour
         animator.SetTrigger("Jump");
     }
 
+    public void PlayHit()
+    {
+        if (animator == null) return;
+        animator.ResetTrigger("Hit");
+        animator.SetTrigger("Hit");
+    }
+
+    public void PlayDefense()
+    {
+        if (animator == null) return;
+        animator.ResetTrigger("Defense");
+        animator.SetTrigger("Defense");
+    }
+
     public void PlayPause()
     {
         animator.SetBool("IsWalking", false);
+    }
+
+    // ─────────────────────────────────────────
+    // RÉACTION AUX ATTAQUES
+    // ─────────────────────────────────────────
+
+    public void ReactToAttack(int damage)
+    {
+        if (health <= 0) return;
+        StartCoroutine(ReactCoroutine(damage));
+    }
+
+    private IEnumerator ReactCoroutine(int damage)
+    {
+        if (Random.value < 0.3f)
+        {
+            int reduced = Mathf.Max(1, damage / 2);
+            PlayDefense();
+            yield return new WaitForSeconds(0.35f);
+            ApplyDamageInternal(reduced);
+        }
+        else
+        {
+            PlayHit();
+            yield return null;
+            ApplyDamageInternal(damage);
+        }
+    }
+
+    private void ApplyDamageInternal(int amount)
+    {
+        health -= amount;
+        health = Mathf.Max(0, health);
+        Debug.Log($"[HeroVisual] Héros reçoit {amount} dégâts. HP restants : {health}");
+        CombatHUDManager.Instance?.UpdateHealthBars();
+        if (health <= 0)
+            StartCoroutine(DieAndTriggerDefeat());
+    }
+
+    private IEnumerator DieAndTriggerDefeat()
+    {
+        PlayDie();
+        yield return new WaitForSeconds(1.2f);
+        GridCombatManager.Instance?.TriggerDefeat();
     }
 
     // ─────────────────────────────────────────
@@ -110,6 +169,8 @@ public class HeroVisual : MonoBehaviour
         health = maxHealth;
         movePoints = 5;
         actionPoints = 2;
+        if (animator != null)
+            animator.Rebind();
     }
 
     // ─────────────────────────────────────────
@@ -128,7 +189,8 @@ public class HeroVisual : MonoBehaviour
         health -= amount;
         health = Mathf.Max(0, health);
         Debug.Log($"[HeroVisual] Héros reçoit {amount} dégâts. HP restants : {health}");
+        CombatHUDManager.Instance?.UpdateHealthBars();
         if (health <= 0)
-            PlayDie();
+            StartCoroutine(DieAndTriggerDefeat());
     }
 }

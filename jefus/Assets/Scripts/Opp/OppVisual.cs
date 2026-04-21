@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class OppVisual : MonoBehaviour
@@ -130,9 +131,13 @@ public class OppVisual : MonoBehaviour
         health = Mathf.Max(0, health);
         Debug.Log($"[OppVisual] Opp reçoit {amount} dégâts. HP restants : {health}");
         if (health <= 0)
-        {
-            PlayDie();
-            GridCombatManager.Instance?.TriggerVictory();
-        }
+            StartCoroutine(DieAndTriggerVictory());
+    }
+
+    private IEnumerator DieAndTriggerVictory()
+    {
+        PlayDie();
+        yield return new WaitForSeconds(1.2f);
+        GridCombatManager.Instance?.TriggerVictory();
     }
 }
