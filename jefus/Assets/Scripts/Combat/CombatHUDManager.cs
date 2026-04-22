@@ -377,6 +377,16 @@ public class CombatHUDManager : MonoBehaviour
     public void ShowPlayerTurn() => ShowBanner("C'est ton tour !",  playerBgColor, playerTextColor);
     public void ShowEnemyTurn()  => ShowBanner("Tour du monstre !", enemyBgColor,  enemyTextColor);
 
+    // Masque immédiatement la bannière (sans attendre la fin du fondu).
+    // Appelé par GridCombatManager quand le combat se termine,
+    // pour éviter qu'une bannière "Tour du monstre" reste à l'écran.
+    public void HideBannerImmediate()
+    {
+        StopAllCoroutines();
+        if (bannerBg != null) bannerBg.gameObject.SetActive(false);
+        IsBannerShowing = false;
+    }
+
     void CreateBanner()
     {
         Canvas canvas = FindFirstObjectByType<Canvas>();

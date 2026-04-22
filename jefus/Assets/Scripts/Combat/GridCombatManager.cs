@@ -136,6 +136,9 @@ public class GridCombatManager : MonoBehaviour
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
 
+        // Masquer immédiatement la bannière de tour si elle était encore affichée
+        CombatHUDManager.Instance?.HideBannerImmediate();
+
         if (combatEndScreen != null)
             combatEndScreen.Hide();
         Time.timeScale = 1f;
