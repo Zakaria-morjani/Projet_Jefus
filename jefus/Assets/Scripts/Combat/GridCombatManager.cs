@@ -189,22 +189,35 @@ public class GridCombatManager : MonoBehaviour
 
     private void PlaceHeroOnGrid()
     {
-        Vector2Int startCell = config.heroStartCell;
-        CombatCell cell = combatGrid.GetCell(startCell);
-        if (cell == null || !cell.IsWalkable())
+        // Cherche la première case libre depuis le coin bas-gauche de la grille.
+        // Même logique que PlaceOppOnGrid() qui cherche depuis le coin haut-droit.
+        Vector2Int heroCell = Vector2Int.zero;
+        CombatCell cell = null;
+
+        for (int dx = 0; dx <= combatGrid.Width - 1 && cell == null; dx++)
         {
-            Debug.LogWarning($"Case héros ({startCell}) invalide !");
+            for (int dy = 0; dy <= combatGrid.Height - 1 && cell == null; dy++)
+            {
+                Vector2Int candidate = new Vector2Int(dx, dy);
+                CombatCell c = combatGrid.GetCell(candidate);
+                if (c != null && c.IsWalkable()) { cell = c; heroCell = candidate; }
+            }
+        }
+
+        if (cell == null)
+        {
+            Debug.LogWarning("Aucune case libre trouvée pour le héros !");
             return;
         }
 
-        PlaceCharacterOnCell(heroObject, combatGrid.CellToWorld(startCell));
+        PlaceCharacterOnCell(heroObject, combatGrid.CellToWorld(heroCell));
 
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         if (heroVisual != null)
-            heroVisual.SetCurrentCell(startCell);
+            heroVisual.SetCurrentCell(heroCell);
 
         cell.SetOccupied(true);
-        Debug.Log($"Héros placé sur la case {startCell}");
+        Debug.Log($"Héros placé sur la case {heroCell}");
     }
 
     private void PlaceOppOnGrid()
