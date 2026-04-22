@@ -46,7 +46,8 @@ public class GridCombatManager : MonoBehaviour
 
     private bool IsHeroNearOpp()
     {
-        if (oppObject == null) return false;
+        // oppObject nul ou caché (en cours de respawn) → pas de bouton
+        if (oppObject == null || !oppObject.activeSelf) return false;
         return Vector2.Distance(heroObject.transform.position, oppObject.transform.position) <= combatTriggerDistance;
     }
 
