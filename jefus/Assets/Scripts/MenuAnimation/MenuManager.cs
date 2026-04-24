@@ -10,8 +10,9 @@ public class MenuManager : MonoBehaviour
 
     public void JouerClicked()
     {
-        SceneManager.LoadScene("Map");
+        FindObjectOfType<AudioSource>().Stop();
         Time.timeScale = 1f;
+        SceneManager.LoadScene("Map");
     }
 
     public void QuitterClicked()
