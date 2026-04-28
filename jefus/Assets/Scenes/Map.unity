@@ -342,7 +342,7 @@ BoxCollider2D:
   m_Offset: {x: -0.016394727, y: 0.091482356}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
+    pivot: {x: 0.40922827, y: 0.263955}
     oldSize: {x: 1.1875, y: 0.84375}
     newSize: {x: 1.25, y: 0.90625}
     adaptiveTilingThreshold: 0.5
@@ -33962,11 +33962,15 @@ Tilemap:
     m_Data: {fileID: 11400000, guid: d1aca55ba19236a4f8eb8dfeecdc5fdc, type: 2}
   - m_RefCount: 1
     m_Data: {fileID: 11400000, guid: 4b10d3e0f2a614a409da4ba53a1fc856, type: 2}
+  - m_RefCount: 0
+    m_Data: {fileID: 0}
   m_TileSpriteArray:
   - m_RefCount: 1
     m_Data: {fileID: -7037961563414481546, guid: 3e0f179993e8b8747b8ea8467809297b, type: 3}
   - m_RefCount: 1
     m_Data: {fileID: -1733087341866461178, guid: b4cd7d6889585e74f9032a69ef87ed84, type: 3}
+  - m_RefCount: 0
+    m_Data: {fileID: 0}
   m_TileMatrixArray:
   - m_RefCount: 2
     m_Data:
@@ -33993,7 +33997,7 @@ Tilemap:
   m_AnimationFrameRate: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Origin: {x: 0, y: 0, z: 0}
-  m_Size: {x: 27, y: 19, z: 1}
+  m_Size: {x: 31, y: 22, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
   m_TileOrientation: 0
   m_TileOrientationMatrix:
