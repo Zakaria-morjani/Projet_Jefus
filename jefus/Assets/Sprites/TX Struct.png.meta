@@ -237,7 +237,11 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
-      physicsShape: []
+      physicsShape:
+      - - {x: 32, y: -18}
+        - {x: 15, y: -18}
+        - {x: 15, y: -31}
+        - {x: 32, y: -31}
       tessellationDetail: 0
       bones: []
       spriteID: 785710af64cce8990800000000000000
