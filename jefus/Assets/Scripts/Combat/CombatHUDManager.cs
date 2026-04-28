@@ -37,6 +37,13 @@ public class CombatHUDManager : MonoBehaviour
     private OppVisual oppVisual;
     private OppAI oppAI;
 
+    // Retourne toujours le monstre actif du combat en cours.
+    // Priorité à GridCombatManager (runtime), sinon repli sur l'Inspector.
+    private GameObject ActiveOppObject =>
+        GridCombatManager.Instance != null
+            ? GridCombatManager.Instance.CurrentOppObject
+            : oppObject;
+
     private readonly int[] spellRanges  = { 2, 3, 1, 4, 2 };
     private readonly int[] spellDamages = { 10, 8, 15, 6, 12 };
 
@@ -145,21 +152,21 @@ public class CombatHUDManager : MonoBehaviour
 
             if (highlightedCells.Contains(clickedCell))
             {
-                OppVisual opp = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
+                // Utiliser le monstre ACTIF du combat (zombie ou goblin selon le combat en cours)
+                GameObject activeOpp = ActiveOppObject;
+                OppVisual opp = activeOpp != null ? activeOpp.GetComponentInChildren<OppVisual>() : null;
 
                 if (opp != null && opp.currentCell == clickedCell)
                 {
-                    // Heros joue l'animation d'attaque
                     HeroVisual heroViz = heroObject != null ? heroObject.GetComponentInChildren<HeroVisual>() : null;
-
                     heroViz?.PlayAttack();
 
-                    // Deduire 1 PA
                     remainingPA = Mathf.Max(0, remainingPA - 1);
 
-                    // Reaction de l'OPP (Hit ou Defense)
-                    if (oppAI != null)
-                        oppAI.ReactToAttack(activeSpellDamage);
+                    // Reaction de l'OPP actif (Hit ou Defense)
+                    OppAI activeOppAI = activeOpp != null ? activeOpp.GetComponent<OppAI>() : null;
+                    if (activeOppAI != null)
+                        activeOppAI.ReactToAttack(activeSpellDamage);
                     else
                     {
                         opp.PlayHit();
@@ -291,10 +298,13 @@ public class CombatHUDManager : MonoBehaviour
 
     public void UpdateOppHealthBar()
     {
-        if (oppVisual != null && oppHealthSlider != null && oppMaxHealth > 0)
-            oppHealthSlider.value = (float)oppVisual.health / oppMaxHealth;
-        if (oppVisual != null && oppHealthText != null)
-            oppHealthText.text = $"Vie : {oppVisual.health}";
+        // Toujours lire la vie du monstre actif
+        GameObject activeOpp = ActiveOppObject;
+        OppVisual activeOppVisual = activeOpp != null ? activeOpp.GetComponentInChildren<OppVisual>() : oppVisual;
+        if (activeOppVisual != null && oppHealthSlider != null && oppMaxHealth > 0)
+            oppHealthSlider.value = (float)activeOppVisual.health / oppMaxHealth;
+        if (activeOppVisual != null && oppHealthText != null)
+            oppHealthText.text = $"Vie : {activeOppVisual.health}";
     }
 
     public void UpdateHealthBars()

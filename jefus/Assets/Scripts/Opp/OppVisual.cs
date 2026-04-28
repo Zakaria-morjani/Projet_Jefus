@@ -44,7 +44,9 @@ public class OppVisual : MonoBehaviour
         else
             Debug.Log("Animator Opp OK !");
 
-        PlaceOnCell(startCell);
+        // PlaceOnCell(startCell) supprimé — les monstres restent à leur
+        // position placée manuellement dans la Scene. GridCombatManager
+        // gère le placement sur la grille au début du combat.
     }
 
     void Update()

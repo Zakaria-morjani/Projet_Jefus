@@ -5,11 +5,18 @@ public class GridCombatManager : MonoBehaviour
 {
     public static GridCombatManager Instance { get; private set; }
 
+    // Expose le monstre actif pour que CombatHUDManager sache toujours
+    // contre quel monstre le joueur est en train de se battre.
+    public GameObject CurrentOppObject => oppObject;
+
     [Header("Références")]
     [SerializeField] private CombatGrid combatGrid;
     [SerializeField] private CombatGridView combatGridView;
     [SerializeField] private GameObject heroObject;
-    [SerializeField] private GameObject oppObject;
+    // Tableau des monstres disponibles — le jeu en choisit un aléatoirement à chaque combat.
+    // Glisse le Zombie ET le Goblin ici dans l'Inspector.
+    [SerializeField] private GameObject[] oppVariants;
+    private GameObject oppObject; // le monstre actif pour ce combat (choisi dans oppVariants)
     [SerializeField] private CombatGridConfigSO config;
     [SerializeField] private CameraFollow cameraFollow;
     [SerializeField] private MovementSystem movementSystem;
@@ -44,17 +51,31 @@ public class GridCombatManager : MonoBehaviour
             combatHUD.SetActive(false);
     }
 
-    private bool IsHeroNearOpp()
+    // Retourne le monstre le plus proche du héros s'il est à portée,
+    // null sinon. Parcourt tous les monstres de oppVariants.
+    private GameObject GetNearbyOpp()
     {
-        // oppObject nul ou caché (en cours de respawn) → pas de bouton
-        if (oppObject == null || !oppObject.activeSelf) return false;
-        return Vector2.Distance(heroObject.transform.position, oppObject.transform.position) <= combatTriggerDistance;
+        if (oppVariants == null) return null;
+        foreach (GameObject opp in oppVariants)
+        {
+            if (opp == null || !opp.activeSelf) continue;
+            if (Vector2.Distance(heroObject.transform.position, opp.transform.position) <= combatTriggerDistance)
+                return opp;
+        }
+        return null;
     }
 
     public void EnterCombat()
     {
         if (isInCombat) return;
         isInCombat = true;
+
+        // Cacher tous les monstres sauf celui qu'on combat
+        // pour qu'ils n'apparaissent pas sur la grille de combat
+        if (oppVariants != null)
+            foreach (GameObject opp in oppVariants)
+                if (opp != null && opp != oppObject)
+                    opp.SetActive(false);
 
         preCombatHeroPosition = heroObject.transform.position;
         if (oppObject != null)
@@ -131,6 +152,12 @@ public class GridCombatManager : MonoBehaviour
     {
         if (!isInCombat) return;
         isInCombat = false;
+
+        // Remettre tous les monstres visibles (sauf ceux en cours de respawn)
+        if (oppVariants != null)
+            foreach (GameObject opp in oppVariants)
+                if (opp != null && opp != oppObject)
+                    opp.SetActive(true);
 
         SetGridVisible(false);
 
@@ -342,10 +369,15 @@ public class GridCombatManager : MonoBehaviour
     {
         if (!isInCombat)
         {
-            if (IsHeroNearOpp())
+            GameObject nearby = GetNearbyOpp();
+            if (nearby != null)
             {
                 if (GUI.Button(new Rect(10, 10, 150, 40), "Lancer le combat"))
+                {
+                    // On mémorise le monstre contre lequel on se bat
+                    oppObject = nearby;
                     EnterCombat();
+                }
             }
         }
     }
