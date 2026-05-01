@@ -193,6 +193,11 @@ public class GridCombatManager : MonoBehaviour
 
         if (oppObject != null)
         {
+            // Arrêter le tour de l'OPP s'il était en cours (sinon la coroutine continue
+            // de déplacer le monstre même après la fin du combat).
+            OppAI activeOppAI = oppObject.GetComponent<OppAI>();
+            if (activeOppAI != null) activeOppAI.ResetForCombat();
+
             OppVisual oppVisualExit = oppObject.GetComponentInChildren<OppVisual>();
             if (oppVisualExit != null) oppVisualExit.SetFaceTarget(null);
 
