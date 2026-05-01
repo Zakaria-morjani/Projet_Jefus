@@ -24,6 +24,11 @@ public class CombatGrid : MonoBehaviour
     [SerializeField]
     private Camera combatCamera;
 
+    [Header("Ajustement position")]
+    [SerializeField]
+    [Tooltip("Décale la grille verticalement en nombre de cases. -1 = descendre d'une case.")]
+    private int verticalOffset = -1;
+
     private CombatCell[,] cells;
     private Vector2Int gridOrigin;
 
@@ -95,8 +100,8 @@ public class CombatGrid : MonoBehaviour
         int offsetX = (rawWidth - Width) / 2;
         int offsetY = (rawHeight - Height) / 2;
 
-        // Assigner l'origine avec le décalage de centrage
-        gridOrigin = new Vector2Int(finalStartX + offsetX, finalStartY + offsetY);
+        // Assigner l'origine avec le décalage de centrage + ajustement vertical manuel
+        gridOrigin = new Vector2Int(finalStartX + offsetX, finalStartY + offsetY + verticalOffset);
     }
 
     private void DetectObstaclesFromTilemaps()
