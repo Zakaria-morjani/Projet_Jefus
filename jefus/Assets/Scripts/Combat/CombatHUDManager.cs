@@ -161,14 +161,14 @@ public class CombatHUDManager : MonoBehaviour
                 GameObject activeOpp = ActiveOppObject;
                 OppVisual opp = activeOpp != null ? activeOpp.GetComponentInChildren<OppVisual>() : null;
 
+                // Déduire 1 PA quelle que soit la cible (monstre ou case vide)
+                remainingPA = Mathf.Max(0, remainingPA - 1);
+
                 if (opp != null && opp.currentCell == clickedCell)
                 {
                     HeroVisual heroViz = heroObject != null ? heroObject.GetComponentInChildren<HeroVisual>() : null;
                     heroViz?.PlayAttack();
 
-                    remainingPA = Mathf.Max(0, remainingPA - 1);
-
-                    // Reaction de l'OPP actif (Hit ou Defense)
                     OppAI activeOppAI = activeOpp != null ? activeOpp.GetComponent<OppAI>() : null;
                     if (activeOppAI != null)
                         activeOppAI.ReactToAttack(activeSpellDamage);
@@ -177,15 +177,15 @@ public class CombatHUDManager : MonoBehaviour
                         opp.PlayHit();
                         opp.TakeDamage(activeSpellDamage);
                     }
-
-                    UpdateHealthBar();
-                    CheckAutoEndTurn();
-                    Debug.Log($"[HUD] Attaque ! PA restants : {remainingPA}");
+                    Debug.Log($"[HUD] Attaque monstre ! PA restants : {remainingPA}");
                 }
                 else
                 {
-                    Debug.Log("[HUD] Attaque dans le vide.");
+                    Debug.Log($"[HUD] Sort dans le vide. PA restants : {remainingPA}");
                 }
+
+                UpdateHealthBar();
+                CheckAutoEndTurn();
                 CancelSpellMode();
             }
             else
@@ -202,10 +202,11 @@ public class CombatHUDManager : MonoBehaviour
         if (combatGrid == null || combatGridView == null) return;
 
         IsSpellMode = true;
-        // Les dégâts de base du sort + le bonus accumulé via les cases bonus
         activeSpellDamage = spellDamages[index] + bonusSpellDamage;
         heroVisual.PlayAttack_Sort();
         highlightedCells = GetCellsInRange(heroVisual.currentCell, spellRanges[index]);
+        // Effacer les cases bleues PM avant d'afficher les cases de portée du sort
+        combatGridView.ClearHighlights();
         combatGridView.HighlightCells(highlightedCells, combatGridView.spellHighlightColor);
     }
 
@@ -229,6 +230,8 @@ public class CombatHUDManager : MonoBehaviour
         IsSpellMode = false;
         highlightedCells.Clear();
         combatGridView?.ClearHighlights();
+        // Réafficher les cases bleues de déplacement si le joueur a encore des PM
+        movementSystem?.ReshowHighlights();
     }
 
     // ─── Gestion des tours ───────────────────────────────────────────────────

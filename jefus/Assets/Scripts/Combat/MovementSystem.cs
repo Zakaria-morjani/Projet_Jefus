@@ -64,6 +64,14 @@ public class MovementSystem : MonoBehaviour
         bonusPM = 0;
     }
 
+    // Réaffiche les cases bleues de déplacement.
+    // Appelé par CombatHUDManager quand le mode sort est annulé.
+    public void ReshowHighlights()
+    {
+        if (!isActive || heroVisual == null || remainingPM <= 0) return;
+        CalculateAndHighlight();
+    }
+
     // Appelé par CombatManager au début de chaque tour joueur.
     public void ResumeMovementPhase()
     {
@@ -79,6 +87,7 @@ public class MovementSystem : MonoBehaviour
     {
         if (!isActive) return;
         if (CombatManager.Instance != null && !CombatManager.PlayerCanAct) return;
+        if (CombatHUDManager.IsSpellMode) return; // le sort prend le contrôle du clic
 
         if (Input.GetMouseButtonDown(0))
             HandleClick();
