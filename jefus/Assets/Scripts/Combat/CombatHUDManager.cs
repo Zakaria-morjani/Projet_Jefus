@@ -29,6 +29,7 @@ public class CombatHUDManager : MonoBehaviour
     [Header("UI Textes - Stats")]
     [SerializeField] private TextMeshProUGUI heroPAText;
     [SerializeField] private TextMeshProUGUI heroPMText;
+    [SerializeField] private TextMeshProUGUI heroHealthText;   // nombre de PV héros (ex : "Vie : 25")
     [SerializeField] private TextMeshProUGUI oppHealthText;
     [SerializeField] private Slider heroHealthSlider;
     [SerializeField] private Slider oppHealthSlider;
@@ -64,6 +65,10 @@ public class CombatHUDManager : MonoBehaviour
     // Bonus dégâts de sort accumulés depuis le début du combat (cases bonus dorées).
     // Remis à zéro quand le combat commence ou recommence.
     private int bonusSpellDamage = 0;
+
+    // Bonus PA accumulés via les cases dorées — persisté d'un tour à l'autre.
+    // Remis à zéro seulement quand le combat commence ou recommence.
+    private int bonusPA = 0;
 
     // ─── Bannière ────────────────────────────────────────────────────────────
     private static readonly Color playerBgColor  = new Color(0.10f, 0.35f, 0.10f, 0.85f);
@@ -156,14 +161,14 @@ public class CombatHUDManager : MonoBehaviour
                 GameObject activeOpp = ActiveOppObject;
                 OppVisual opp = activeOpp != null ? activeOpp.GetComponentInChildren<OppVisual>() : null;
 
+                // Déduire 1 PA quelle que soit la cible (monstre ou case vide)
+                remainingPA = Mathf.Max(0, remainingPA - 1);
+
                 if (opp != null && opp.currentCell == clickedCell)
                 {
                     HeroVisual heroViz = heroObject != null ? heroObject.GetComponentInChildren<HeroVisual>() : null;
                     heroViz?.PlayAttack();
 
-                    remainingPA = Mathf.Max(0, remainingPA - 1);
-
-                    // Reaction de l'OPP actif (Hit ou Defense)
                     OppAI activeOppAI = activeOpp != null ? activeOpp.GetComponent<OppAI>() : null;
                     if (activeOppAI != null)
                         activeOppAI.ReactToAttack(activeSpellDamage);
@@ -172,15 +177,15 @@ public class CombatHUDManager : MonoBehaviour
                         opp.PlayHit();
                         opp.TakeDamage(activeSpellDamage);
                     }
-
-                    UpdateHealthBar();
-                    CheckAutoEndTurn();
-                    Debug.Log($"[HUD] Attaque ! PA restants : {remainingPA}");
+                    Debug.Log($"[HUD] Attaque monstre ! PA restants : {remainingPA}");
                 }
                 else
                 {
-                    Debug.Log("[HUD] Attaque dans le vide.");
+                    Debug.Log($"[HUD] Sort dans le vide. PA restants : {remainingPA}");
                 }
+
+                UpdateHealthBar();
+                CheckAutoEndTurn();
                 CancelSpellMode();
             }
             else
@@ -197,10 +202,11 @@ public class CombatHUDManager : MonoBehaviour
         if (combatGrid == null || combatGridView == null) return;
 
         IsSpellMode = true;
-        // Les dégâts de base du sort + le bonus accumulé via les cases bonus
         activeSpellDamage = spellDamages[index] + bonusSpellDamage;
         heroVisual.PlayAttack_Sort();
         highlightedCells = GetCellsInRange(heroVisual.currentCell, spellRanges[index]);
+        // Effacer les cases bleues PM avant d'afficher les cases de portée du sort
+        combatGridView.ClearHighlights();
         combatGridView.HighlightCells(highlightedCells, combatGridView.spellHighlightColor);
     }
 
@@ -224,6 +230,8 @@ public class CombatHUDManager : MonoBehaviour
         IsSpellMode = false;
         highlightedCells.Clear();
         combatGridView?.ClearHighlights();
+        // Réafficher les cases bleues de déplacement si le joueur a encore des PM
+        movementSystem?.ReshowHighlights();
     }
 
     // ─── Gestion des tours ───────────────────────────────────────────────────
@@ -231,9 +239,11 @@ public class CombatHUDManager : MonoBehaviour
     // Appelé par CombatManager au début du tour joueur.
     public void OnPlayerTurn()
     {
-        currentPA   = heroVisual != null ? heroVisual.actionPoints : 2;
-        remainingPA = currentPA;   // ← synchroniser les deux compteurs PA dès le début du tour
-        currentPM   = heroVisual != null ? heroVisual.movePoints   : 3;
+        int basePA  = heroVisual != null ? heroVisual.actionPoints : 2;
+        currentPA   = basePA + bonusPA;   // base + bonus ramassés sur les cases dorées
+        remainingPA = currentPA;
+        int basePM = heroVisual != null ? heroVisual.movePoints : 3;
+        currentPM  = basePM + (movementSystem != null ? movementSystem.BonusPM : 0);
         isHeroTurn = true;
         isAutoEndingTurn = false;
         UpdatePAText();
@@ -328,8 +338,8 @@ public class CombatHUDManager : MonoBehaviour
     {
         if (heroVisual != null)
         {
-            remainingPA = heroVisual.actionPoints;
-            currentPM   = heroVisual.movePoints;
+            remainingPA = heroVisual.actionPoints + bonusPA;
+            currentPM   = heroVisual.movePoints + (movementSystem != null ? movementSystem.BonusPM : 0);
         }
         isHeroTurn       = false;
         isAutoEndingTurn = false;
@@ -355,10 +365,11 @@ public class CombatHUDManager : MonoBehaviour
     // Appelé par MovementSystem quand le héros marche sur une case bonus PA.
     public void AddActionPoints(int value)
     {
+        bonusPA    += value;                              // mémorisé pour tous les tours suivants
         remainingPA = Mathf.Max(0, remainingPA + value);
         currentPA   = Mathf.Max(0, currentPA   + value);
-        UpdateHealthBar(); // rafraîchit l'affichage PA
-        Debug.Log($"[HUD] ✦ Bonus PA +{value}. PA restants : {remainingPA}");
+        UpdateHealthBar();
+        Debug.Log($"[HUD] ✦ Bonus PA +{value}. Bonus total : {bonusPA}. PA restants : {remainingPA}");
     }
 
     // Appelé par MovementSystem quand le héros marche sur une case bonus dégâts.
@@ -374,6 +385,7 @@ public class CombatHUDManager : MonoBehaviour
     public void ResetCombatBonuses()
     {
         bonusSpellDamage = 0;
+        bonusPA          = 0;
         Debug.Log("[HUD] Bonus de combat réinitialisés.");
     }
 
@@ -470,9 +482,9 @@ public class CombatHUDManager : MonoBehaviour
     {
         isAutoEndingTurn = false;
 
-        // Reset PA pour le nouveau tour
+        // Reset PA pour le nouveau tour (base + bonus persistants)
         HeroVisual hero = heroObject != null ? heroObject.GetComponentInChildren<HeroVisual>() : null;
-        if (hero != null) remainingPA = hero.actionPoints;
+        if (hero != null) remainingPA = hero.actionPoints + bonusPA;
 
         SetButtonsInteractable(true);
         isHeroTurn = true;
@@ -498,6 +510,9 @@ public class CombatHUDManager : MonoBehaviour
                         ? (float)hero.health / hero.maxHealth
                         : 0f;
 
+                if (heroHealthText != null)
+                    heroHealthText.text = $"Vie : {hero.health}";
+
                 if (heroPAText != null)
                     heroPAText.text = $"PA : {remainingPA}";
 
@@ -506,12 +521,16 @@ public class CombatHUDManager : MonoBehaviour
             }
         }
 
-        // ── OPP (droite) ──
-        OppVisual opp = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
-        if (opp != null && oppHealthSlider != null && oppMaxHealth > 0)
+        // ── OPP (droite) — toujours utiliser le monstre actif ──
+        GameObject activeOpp = ActiveOppObject;
+        OppVisual opp = activeOpp != null ? activeOpp.GetComponentInChildren<OppVisual>() : null;
+        if (opp != null)
         {
-            oppHealthSlider.value = (float)opp.health / oppMaxHealth;
-            if (oppHealthText != null) oppHealthText.text = $"Vie : {opp.health}";
+            int maxHp = opp.maxHealth > 0 ? opp.maxHealth : oppMaxHealth;
+            if (oppHealthSlider != null && maxHp > 0)
+                oppHealthSlider.value = (float)opp.health / maxHp;
+            if (oppHealthText != null)
+                oppHealthText.text = $"Vie : {opp.health}";
         }
     }
 }
