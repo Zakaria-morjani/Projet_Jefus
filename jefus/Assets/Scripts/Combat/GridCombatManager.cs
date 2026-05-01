@@ -123,8 +123,9 @@ public class GridCombatManager : MonoBehaviour
         if (combatHUD != null)
             combatHUD.SetActive(true);
 
-        // Réinitialiser les bonus (dégâts de sort etc.) avant chaque combat
+        // Réinitialiser les bonus (dégâts de sort, PA, PM) avant chaque combat
         CombatHUDManager.Instance?.ResetCombatBonuses();
+        movementSystem?.ResetBonusPM();
 
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         OppVisual  oppVisual  = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
@@ -167,6 +168,10 @@ public class GridCombatManager : MonoBehaviour
         // Masquer immédiatement la bannière de tour si elle était encore affichée
         CombatHUDManager.Instance?.HideBannerImmediate();
 
+        // Arrêter les coroutines de CombatManager : EnemyTurnRoutine peut encore être
+        // en attente (pendant la bannière) et appellerait StartTurn() après la sortie.
+        CombatManager.Instance?.StopAllCoroutines();
+
         if (combatEndScreen != null)
             combatEndScreen.Hide();
         Time.timeScale = 1f;
@@ -206,6 +211,11 @@ public class GridCombatManager : MonoBehaviour
             oppObject.transform.position = preCombatOppPosition;
             Rigidbody2D oppRb = oppObject.GetComponent<Rigidbody2D>();
             if (oppRb != null) oppRb.linearVelocity = Vector2.zero;
+
+            // Forcer l'animation idle APRÈS la réactivation du contrôleur,
+            // sinon OppController relance Walk immédiatement.
+            OppVisual oppVisualIdle = oppObject.GetComponentInChildren<OppVisual>();
+            if (oppVisualIdle != null) oppVisualIdle.PlayPause();
         }
 
         if (cameraFollow != null)
@@ -361,6 +371,7 @@ public class GridCombatManager : MonoBehaviour
         CombatHUDManager.Instance?.ForceRefreshHUD();
         // Réinitialiser les bonus accumulés lors du combat précédent
         CombatHUDManager.Instance?.ResetCombatBonuses();
+        movementSystem?.ResetBonusPM();
 
         CombatHUDManager.Instance?.UpdateHealthBars();
 
