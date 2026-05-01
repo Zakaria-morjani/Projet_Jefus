@@ -26,8 +26,8 @@ public class CombatGrid : MonoBehaviour
 
     [Header("Ajustement position")]
     [SerializeField]
-    [Tooltip("Décale la grille verticalement en nombre de cases. -1 = descendre d'une case.")]
-    private int verticalOffset = -1;
+    [Tooltip("Enlève des lignes en haut de la grille. 1 = supprimer 1 ligne du haut.")]
+    private int topRowsToRemove = 1;
 
     private CombatCell[,] cells;
     private Vector2Int gridOrigin;
@@ -93,15 +93,16 @@ public class CombatGrid : MonoBehaviour
         // Application de la limite de largeur (20 maximum)
         Width = Mathf.Min(rawWidth, 22);
 
-        // Calcul de la hauteur stricte selon le ratio 6:16 (Hauteur = Largeur * 16 / 9)
-        Height = Mathf.RoundToInt(Width * (9f / 16f));
+        // Calcul de la hauteur stricte selon le ratio 6:16, puis on enlève les lignes du haut inutilisées
+        Height = Mathf.RoundToInt(Width * (9f / 16f)) - topRowsToRemove;
 
         // Calcul du décalage pour centrer la grille si les dimensions ont été réduites
         int offsetX = (rawWidth - Width) / 2;
         int offsetY = (rawHeight - Height) / 2;
 
-        // Assigner l'origine avec le décalage de centrage + ajustement vertical manuel
-        gridOrigin = new Vector2Int(finalStartX + offsetX, finalStartY + offsetY + verticalOffset);
+        // Assigner l'origine sans décalage supplémentaire
+        // (réduire Height supprime les lignes du haut, le bas reste au même endroit)
+        gridOrigin = new Vector2Int(finalStartX + offsetX, finalStartY + offsetY);
     }
 
     private void DetectObstaclesFromTilemaps()
