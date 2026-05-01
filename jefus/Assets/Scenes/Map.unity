@@ -150,6 +150,83 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &114144960
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1109128918013581626, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 1109128918013581626, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1109128918013581626, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.98
+      objectReference: {fileID: 0}
+    - target: {fileID: 1109128918013581626, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1109128918013581626, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1109128918013581626, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1109128918013581626, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1109128918013581626, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1109128918013581626, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1109128918013581626, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1109128918013581626, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1109128918013581626, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1126639147640458847, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: combatGrid
+      value: 
+      objectReference: {fileID: 1869651973}
+    - target: {fileID: 1126639147640458847, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: heroObject
+      value: 
+      objectReference: {fileID: 177043250}
+    - target: {fileID: 2924731495150145040, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: m_SortingOrder
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3354284847361536981, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: m_Name
+      value: Goblin
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
 --- !u!1 &177043250
 GameObject:
   m_ObjectHideFlags: 0
@@ -227906,7 +227983,9 @@ MonoBehaviour:
   combatGrid: {fileID: 1869651973}
   combatGridView: {fileID: 1869651972}
   heroObject: {fileID: 177043250}
-  oppObject: {fileID: 971675383}
+  oppVariants:
+  - {fileID: 971675383}
+  - {fileID: 2135437713}
   config: {fileID: 11400000, guid: 3676715a6a82dbb45a9e579053710fc0, type: 2}
   cameraFollow: {fileID: 519420033}
   movementSystem: {fileID: 1848122841}
@@ -228108,6 +228187,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2058984305}
   m_CullTransparentMesh: 1
+--- !u!1 &2135437713 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3354284847361536981, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+  m_PrefabInstance: {fileID: 114144960}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2146955937
 GameObject:
   m_ObjectHideFlags: 0
@@ -228158,3 +228242,4 @@ SceneRoots:
   - {fileID: 49121375}
   - {fileID: 1127049687}
   - {fileID: 1447174792}
+  - {fileID: 114144960}
