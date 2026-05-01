@@ -10,6 +10,10 @@ public class MenuManager : MonoBehaviour
     [Header("Audio")]
     public AudioSource musiqueMenu;
     public Slider volumeSlider;
+    public Slider sliderSFX;
+
+    [Header("Affichage")]
+    public Toggle toggleFullScreen;
 
     public void OnEnable()
     {
@@ -21,22 +25,45 @@ public class MenuManager : MonoBehaviour
         if (panelOptions != null) panelOptions.SetActive(false);
         if (musiqueMenu != null && volumeSlider != null)
         {
-            volumeSlider.value = musiqueMenu.volume;
+            volumeSlider.value = PlayerPrefs.GetFloat("VolumeMusique", 1f);
+            musiqueMenu.volume = volumeSlider.value;
             volumeSlider.onValueChanged.AddListener(delegate { SetVolume(); });
         }
+        if (sliderSFX != null)
+            sliderSFX.value = PlayerPrefs.GetFloat("VolumeSFX", 1f);
+        if (toggleFullScreen != null)
+            toggleFullScreen.isOn = Screen.fullScreen;
     }
 
     public void SetVolume()
     {
         if (musiqueMenu != null && volumeSlider != null)
+        {
             musiqueMenu.volume = volumeSlider.value;
+            PlayerPrefs.SetFloat("VolumeMusique", volumeSlider.value);
+        }
     }
 
-    public void JouerClicked()
+    public void SetVolumeSFX()
     {
-        if (musiqueMenu != null) musiqueMenu.Stop();
-        Time.timeScale = 1f;
-        SceneManager.LoadScene("Map");
+        if (sliderSFX != null)
+            PlayerPrefs.SetFloat("VolumeSFX", sliderSFX.value);
+    }
+
+    public void ToggleFullScreen()
+    {
+        Screen.fullScreen = !Screen.fullScreen;
+        PlayerPrefs.SetInt("FullScreen", Screen.fullScreen ? 1 : 0);
+    }
+
+    public void LangueFR()
+    {
+        PlayerPrefs.SetString("Langue", "FR");
+    }
+
+    public void LangueEN()
+    {
+        PlayerPrefs.SetString("Langue", "EN");
     }
 
     public void OuvrirOptions()
@@ -47,10 +74,20 @@ public class MenuManager : MonoBehaviour
     public void FermerOptions()
     {
         if (panelOptions != null) panelOptions.SetActive(false);
+        PlayerPrefs.Save();
+    }
+
+    public void JouerClicked()
+    {
+        if (musiqueMenu != null) musiqueMenu.Stop();
+        Time.timeScale = 1f;
+        PlayerPrefs.Save();
+        SceneManager.LoadScene("Map");
     }
 
     public void QuitterClicked()
     {
+        PlayerPrefs.Save();
         Application.Quit();
     }
 }
