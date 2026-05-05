@@ -28,17 +28,17 @@ public class StatsMenuUI : MonoBehaviour
         statsPanel.SetActive(false);
     }
 
+    void OnStats()
+    {
+        if (!GridCombatManager.IsInCombat)
+        {
+            if (isOpen) Close();
+            else Open();
+        }
+    }
+
     void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.hKey.wasPressedThisFrame)
-        {
-            if (!GridCombatManager.IsInCombat)
-            {
-                if (isOpen) Close();
-                else Open();
-            }
-        }
-
         if (isOpen)
             RefreshTime();
     }

@@ -4,15 +4,15 @@ public class PlayerStatsManager : MonoBehaviour
 {
     public static PlayerStatsManager Instance { get; private set; }
 
-    public int   Kills        { get; private set; }
-    public int   Deaths       { get; private set; }
-    public float TimePlayed   { get; private set; }
-    public int   DamageDealt  { get; private set; }
-    public int   DamageTaken  { get; private set; }
-    public float KDRatio      => Deaths == 0 ? Kills : Kills / (float)Deaths;
+    public int Kills { get; private set; }
+    public int Deaths { get; private set; }
+    public float TimePlayed { get; private set; }
+    public int DamageDealt { get; private set; }
+    public int DamageTaken { get; private set; }
+    public float KDRatio => Deaths == 0 ? Kills : Kills / (float)Deaths;
 
-    public int Level          { get; private set; } = 1;
-    public int CurrentXP      { get; private set; }
+    public int Level { get; private set; } = 1;
+    public int CurrentXP { get; private set; }
     public int XPForNextLevel => Level * 500;
 
     private const int XP_PER_KILL = 500;
@@ -35,7 +35,7 @@ public class PlayerStatsManager : MonoBehaviour
         CheckLevelUp();
     }
 
-    public void RegisterDeath()           => Deaths++;
+    public void RegisterDeath() => Deaths++;
     public void AddDamageDealt(int amount) => DamageDealt += Mathf.Max(0, amount);
     public void AddDamageTaken(int amount) => DamageTaken += Mathf.Max(0, amount);
 
