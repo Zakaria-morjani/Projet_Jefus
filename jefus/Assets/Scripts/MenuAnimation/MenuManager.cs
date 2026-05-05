@@ -6,6 +6,7 @@ public class MenuManager : MonoBehaviour
 {
     [Header("Panels")]
     public GameObject panelOptions;
+    public GameObject menuCanvas;
 
     [Header("Audio")]
     public AudioSource musiqueMenu;
@@ -73,8 +74,11 @@ public class MenuManager : MonoBehaviour
 
     public void FermerOptions()
     {
-        if (panelOptions != null) panelOptions.SetActive(false);
-        PlayerPrefs.Save();
+        if (panelOptions != null)
+        {
+            if (panelOptions != null) panelOptions.SetActive(false);
+            PlayerPrefs.Save();
+        }
     }
 
     public void JouerClicked()
@@ -82,7 +86,7 @@ public class MenuManager : MonoBehaviour
         if (musiqueMenu != null) musiqueMenu.Stop();
         Time.timeScale = 1f;
         PlayerPrefs.Save();
-        SceneManager.LoadScene("Map");
+        if (menuCanvas != null) menuCanvas.SetActive(false);
     }
 
     public void QuitterClicked()
