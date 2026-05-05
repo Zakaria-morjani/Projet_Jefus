@@ -6,11 +6,18 @@ public class GridCombatManager : MonoBehaviour
     public static GridCombatManager Instance { get; private set; }
     public static bool IsInCombat => Instance != null && Instance.isInCombat;
 
+    // Expose le monstre actif pour que CombatHUDManager sache toujours
+    // contre quel monstre le joueur est en train de se battre.
+    public GameObject CurrentOppObject => oppObject;
+
     [Header("Références")]
     [SerializeField] private CombatGrid combatGrid;
     [SerializeField] private CombatGridView combatGridView;
     [SerializeField] private GameObject heroObject;
-    [SerializeField] private GameObject oppObject;
+    // Tableau des monstres disponibles — le jeu en choisit un aléatoirement à chaque combat.
+    // Glisse le Zombie ET le Goblin ici dans l'Inspector.
+    [SerializeField] private GameObject[] oppVariants;
+    private GameObject oppObject; // le monstre actif pour ce combat (choisi dans oppVariants)
     [SerializeField] private CombatGridConfigSO config;
     [SerializeField] private CameraFollow cameraFollow;
     [SerializeField] private MovementSystem movementSystem;
@@ -45,17 +52,31 @@ public class GridCombatManager : MonoBehaviour
             combatHUD.SetActive(false);
     }
 
-    private bool IsHeroNearOpp()
+    // Retourne le monstre le plus proche du héros s'il est à portée,
+    // null sinon. Parcourt tous les monstres de oppVariants.
+    private GameObject GetNearbyOpp()
     {
-        // oppObject nul ou caché (en cours de respawn) → pas de bouton
-        if (oppObject == null || !oppObject.activeSelf) return false;
-        return Vector2.Distance(heroObject.transform.position, oppObject.transform.position) <= combatTriggerDistance;
+        if (oppVariants == null) return null;
+        foreach (GameObject opp in oppVariants)
+        {
+            if (opp == null || !opp.activeSelf) continue;
+            if (Vector2.Distance(heroObject.transform.position, opp.transform.position) <= combatTriggerDistance)
+                return opp;
+        }
+        return null;
     }
 
     public void EnterCombat()
     {
         if (isInCombat) return;
         isInCombat = true;
+
+        // Cacher tous les monstres sauf celui qu'on combat
+        // pour qu'ils n'apparaissent pas sur la grille de combat
+        if (oppVariants != null)
+            foreach (GameObject opp in oppVariants)
+                if (opp != null && opp != oppObject)
+                    opp.SetActive(false);
 
         preCombatHeroPosition = heroObject.transform.position;
         if (oppObject != null)
@@ -103,8 +124,9 @@ public class GridCombatManager : MonoBehaviour
         if (combatHUD != null)
             combatHUD.SetActive(true);
 
-        // Réinitialiser les bonus (dégâts de sort etc.) avant chaque combat
+        // Réinitialiser les bonus (dégâts de sort, PA, PM) avant chaque combat
         CombatHUDManager.Instance?.ResetCombatBonuses();
+        movementSystem?.ResetBonusPM();
 
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         OppVisual  oppVisual  = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
@@ -133,6 +155,12 @@ public class GridCombatManager : MonoBehaviour
         if (!isInCombat) return;
         isInCombat = false;
 
+        // Remettre tous les monstres visibles (sauf ceux en cours de respawn)
+        if (oppVariants != null)
+            foreach (GameObject opp in oppVariants)
+                if (opp != null && opp != oppObject)
+                    opp.SetActive(true);
+
         SetGridVisible(false);
 
         if (movementSystem != null)
@@ -140,6 +168,10 @@ public class GridCombatManager : MonoBehaviour
 
         // Masquer immédiatement la bannière de tour si elle était encore affichée
         CombatHUDManager.Instance?.HideBannerImmediate();
+
+        // Arrêter les coroutines de CombatManager : EnemyTurnRoutine peut encore être
+        // en attente (pendant la bannière) et appellerait StartTurn() après la sortie.
+        CombatManager.Instance?.StopAllCoroutines();
 
         if (combatEndScreen != null)
             combatEndScreen.Hide();
@@ -167,6 +199,11 @@ public class GridCombatManager : MonoBehaviour
 
         if (oppObject != null)
         {
+            // Arrêter le tour de l'OPP s'il était en cours (sinon la coroutine continue
+            // de déplacer le monstre même après la fin du combat).
+            OppAI activeOppAI = oppObject.GetComponent<OppAI>();
+            if (activeOppAI != null) activeOppAI.ResetForCombat();
+
             OppVisual oppVisualExit = oppObject.GetComponentInChildren<OppVisual>();
             if (oppVisualExit != null) oppVisualExit.SetFaceTarget(null);
 
@@ -175,6 +212,11 @@ public class GridCombatManager : MonoBehaviour
             oppObject.transform.position = preCombatOppPosition;
             Rigidbody2D oppRb = oppObject.GetComponent<Rigidbody2D>();
             if (oppRb != null) oppRb.linearVelocity = Vector2.zero;
+
+            // Forcer l'animation idle APRÈS la réactivation du contrôleur,
+            // sinon OppController relance Walk immédiatement.
+            OppVisual oppVisualIdle = oppObject.GetComponentInChildren<OppVisual>();
+            if (oppVisualIdle != null) oppVisualIdle.PlayPause();
         }
 
         if (cameraFollow != null)
@@ -334,6 +376,7 @@ public class GridCombatManager : MonoBehaviour
         CombatHUDManager.Instance?.ForceRefreshHUD();
         // Réinitialiser les bonus accumulés lors du combat précédent
         CombatHUDManager.Instance?.ResetCombatBonuses();
+        movementSystem?.ResetBonusPM();
 
         CombatHUDManager.Instance?.UpdateHealthBars();
 
@@ -347,10 +390,15 @@ public class GridCombatManager : MonoBehaviour
     {
         if (!isInCombat)
         {
-            if (IsHeroNearOpp())
+            GameObject nearby = GetNearbyOpp();
+            if (nearby != null)
             {
                 if (GUI.Button(new Rect(10, 10, 150, 40), "Lancer le combat"))
+                {
+                    // On mémorise le monstre contre lequel on se bat
+                    oppObject = nearby;
                     EnterCombat();
+                }
             }
         }
     }
