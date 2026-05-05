@@ -177,7 +177,12 @@ public class CombatHUDManager : MonoBehaviour
                         opp.PlayHit();
                         opp.TakeDamage(activeSpellDamage);
                     }
-                    Debug.Log($"[HUD] Attaque monstre ! PA restants : {remainingPA}");
+
+                    PlayerStatsManager.Instance?.AddDamageDealt(activeSpellDamage);
+
+                    UpdateHealthBar();
+                    CheckAutoEndTurn();
+                    Debug.Log($"[HUD] Attaque ! PA restants : {remainingPA}");
                 }
                 else
                 {
