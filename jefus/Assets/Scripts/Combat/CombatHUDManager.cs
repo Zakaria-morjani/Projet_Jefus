@@ -114,7 +114,6 @@ public class CombatHUDManager : MonoBehaviour
             if (spellButtons[i] != null)
             {
                 spellButtons[i].onClick.AddListener(() => OnSpellButtonClicked(index));
-                // Seul le premier sort (index 0) est actif — les autres sont désactivés
                 if (i > 0) spellButtons[i].interactable = false;
             }
         }
@@ -122,12 +121,15 @@ public class CombatHUDManager : MonoBehaviour
         if (endTurnButton != null)
             endTurnButton.onClick.AddListener(OnEndTurnClicked);
 
-        // Câblage du bouton quitter (X) dans RightControls_Panel
-        Transform rightPanel = transform.Find("RightControls_Panel");
-        if (rightPanel != null)
+        // Câblage du bouton Quitter dans RightControls_Panel
+        if (endTurnButton != null)
         {
-            Button quitBtn = rightPanel.Find("Quit_Button")?.GetComponent<Button>();
-            if (quitBtn != null) quitBtn.onClick.AddListener(QuitCombat);
+            Transform rightPanel = endTurnButton.transform.parent;
+            if (rightPanel != null)
+            {
+                Button quitBtn = rightPanel.Find("Quit_Button")?.GetComponent<Button>();
+                if (quitBtn != null) quitBtn.onClick.AddListener(QuitCombat);
+            }
         }
 
         SetButtonsInteractable(false);
@@ -239,6 +241,8 @@ public class CombatHUDManager : MonoBehaviour
     // Appelé par CombatManager au début du tour joueur.
     public void OnPlayerTurn()
     {
+        if (heroVisual == null)
+            heroVisual = FindFirstObjectByType<HeroVisual>();
         int basePA  = heroVisual != null ? heroVisual.actionPoints : 2;
         currentPA   = basePA + bonusPA;   // base + bonus ramassés sur les cases dorées
         remainingPA = currentPA;
@@ -336,6 +340,8 @@ public class CombatHUDManager : MonoBehaviour
     /// </summary>
     public void ForceRefreshHUD()
     {
+        if (heroVisual == null)
+            heroVisual = FindFirstObjectByType<HeroVisual>();
         if (heroVisual != null)
         {
             remainingPA = heroVisual.actionPoints + bonusPA;

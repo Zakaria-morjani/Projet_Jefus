@@ -1,0 +1,27 @@
+les animations ne sont pas ok, quand il bouge pas dans l'Arene il marche au lieu je vais remplacer par pause , et quand il attaque c'est comme si c'Est defense qui joue au lieu de attack , il doit defendre aleaoirement quand on l'attaque
+
+Laisse-moi regarder OppVisual pour voir les méthodes d'animation disponibles.
+
+
+Trouvé fichiers, lu un fichier
+Laisse-moi voir l'Animator Controller du boss/opp pour comprendre le problème des triggers.
+
+
+Trouvé fichiers, exécuté 2 commandes
+Les noms de paramètres sont corrects dans les deux controllers. Laisse-moi voir les transitions exactes du Boss pour comprendre pourquoi Attack joue Defense.
+
+
+Exécuté 4 commandes
+Le trigger Attack pointe bien vers BossOpp_Attack. Le problème vient du Walk=true qui reste actif depuis l'overworld — quand le boss est dans l'état BossOpp_Walk, les triggers peuvent se comporter différemment. Le fix : forcer PlayPause() au début du combat via ResetForCombat.
+
+
+Exécuté 3 commandes, utilisé un outil
+Le state machine est bien configuré — les transitions Attack existent depuis Walk et Idle. Laisse-moi vérifier les modes de condition pour voir si Walk est mal câblé.
+
+Utilisé PowerShell
+Laisse-moi vérifier HeroVisual.ReactToAttack — le boss appelle cette méthode quand il attaque, et quelque chose pourrait déclencher Defense sur le mauvais objet.
+
+Recherché
+ReactToAttack|PlayDefense|PlayHit
+Erreur API
+You're out of extra usage · resets 6:50pm (America/Toronto)

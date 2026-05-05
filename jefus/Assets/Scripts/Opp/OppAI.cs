@@ -13,7 +13,7 @@ public class OppAI : MonoBehaviour
 {
     [Header("Références")]
     [SerializeField] private CombatGrid combatGrid;
-    [SerializeField] private GameObject heroObject;
+    [SerializeField] protected GameObject heroObject;
 
     [Header("Comportement")]
     [Range(0f, 1f)]
@@ -23,7 +23,7 @@ public class OppAI : MonoBehaviour
     [SerializeField] private float pauseBeforeAction  = 0.3f;
 
     private OppVisual oppVisual;
-    private HeroVisual heroVisual;
+    protected HeroVisual heroVisual;
     private bool isTakingTurn = false;
 
     // ─────────────────────────────────────────
@@ -51,6 +51,18 @@ public class OppAI : MonoBehaviour
     // ─────────────────────────────────────────
     // API PUBLIQUE
     // ─────────────────────────────────────────
+
+    /// <summary>
+    /// Assigne le héros depuis l'extérieur (ex: GridCombatManager quand le héros
+    /// arrive par téléportation et n'est pas assigné dans l'Inspector).
+    /// </summary>
+    public void InitHero(GameObject hero)
+    {
+        if (hero == null) return;
+        heroObject = hero;
+        heroVisual = hero.GetComponent<HeroVisual>()
+                  ?? hero.GetComponentInChildren<HeroVisual>(true);
+    }
 
     /// <summary>Démarre le tour de l'OPP — appelé par CombatManager.EnemyTurnRoutine().</summary>
     public void StartTurn()
@@ -155,7 +167,7 @@ public class OppAI : MonoBehaviour
             {
                 oppVisual.PlayAttack();
                 yield return new WaitForSeconds(0.55f);
-                heroVisual.ReactToAttack(oppVisual.rangedDamage);
+                heroVisual.ReactToAttack(oppVisual.rangedDamage); //dupliquer a voir 
                 remainingPA--;
                 Debug.Log($"[OppAI] Distance ! {oppVisual.rangedDamage} dmg. PA restants : {remainingPA}");
                 yield return new WaitForSeconds(0.8f);
@@ -218,7 +230,7 @@ public class OppAI : MonoBehaviour
     // PATHFINDING (BFS vers le héros)
     // ─────────────────────────────────────────
 
-    private Vector2Int? FindNextStep(Vector2Int from, Vector2Int destination)
+    protected Vector2Int? FindNextStep(Vector2Int from, Vector2Int destination) //dijktra
     {
         Queue<Vector2Int>              queue    = new Queue<Vector2Int>();
         Dictionary<Vector2Int, Vector2Int> cameFrom = new Dictionary<Vector2Int, Vector2Int>();

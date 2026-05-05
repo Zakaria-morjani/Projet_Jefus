@@ -49,6 +49,15 @@ public class GridCombatManager : MonoBehaviour
         SetGridVisible(false);
         if (combatHUD != null)
             combatHUD.SetActive(false);
+
+        // Le héros peut arriver par téléportation (DontDestroyOnLoad) et ne pas
+        // être assigné dans l'Inspector de Map 2 — on le trouve via son tag.
+        if (heroObject == null)
+        {
+            GameObject found = GameObject.FindWithTag("Player");
+            if (found != null) heroObject = found;
+            else Debug.LogWarning("[GridCombatManager] Hero introuvable ! Vérifie le tag 'Player'.");
+        }
     }
 
     // Retourne le monstre le plus proche du héros s'il est à portée,
@@ -81,6 +90,10 @@ public class GridCombatManager : MonoBehaviour
         if (oppObject != null)
             preCombatOppPosition = oppObject.transform.position;
 
+        // S'assure que l'IA du monstre connaît le héros (cas Map 2 : héros arrivé par téléportation)
+        OppAI ai = oppObject?.GetComponent<OppAI>();
+        ai?.InitHero(heroObject);
+
         if (combatVignette != null) combatVignette.SetActive(true);
 
         HeroController heroController = heroObject.GetComponent<HeroController>();
@@ -88,15 +101,27 @@ public class GridCombatManager : MonoBehaviour
         {
             heroController.enabled = false;
             Rigidbody2D rb = heroObject.GetComponent<Rigidbody2D>();
-            if (rb != null) rb.linearVelocity = Vector2.zero;
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.constraints = RigidbodyConstraints2D.FreezeAll;
+            }
         }
 
         if (oppObject != null)
         {
             OppController oppController = oppObject.GetComponent<OppController>();
-            if (oppController != null) oppController.enabled = false;
+            if (oppController != null)
+            {
+                oppController.StopRoaming();
+                oppController.enabled = false;
+            }
             Rigidbody2D oppRb = oppObject.GetComponent<Rigidbody2D>();
-            if (oppRb != null) oppRb.linearVelocity = Vector2.zero;
+            if (oppRb != null)
+            {
+                oppRb.linearVelocity = Vector2.zero;
+                oppRb.constraints = RigidbodyConstraints2D.FreezeAll;
+            }
         }
 
         if (cameraFollow != null)
@@ -194,7 +219,11 @@ public class GridCombatManager : MonoBehaviour
 
         heroObject.transform.position = preCombatHeroPosition;
         Rigidbody2D rb = heroObject.GetComponent<Rigidbody2D>();
-        if (rb != null) rb.linearVelocity = Vector2.zero;
+        if (rb != null)
+        {
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+            rb.linearVelocity = Vector2.zero;
+        }
 
         if (oppObject != null)
         {
@@ -210,7 +239,11 @@ public class GridCombatManager : MonoBehaviour
             if (oppController != null) oppController.enabled = true;
             oppObject.transform.position = preCombatOppPosition;
             Rigidbody2D oppRb = oppObject.GetComponent<Rigidbody2D>();
-            if (oppRb != null) oppRb.linearVelocity = Vector2.zero;
+            if (oppRb != null)
+            {
+                oppRb.constraints = RigidbodyConstraints2D.FreezeRotation;
+                oppRb.linearVelocity = Vector2.zero;
+            }
 
             // Forcer l'animation idle APRÈS la réactivation du contrôleur,
             // sinon OppController relance Walk immédiatement.
