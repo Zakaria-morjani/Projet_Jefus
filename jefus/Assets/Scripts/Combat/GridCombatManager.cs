@@ -4,6 +4,7 @@ using UnityEngine;
 public class GridCombatManager : MonoBehaviour
 {
     public static GridCombatManager Instance { get; private set; }
+    public static bool IsInCombat => Instance != null && Instance.isInCombat;
 
     [Header("Références")]
     [SerializeField] private CombatGrid combatGrid;
@@ -273,6 +274,8 @@ public class GridCombatManager : MonoBehaviour
 
     public void TriggerVictory()
     {
+        PlayerStatsManager.Instance?.RegisterKill();
+
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
 
@@ -292,6 +295,8 @@ public class GridCombatManager : MonoBehaviour
 
     public void TriggerDefeat()
     {
+        PlayerStatsManager.Instance?.RegisterDeath();
+
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
 

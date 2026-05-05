@@ -166,6 +166,8 @@ public class CombatHUDManager : MonoBehaviour
                         opp.TakeDamage(activeSpellDamage);
                     }
 
+                    PlayerStatsManager.Instance?.AddDamageDealt(activeSpellDamage);
+
                     UpdateHealthBar();
                     CheckAutoEndTurn();
                     Debug.Log($"[HUD] Attaque ! PA restants : {remainingPA}");
