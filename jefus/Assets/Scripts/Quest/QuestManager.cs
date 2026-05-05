@@ -8,11 +8,17 @@ public class QuestManager : MonoBehaviour
     public static QuestManager Instance { get; private set; }
 
     [Header("Configuration de la quête")]
-    // Tag Unity du monstre à vaincre 
+    // Tag Unity du monstre à vaincre
     [SerializeField] private string targetMonsterTag = "Zombie";
+    // Nombre de victoires nécessaires pour compléter la quête
+    [SerializeField] private int killsRequired = 3;
 
-    public bool QuestStarted { get; private set; } = false;
+    public bool QuestStarted  { get; private set; } = false;
     public bool QuestComplete { get; private set; } = false;
+
+    // Compteur de victoires — affiché dans le dialogue du PNJ
+    public int KillCount      { get; private set; } = 0;
+    public int KillsRequired  => killsRequired;
 
     // Bonus PA permanent gagné — lu par GridCombatManager au début de chaque combat
     public int PermanentBonusPA { get; private set; } = 0;
@@ -41,13 +47,17 @@ public class QuestManager : MonoBehaviour
         if (!QuestStarted || QuestComplete) return;
         if (monsterTag != targetMonsterTag) return;
 
-        QuestComplete = true;
-        PermanentBonusPA += 1;
+        killCount++;
+        Debug.Log($"[QuestManager] Monstre vaincu ({killCount}/{killsRequired}).");
 
-        // Son de complétion de quête
-        SoundManager.Instance?.PlayQuestComplete();
-
-        Debug.Log("[QuestManager] Quête terminée ! +1 PA permanent débloqué.");
+        // Quête complète seulement après killsRequired victoires
+        if (killCount >= killsRequired)
+        {
+            QuestComplete = true;
+            PermanentBonusPA += 1;
+            // Le son est joué dans NPCInteract quand le joueur revient voir le PNJ
+            Debug.Log("[QuestManager] Quête terminée ! +1 PA permanent débloqué.");
+        }
     }
 
     // Raccourci pour savoir si le monstre est la cible de la quête
