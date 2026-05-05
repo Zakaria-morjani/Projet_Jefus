@@ -47,11 +47,11 @@ public class QuestManager : MonoBehaviour
         if (!QuestStarted || QuestComplete) return;
         if (monsterTag != targetMonsterTag) return;
 
-        killCount++;
-        Debug.Log($"[QuestManager] Monstre vaincu ({killCount}/{killsRequired}).");
+        KillCount++;
+        Debug.Log($"[QuestManager] Monstre vaincu ({KillCount}/{killsRequired}).");
 
         // Quête complète seulement après killsRequired victoires
-        if (killCount >= killsRequired)
+        if (KillCount >= killsRequired)
         {
             QuestComplete = true;
             PermanentBonusPA += 1;
