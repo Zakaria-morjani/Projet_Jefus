@@ -4,6 +4,7 @@ using UnityEngine;
 public class GridCombatManager : MonoBehaviour
 {
     public static GridCombatManager Instance { get; private set; }
+    public static bool IsInCombat => Instance != null && Instance.isInCombat;
 
     // Expose le monstre actif pour que CombatHUDManager sache toujours
     // contre quel monstre le joueur est en train de se battre.
@@ -318,6 +319,8 @@ public class GridCombatManager : MonoBehaviour
 
     public void TriggerVictory()
     {
+        PlayerStatsManager.Instance?.RegisterKill();
+
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
 
@@ -337,6 +340,8 @@ public class GridCombatManager : MonoBehaviour
 
     public void TriggerDefeat()
     {
+        PlayerStatsManager.Instance?.RegisterDeath();
+
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
 
