@@ -34,6 +34,12 @@ public class MenuManager : MonoBehaviour
             sliderSFX.value = PlayerPrefs.GetFloat("VolumeSFX", 1f);
         if (toggleFullScreen != null)
             toggleFullScreen.isOn = Screen.fullScreen;
+
+        if (menuCanvas == null)
+            menuCanvas = gameObject;
+
+        if (panelOptions != null) panelOptions.SetActive(false);
+        // ... reste du code
     }
 
     public void SetVolume()

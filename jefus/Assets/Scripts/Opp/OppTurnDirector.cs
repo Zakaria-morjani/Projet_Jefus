@@ -26,17 +26,22 @@ public class OppTurnDirector : MonoBehaviour
 
     public IEnumerator ExecuteTurn()
     {
+        Debug.Log($"[TurnDirector] État actuel : {behaviorState.GetCurrentState()}");
         switch (behaviorState.GetCurrentState())
         {
             case BehaviorState.Agressif: yield return StartCoroutine(TourAgressif()); break;
             case BehaviorState.Defensif: yield return StartCoroutine(TourDefensif()); break;
             case BehaviorState.Critique: yield return StartCoroutine(TourCritique()); break;
+
+              
         }
     }
 
     private IEnumerator TourAgressif()
     {
-        yield return StartCoroutine(movement.SeRapprocher(heroVisual.currentCell, oppVisual.movePoints));
+        yield return StartCoroutine(movement.SeRapprocher
+            (heroVisual.currentCell, 
+            oppVisual.movePoints));
         yield return StartCoroutine(actions.AttaquerCAC(oppVisual.actionPoints));
     }
 

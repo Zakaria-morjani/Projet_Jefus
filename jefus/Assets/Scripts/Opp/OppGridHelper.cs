@@ -1,64 +1,73 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
-/// <summary>
-/// Utilitaires de grille : distance et cases valides.
-/// </summary>
 public class OppGridHelper : MonoBehaviour
 {
     [SerializeField] private CombatGrid combatGrid;
 
-    /// <summary>Distance Manhattan entre deux cases.</summary>
     public int Distance(Vector2Int a, Vector2Int b)
         => Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
 
-    /// <summary>Vérifie si le héros est à portée CAC (distance 1).</summary>
     public bool IsAtMelee(Vector2Int oppCell, Vector2Int heroCell)
         => Distance(oppCell, heroCell) == 1;
 
-    /// <summary>Vérifie si le héros est à portée du sort à distance.</summary>
     public bool IsAtRange(Vector2Int oppCell, Vector2Int heroCell, int rangedRange)
         => Distance(oppCell, heroCell) <= rangedRange;
 
-    /// <summary>Trouve la case libre la plus éloignée du héros via les voisins.</summary>
-    public Vector2Int? FindFurthestCell(Vector2Int from, Vector2Int heroCell, int maxPM)
-    {
-        Vector2Int? best = null;
-        int bestDist = -1;
-        ExploreVoisins(from, maxPM, heroCell, ref best, ref bestDist, searchFurthest: true);
-        return best;
-    }
-
-    /// <summary>Trouve la case adjacente au héros la plus proche.</summary>
     public Vector2Int? FindClosestAdjacentCell(Vector2Int from, Vector2Int heroCell, int maxPM)
     {
-        Vector2Int? best = null;
-        int bestDist = int.MaxValue;
-        ExploreVoisins(from, maxPM, heroCell, ref best, ref bestDist, searchFurthest: false);
-        return best;
+        var cases = TrouverCasesAccessibles(from, maxPM);
+        return CaseLaPlusProcheduHeros(cases, heroCell);
     }
 
-    /// <summary>Explore les voisins accessibles pour trouver la meilleure case.</summary>
-    private void ExploreVoisins(Vector2Int from, int maxPM, Vector2Int heroCell,
-        ref Vector2Int? best, ref int bestDist, bool searchFurthest)
+    public Vector2Int? FindFurthestCell(Vector2Int from, Vector2Int heroCell, int maxPM)
     {
-        foreach (CombatCell neighbor in combatGrid.GetNeighbors(from))
+        var cases = TrouverCasesAccessibles(from, maxPM);
+        return CaseLaPlusLoinDuHeros(cases, heroCell);
+    }
+
+    private List<Vector2Int> TrouverCasesAccessibles(Vector2Int depart, int maxPM)
+    {
+        var distances = new Dictionary<Vector2Int, int> { [depart] = 0 };
+        var file = new Queue<Vector2Int>();
+        file.Enqueue(depart);
+
+        while (file.Count > 0)
         {
-            if (!neighbor.IsWalkable()) continue;
-            int distFromStart = Distance(from, neighbor.Coords);
-            if (distFromStart > maxPM) continue;
-
-            int distToHero = Distance(neighbor.Coords, heroCell);
-
-            if (searchFurthest && distToHero > bestDist)
+            var actuelle = file.Dequeue();
+            if (distances[actuelle] >= maxPM) continue;
+            foreach (CombatCell voisin in combatGrid.GetNeighbors(actuelle))
             {
-                bestDist = distToHero;
-                best = neighbor.Coords;
-            }
-            else if (!searchFurthest && distToHero == 1 && distFromStart < bestDist)
-            {
-                bestDist = distFromStart;
-                best = neighbor.Coords;
+                if (distances.ContainsKey(voisin.Coords) || !voisin.IsWalkable()) continue;
+                distances[voisin.Coords] = distances[actuelle] + 1;
+                file.Enqueue(voisin.Coords);
             }
         }
+        distances.Remove(depart);
+        return new List<Vector2Int>(distances.Keys);
+    }
+
+    private Vector2Int? CaseLaPlusProcheduHeros(List<Vector2Int> cases, Vector2Int positionHeros)
+    {
+        Vector2Int? meilleure = null;
+        int distanceMin = int.MaxValue;
+        foreach (var case_ in cases)
+        {
+            int dist = Distance(case_, positionHeros);
+            if (dist < distanceMin) { distanceMin = dist; meilleure = case_; }
+        }
+        return meilleure;
+    }
+
+    private Vector2Int? CaseLaPlusLoinDuHeros(List<Vector2Int> cases, Vector2Int positionHeros)
+    {
+        Vector2Int? meilleure = null;
+        int distanceMax = -1;
+        foreach (var case_ in cases)
+        {
+            int dist = Distance(case_, positionHeros);
+            if (dist > distanceMax) { distanceMax = dist; meilleure = case_; }
+        }
+        return meilleure;
     }
 }

@@ -19,18 +19,18 @@ public class OppMovement : MonoBehaviour
     /// <summary>Rapproche le monstre du héros.</summary>
     public IEnumerator SeRapprocher(Vector2Int heroCell, int pm)
     {
-        Vector2Int? cible = gridHelper.FindClosestAdjacentCell(
-            oppVisual.currentCell, heroCell, pm);
-        if (cible == null) yield break;
+        Vector2Int? cible = gridHelper.FindClosestAdjacentCell(oppVisual.currentCell, heroCell, pm);
+        Debug.Log($"[Mouvement] SeRapprocher → cible : {cible} avec {pm} PM");
+        if (cible == null) { Debug.Log("[Mouvement] Aucune case accessible pour s'approcher"); yield break; }
         yield return StartCoroutine(DeplacerVers(cible.Value));
     }
 
     /// <summary>Éloigne le monstre du héros.</summary>
     public IEnumerator Fuir(Vector2Int heroCell, int pm)
     {
-        Vector2Int? cible = gridHelper.FindFurthestCell(
-            oppVisual.currentCell, heroCell, pm);
-        if (cible == null) yield break;
+        Vector2Int? cible = gridHelper.FindFurthestCell(oppVisual.currentCell, heroCell, pm);
+        Debug.Log($"[Mouvement] Fuir → cible : {cible} avec {pm} PM");
+        if (cible == null) { Debug.Log("[Mouvement] Aucune case accessible pour fuir"); yield break; }
         yield return StartCoroutine(DeplacerVers(cible.Value));
     }
 

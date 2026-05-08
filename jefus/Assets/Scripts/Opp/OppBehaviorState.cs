@@ -3,7 +3,11 @@
 /// <summary>
 /// Détermine l'état comportemental du monstre selon ses PV.
 /// </summary>
-public enum BehaviorState { Agressif, Defensif, Critique }
+public enum BehaviorState 
+{ Agressif, 
+   Defensif, 
+   Critique 
+}
 
 public class OppBehaviorState : MonoBehaviour
 {
@@ -18,6 +22,8 @@ public class OppBehaviorState : MonoBehaviour
         float ratio = (float)oppVisual.health / oppVisual.maxHealth;
         if (ratio > 0.50f) return BehaviorState.Agressif;
         if (ratio > 0.30f) return BehaviorState.Defensif;
+
+
         return BehaviorState.Critique;
     }
 
