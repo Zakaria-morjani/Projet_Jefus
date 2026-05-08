@@ -27,6 +27,9 @@ public class GridCombatManager : MonoBehaviour
     [SerializeField] private CombatEndScreen combatEndScreen;
     [SerializeField] private GameObject combatVignette;
 
+    [Header("Objets à cacher pendant le combat (PNJ, décorations, etc.)")]
+    [SerializeField] private GameObject[] objectsToHideDuringCombat;
+
     [Header("Proximité")]
     [SerializeField] private float combatTriggerDistance = 3f;
 
@@ -83,6 +86,11 @@ public class GridCombatManager : MonoBehaviour
             preCombatOppPosition = oppObject.transform.position;
 
         if (combatVignette != null) combatVignette.SetActive(true);
+
+        // Cacher les PNJ et autres objets pendant le combat
+        if (objectsToHideDuringCombat != null)
+            foreach (GameObject obj in objectsToHideDuringCombat)
+                if (obj != null) obj.SetActive(false);
 
         HeroController heroController = heroObject.GetComponent<HeroController>();
         if (heroController != null)
@@ -184,6 +192,11 @@ public class GridCombatManager : MonoBehaviour
             combatHUD.SetActive(false);
 
         if (combatVignette != null) combatVignette.SetActive(false);
+
+        // Réafficher les PNJ et autres objets après le combat
+        if (objectsToHideDuringCombat != null)
+            foreach (GameObject obj in objectsToHideDuringCombat)
+                if (obj != null) obj.SetActive(true);
 
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         if (heroVisual != null)
