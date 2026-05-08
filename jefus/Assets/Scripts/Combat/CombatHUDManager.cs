@@ -202,6 +202,8 @@ public class CombatHUDManager : MonoBehaviour
 
     void OnSpellButtonClicked(int index)
     {
+        // Bloquer le sort si le héros est en train de marcher
+        if (movementSystem != null && movementSystem.IsHeroMoving) return;
         if (remainingPA <= 0) return;
         if (heroVisual == null) return;
         if (combatGrid == null || combatGridView == null) return;
