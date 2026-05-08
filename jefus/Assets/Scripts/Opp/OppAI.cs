@@ -227,44 +227,81 @@ public class OppAI : MonoBehaviour
     }
 
     // ─────────────────────────────────────────
-    // PATHFINDING (BFS vers le héros)
+    // PATHFINDING (A* vers le héros)
     // ─────────────────────────────────────────
 
-    protected Vector2Int? FindNextStep(Vector2Int from, Vector2Int destination) //dijktra
+    protected Vector2Int? FindNextStep(Vector2Int from, Vector2Int destination)
     {
-        Queue<Vector2Int>              queue    = new Queue<Vector2Int>();
+        // L'OpenSet contient les cases à évaluer. 
+        List<Vector2Int> openSet = new List<Vector2Int> { from };
+
+        // Dictionnaire pour se souvenir d'où l'on vient et reconstruire le chemin
         Dictionary<Vector2Int, Vector2Int> cameFrom = new Dictionary<Vector2Int, Vector2Int>();
 
-        queue.Enqueue(from);
-        cameFrom[from] = from;
+        // gScore : Le coût exact pour aller du départ jusqu'à cette case (distance parcourue)
+        Dictionary<Vector2Int, int> gScore = new Dictionary<Vector2Int, int>();
+        gScore[from] = 0;
 
-        while (queue.Count > 0)
+        // fScore : Le coût total estimé (gScore + heuristique de Manhattan vers la destination)
+        Dictionary<Vector2Int, int> fScore = new Dictionary<Vector2Int, int>();
+        fScore[from] = ManhattanDist(from, destination);
+
+        while (openSet.Count > 0)
         {
-            Vector2Int current = queue.Dequeue();
-
-            if (current == destination)
+            // 1. Trouver le nœud dans l'openSet avec le plus petit fScore (le plus prometteur)
+            Vector2Int current = openSet[0];
+            for (int i = 1; i < openSet.Count; i++)
             {
-                // Remonter le chemin pour trouver le premier pas depuis from
-                Vector2Int step = current;
-                while (cameFrom[step] != from)
-                    step = cameFrom[step];
-                return step;
+                if (fScore.ContainsKey(openSet[i]) && fScore[openSet[i]] < fScore[current])
+                {
+                    current = openSet[i];
+                }
             }
 
+            // 2. Si on a atteint la destination, on remonte l'historique pour trouver le premier pas
+            if (current == destination)
+            {
+                Vector2Int step = current;
+                while (cameFrom.ContainsKey(step) && cameFrom[step] != from)
+                {
+                    step = cameFrom[step];
+                }
+                return step; // On retourne la case immédiatement adjacente à la position de départ
+            }
+
+            // 3. On a évalué ce nœud, on le retire de la liste
+            openSet.Remove(current);
+
+            // 4. On analyse tous les voisins
             foreach (CombatCell neighbor in combatGrid.GetNeighbors(current))
             {
-                if (cameFrom.ContainsKey(neighbor.Coords)) continue;
+                Vector2Int neighborCoords = neighbor.Coords;
+                bool isDestination = neighborCoords == destination;
 
-                bool isDestination = neighbor.Coords == destination;
-                // Autorise la case du héros même si occupée (pour s'en approcher)
+                // Autorise la case du héros même si elle n'est pas "walkable" pour pouvoir s'en approcher au CaC
                 if (!neighbor.IsWalkable() && !isDestination) continue;
 
-                cameFrom[neighbor.Coords] = current;
-                queue.Enqueue(neighbor.Coords);
+                // Le coût pour se déplacer d'une case sur la grille est toujours de 1
+                int tentative_gScore = gScore[current] + 1;
+
+                // Si ce chemin est meilleur que celui précédemment trouvé vers ce voisin, on le met à jour
+                if (!gScore.ContainsKey(neighborCoords) || tentative_gScore < gScore[neighborCoords])
+                {
+                    cameFrom[neighborCoords] = current;
+                    gScore[neighborCoords] = tentative_gScore;
+
+                    // On calcule le fScore avec l'heuristique de Manhattan
+                    fScore[neighborCoords] = tentative_gScore + ManhattanDist(neighborCoords, destination);
+
+                    if (!openSet.Contains(neighborCoords))
+                    {
+                        openSet.Add(neighborCoords);
+                    }
+                }
             }
         }
 
-        return null;  // aucun chemin trouvé
+        return null;  // Aucun chemin trouvé (héros bloqué par des obstacles de tous les côtés)
     }
 
     // ─────────────────────────────────────────
