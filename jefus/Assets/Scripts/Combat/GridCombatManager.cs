@@ -126,6 +126,9 @@ public class GridCombatManager : MonoBehaviour
 
         // Réinitialiser les bonus (dégâts de sort, PA, PM) avant chaque combat
         CombatHUDManager.Instance?.ResetCombatBonuses();
+        // Appliquer le bonus PA permanent gagné via la quête
+        if (QuestManager.Instance != null && QuestManager.Instance.PermanentBonusPA > 0)
+            CombatHUDManager.Instance?.AddActionPoints(QuestManager.Instance.PermanentBonusPA);
         movementSystem?.ResetBonusPM();
 
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
@@ -405,6 +408,9 @@ public class GridCombatManager : MonoBehaviour
 
     public void ExitCombatVictory()
     {
+        // Notifier le système de quête avec le tag du monstre vaincu
+        if (oppObject != null)
+            QuestManager.Instance?.OnMonsterKilled(oppObject.tag);
         ExitCombat();
         StartCoroutine(RespawnOppCoroutine());
     }
