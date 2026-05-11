@@ -130,13 +130,12 @@ public class GridCombatManager : MonoBehaviour
         }
         
         if (combatHUD != null)
-        {
             combatHUD.SetActive(true);
-            // Forcer l'activation du panel enfant CombatHUDManager, même s'il était inactif
-            // dans l'Inspector ou si la scène a été sauvegardée avec un état caché.
-            CombatHUDManager hudManager = combatHUD.GetComponentInChildren<CombatHUDManager>(true);
-            if (hudManager != null) hudManager.gameObject.SetActive(true);
-        }
+
+        // Forcer l'activation du panel CombatHUDManager peu importe où il est dans la hiérarchie,
+        // même s'il était inactif dans l'Inspector ou sauvegardé dans un état caché.
+        CombatHUDManager hudManager = FindFirstObjectByType<CombatHUDManager>(FindObjectsInactive.Include);
+        if (hudManager != null) hudManager.gameObject.SetActive(true);
 
         // Réinitialiser les bonus (dégâts de sort, PA, PM) avant chaque combat
         CombatHUDManager.Instance?.ResetCombatBonuses();
