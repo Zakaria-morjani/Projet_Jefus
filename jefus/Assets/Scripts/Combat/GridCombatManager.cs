@@ -36,6 +36,7 @@ public class GridCombatManager : MonoBehaviour
     [Header("Caméra de Combat")]
     [SerializeField] private float combatZoomSize = 7f;
     [SerializeField] private float cameraYOffset = -2f;
+    [SerializeField] private float animationDuration = 0.5f;
     private float originalZoomSize;
 
     private bool isInCombat = false;
@@ -75,7 +76,6 @@ public class GridCombatManager : MonoBehaviour
         isInCombat = true;
 
         // Cacher tous les monstres sauf celui qu'on combat
-        // pour qu'ils n'apparaissent pas sur la grille de combat
         if (oppVariants != null)
             foreach (GameObject opp in oppVariants)
                 if (opp != null && opp != oppObject)
@@ -92,6 +92,7 @@ public class GridCombatManager : MonoBehaviour
             foreach (GameObject obj in objectsToHideDuringCombat)
                 if (obj != null) obj.SetActive(false);
 
+        // Désactiver les contrôleurs immédiatement (avant l'animation)
         HeroController heroController = heroObject.GetComponent<HeroController>();
         if (heroController != null)
         {
@@ -108,13 +109,44 @@ public class GridCombatManager : MonoBehaviour
             if (oppRb != null) oppRb.linearVelocity = Vector2.zero;
         }
 
+        // Figer la caméra de suivi et récupérer la caméra principale
         if (cameraFollow != null)
         {
             cameraFollow.SnapToTarget();
             cameraFollow.enabled = false;
-            mainCam = Camera.main;
+        }
+        mainCam = Camera.main;
+
+        // Lancer l'animation — la grille et le HUD apparaissent à la fin
+        StartCoroutine(EnterCombatAnimation());
+    }
+
+    private IEnumerator EnterCombatAnimation()
+    {
+        // Sauvegarder l'état original de la caméra
+        originalZoomSize = mainCam.orthographicSize;
+        Vector3 startPos  = mainCam.transform.position;
+        Vector3 targetPos = startPos + new Vector3(0, cameraYOffset, 0);
+
+        // ── Animation smoothstep caméra → vue combat ──────────────────────────
+        float elapsed = 0f;
+        while (elapsed < animationDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t      = Mathf.Clamp01(elapsed / animationDuration);
+            float smooth = t * t * (3f - 2f * t);   // smoothstep : accélération puis décélération
+
+            mainCam.orthographicSize   = Mathf.Lerp(originalZoomSize, combatZoomSize, smooth);
+            mainCam.transform.position = Vector3.Lerp(startPos, targetPos, smooth);
+            yield return null;
         }
 
+        // Assurer la position finale exacte
+        mainCam.orthographicSize   = combatZoomSize;
+        mainCam.transform.position = targetPos;
+
+        // ── Initialiser la grille APRÈS le zoom pour que les bounds soient corrects ──
+        // (CombatGrid lit la position et le zoom de la caméra pour calculer les cases visibles)
         combatGrid.Initialize();
         combatGridView.RebuildView();
         SetGridVisible(true);
@@ -122,24 +154,19 @@ public class GridCombatManager : MonoBehaviour
         PlaceHeroOnGrid();
         PlaceOppOnGrid();
 
-        if (mainCam != null)
-        {
-            originalZoomSize = mainCam.orthographicSize;
-            mainCam.orthographicSize = combatZoomSize;
-            mainCam.transform.position += new Vector3(0, cameraYOffset, 0);
-        }
-        
+        // Petite pause pour laisser la grille apparaître avant le HUD
+        yield return new WaitForSeconds(0.15f);
+
+        // ── Activer le HUD ─────────────────────────────────────────────────────
         if (combatHUD != null)
             combatHUD.SetActive(true);
 
-        // Forcer l'activation du panel CombatHUDManager peu importe où il est dans la hiérarchie,
-        // même s'il était inactif dans l'Inspector ou sauvegardé dans un état caché.
+        // Forcer l'activation du panel même s'il était inactif dans l'Inspector
         CombatHUDManager hudManager = FindFirstObjectByType<CombatHUDManager>(FindObjectsInactive.Include);
         if (hudManager != null) hudManager.gameObject.SetActive(true);
 
-        // Réinitialiser les bonus (dégâts de sort, PA, PM) avant chaque combat
+        // ── Initialiser l'état du combat ───────────────────────────────────────
         CombatHUDManager.Instance?.ResetCombatBonuses();
-        // Appliquer le bonus PA permanent gagné via la quête
         if (QuestManager.Instance != null && QuestManager.Instance.PermanentBonusPA > 0)
             CombatHUDManager.Instance?.AddActionPoints(QuestManager.Instance.PermanentBonusPA);
         movementSystem?.ResetBonusPM();
@@ -147,14 +174,13 @@ public class GridCombatManager : MonoBehaviour
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         OppVisual  oppVisual  = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
 
-        // Brancher le facing : chaque perso regarde l'autre en permanence
+        // Brancher le facing : chaque perso regarde l'autre
         if (heroVisual != null && oppVisual != null)
         {
             heroVisual.SetFaceTarget(oppVisual.transform);
             oppVisual.SetFaceTarget(heroVisual.transform);
         }
 
-        // Mise à jour immédiate de tous les indicateurs avant le premier tour
         CombatHUDManager.Instance?.ForceRefreshHUD();
 
         if (movementSystem != null)
