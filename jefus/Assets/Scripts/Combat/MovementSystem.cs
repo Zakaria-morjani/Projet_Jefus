@@ -22,13 +22,20 @@ public class MovementSystem : MonoBehaviour
     // PM restants pour ce tour
     private int remainingPM;
 
+    // Bonus PM accumulés via les cases dorées — persisté d'un tour à l'autre.
+    // Remis à zéro uniquement au début ou redémarrage du combat.
+    private int bonusPM = 0;
+
     private Dictionary<Vector2Int, int>       reachableWithCost   = new Dictionary<Vector2Int, int>();
     private Dictionary<Vector2Int, Vector2Int> reachableParent     = new Dictionary<Vector2Int, Vector2Int>();
 
     // Est-ce qu'on est en phase de déplacement (en attente d'un clic) ?
     private bool isActive = false;
 
-    public int RemainingPM => remainingPM;
+    public int  RemainingPM  => remainingPM;
+    public int  BonusPM      => bonusPM;
+    // True pendant que le héros se déplace — bloque les sorts
+    public bool IsHeroMoving { get; private set; } = false;
 
     // DÉMARRAGE / ARRÊT
 
@@ -37,7 +44,7 @@ public class MovementSystem : MonoBehaviour
     public void StartMovementPhase(HeroVisual hero)
     {
         heroVisual  = hero;
-        remainingPM = hero.movePoints;
+        remainingPM = hero.movePoints + bonusPM;   // base + bonus persistants
 
         CalculateAndHighlight();
         isActive = true;
@@ -53,11 +60,25 @@ public class MovementSystem : MonoBehaviour
         reachableWithCost.Clear();
     }
 
+    // Remet à zéro les bonus PM — appelé au début ou redémarrage du combat.
+    public void ResetBonusPM()
+    {
+        bonusPM = 0;
+    }
+
+    // Réaffiche les cases bleues de déplacement.
+    // Appelé par CombatHUDManager quand le mode sort est annulé.
+    public void ReshowHighlights()
+    {
+        if (!isActive || heroVisual == null || remainingPM <= 0) return;
+        CalculateAndHighlight();
+    }
+
     // Appelé par CombatManager au début de chaque tour joueur.
     public void ResumeMovementPhase()
     {
         if (heroVisual == null) return;
-        remainingPM = heroVisual.movePoints;
+        remainingPM = heroVisual.movePoints + bonusPM;   // base + bonus persistants
         CalculateAndHighlight();
         isActive = true;
     }
@@ -68,6 +89,7 @@ public class MovementSystem : MonoBehaviour
     {
         if (!isActive) return;
         if (CombatManager.Instance != null && !CombatManager.PlayerCanAct) return;
+        if (CombatHUDManager.IsSpellMode) return; // le sort prend le contrôle du clic
 
         if (Input.GetMouseButtonDown(0))
             HandleClick();
@@ -98,6 +120,7 @@ public class MovementSystem : MonoBehaviour
     private IEnumerator MoveHeroTo(Vector2Int targetCell)
     {
         isActive = false;
+        IsHeroMoving = true; // bloquer les sorts pendant le déplacement
 
         int cost = reachableWithCost[targetCell];
         List<Vector2Int> path = ReconstructPath(heroVisual.currentCell, targetCell);
@@ -161,6 +184,7 @@ public class MovementSystem : MonoBehaviour
         }
 
         heroVisual.PlayWalk(false);
+        IsHeroMoving = false; // déplacement terminé — sorts réactivés
 
         // 1. Déduire le coût du déplacement
         remainingPM -= cost;
@@ -169,9 +193,10 @@ public class MovementSystem : MonoBehaviour
         // 2. Ajouter le bonus PM APRÈS la déduction → le joueur voit clairement le gain
         if (pmBonusGained > 0)
         {
+            bonusPM     += pmBonusGained;   // mémorisé pour tous les tours suivants
             remainingPM += pmBonusGained;
             CombatHUDManager.Instance?.UpdateHealthBar();
-            Debug.Log($"[MovementSystem] ✦ Bonus PM appliqué ! +{pmBonusGained} PM → PM restants : {remainingPM}");
+            Debug.Log($"[MovementSystem] ✦ Bonus PM appliqué ! +{pmBonusGained} PM → bonus total : {bonusPM}, PM restants : {remainingPM}");
         }
 
         CombatHUDManager.Instance?.OnPlayerMoved(cost);
