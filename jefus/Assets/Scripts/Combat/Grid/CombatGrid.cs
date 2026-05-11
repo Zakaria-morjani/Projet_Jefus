@@ -24,10 +24,14 @@ public class CombatGrid : MonoBehaviour
     [SerializeField]
     private Camera combatCamera;
 
-    [Header("Ajustement position")]
+    [Header("Marges de grille (en cases)")]
     [SerializeField]
-    [Tooltip("Enlève des lignes en haut de la grille. 1 = supprimer 1 ligne du haut.")]
+    [Tooltip("Cases à enlever en haut de la grille pour laisser une marge. 1 = 1 case libre en haut.")]
     private int topRowsToRemove = 1;
+
+    [SerializeField]
+    [Tooltip("Cases à enlever en bas de la grille pour laisser une marge. 1 = 1 case libre en bas.")]
+    private int bottomRowsToRemove = 1;
 
     private CombatCell[,] cells;
     private Vector2Int gridOrigin;
@@ -86,22 +90,24 @@ public class CombatGrid : MonoBehaviour
         int finalEndX = Mathf.Min(camTopRight.x, groundBounds.xMax);
         int finalEndY = Mathf.Min(camTopRight.y, groundBounds.yMax);
 
-        // Dimensions brutes calculées
-        int rawWidth = Mathf.Max(0, finalEndX - finalStartX + 1);
+        // Dimensions brutes visibles (intersection caméra + tilemap)
+        int rawWidth  = Mathf.Max(0, finalEndX - finalStartX + 1);
         int rawHeight = Mathf.Max(0, finalEndY - finalStartY + 1);
 
-        // Application de la limite de largeur (20 maximum)
+        // Largeur finale (22 cases max)
         Width = Mathf.Min(rawWidth, 22);
 
-        // Calcul de la hauteur stricte selon le ratio 6:16, puis on enlève les lignes du haut inutilisées
-        Height = Mathf.RoundToInt(Width * (9f / 16f)) - topRowsToRemove;
+        // Hauteur finale = rawHeight moins les marges explicites en haut ET en bas.
+        // Ex : topRowsToRemove=1, bottomRowsToRemove=1 → 1 case libre en haut + 1 en bas.
+        Height = Mathf.Max(1, rawHeight - topRowsToRemove - bottomRowsToRemove);
 
-        // Calcul du décalage pour centrer la grille si les dimensions ont été réduites
+        // Centrage horizontal si la largeur a été réduite à 22
         int offsetX = (rawWidth - Width) / 2;
+
+        // Centrage vertical : (rawHeight - Height) / 2 positionne automatiquement
+        // la grille avec les marges égales en haut et en bas selon les paramètres.
         int offsetY = (rawHeight - Height) / 2;
 
-        // Assigner l'origine sans décalage supplémentaire
-        // (réduire Height supprime les lignes du haut, le bas reste au même endroit)
         gridOrigin = new Vector2Int(finalStartX + offsetX, finalStartY + offsetY);
     }
 
