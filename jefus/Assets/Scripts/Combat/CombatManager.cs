@@ -24,8 +24,7 @@ public class CombatManager : MonoBehaviour
     void Start()
     {
         heroVisual = FindFirstObjectByType<HeroVisual>();
-        // oppAI n'est PAS mis en cache ici — avec plusieurs monstres,
-        // on risque de trouver le mauvais. On cherche au moment du tour ennemi.
+        oppAI = FindFirstObjectByType<OppAI>();
     }
 
     void Update()
@@ -63,9 +62,7 @@ public class CombatManager : MonoBehaviour
         CombatHUDManager.Instance?.OnEnemyTurn();
         CombatHUDManager.Instance?.ShowEnemyTurn();
         yield return new WaitForSeconds(bannerDuration);
-        // Chercher l'OppAI actif à CE moment — le seul monstre visible
-        // (l'autre est caché par GridCombatManager pendant le combat).
-        oppAI = FindFirstObjectByType<OppAI>();
+        if (oppAI == null) oppAI = FindFirstObjectByType<OppAI>();
         oppAI?.StartTurn();
     }
 
