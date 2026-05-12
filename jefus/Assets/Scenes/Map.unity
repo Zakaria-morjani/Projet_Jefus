@@ -231194,6 +231194,7 @@ MonoBehaviour:
   unityGrid: {fileID: 1066029341}
   combatCamera: {fileID: 519420031}
   topRowsToRemove: 1
+  bottomRowsToRemove: 0
 --- !u!4 &1869651974
 Transform:
   m_ObjectHideFlags: 0
