@@ -8,7 +8,18 @@
       "Bash(node -e \"require.resolve\\('docx'\\)\")",
       "Bash(node -e ' *)",
       "Bash(npm root *)",
-      "Bash(NODE_PATH=\"C:/Users/533/AppData/Roaming/npm/node_modules\" node \"C:/Users/533/AppData/Local/Temp/create_jefus_doc.js\")"
+      "Bash(NODE_PATH=\"C:/Users/533/AppData/Roaming/npm/node_modules\" node \"C:/Users/533/AppData/Local/Temp/create_jefus_doc.js\")",
+      "Bash(Get-ChildItem -Path \"Assets/Scripts\" -Recurse -Filter \"*.cs\")",
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(findstr /R \"BossOpp\" Assets\\\\Scenes\\\\*.unity)",
+      "Bash(powershell -NoProfile -Command \"Get-Content 'Assets\\\\Scenes\\\\Map 3.unity' | Select-String -Pattern 'BossOpp|Boss|Opp' -Context 2 | head -50\")",
+      "Bash(powershell -NoProfile -Command \"Get-Content 'Assets\\\\Scenes\\\\Map 2.unity' | Select-String -Pattern 'VisualBossOpp|BossOpp|guid.*Opp|m_Name.*Opp' -Context 1 | head -60\")",
+      "Bash(powershell -NoProfile -Command \"Select-String -Path 'Assets\\\\Scenes\\\\Map 2.unity' -Pattern 'BossOpp' -Context 15 | head -80\")",
+      "Bash(powershell -NoProfile -Command \"Select-String -Path 'Assets\\\\Scenes\\\\Map 2.unity' -Pattern 'm_TagString|m_Layer|BossOpp' | head -30\")",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\" -Recurse -File)",
+      "Bash(Select-Object -First 50)",
+      "PowerShell(git -C \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\" diff --name-only --diff-filter=U)",
+      "PowerShell(\\(Get-Content \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\\\\ProjectSettings\\\\TagManager.asset\" -Raw\\) -replace \"  - Zombie`r`n<<<<<<< HEAD`r`n  - BossOpp`r`n=======`r`n  - Goblin`r`n>>>>>>> origin/dev\", \"  - Zombie`r`n  - BossOpp`r`n  - Goblin\" | Set-Content \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\\\\ProjectSettings\\\\TagManager.asset\" -NoNewline)"
     ]
   }
 }
