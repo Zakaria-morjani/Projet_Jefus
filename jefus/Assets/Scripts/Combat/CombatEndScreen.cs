@@ -13,13 +13,10 @@ public class CombatEndScreen : MonoBehaviour
     [Tooltip("Le composant Text (TMP) enfant du bouton")]
     [SerializeField] private TextMeshProUGUI actionButtonText;
 
-    private GridCombatManager combatManager;
     private bool isVictoryState;
 
     private void Awake()
     {
-        combatManager = FindFirstObjectByType<GridCombatManager>();
-
         if (panel != null)
             panel.SetActive(false);
 
@@ -56,12 +53,13 @@ public class CombatEndScreen : MonoBehaviour
         Time.timeScale = 1f;
         panel.SetActive(false);
 
-        if (combatManager == null) return;
+        // Utilise le singleton au lieu d'une référence cachée (qui pouvait être null)
+        if (GridCombatManager.Instance == null) return;
 
         if (isVictoryState)
-            combatManager.ExitCombatVictory();
+            GridCombatManager.Instance.ExitCombatVictory();
         else
-            combatManager.RestartCombat();
+            GridCombatManager.Instance.RestartCombat();
     }
 
     public void Hide()
