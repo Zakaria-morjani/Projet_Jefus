@@ -612,11 +612,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   startCell: {x: 0, y: 0}
   cellSize: 1
-  movePoints: 5
-  actionPoints: 2
-  damage: 5
+  movePoints: 100
+  actionPoints: 100
+  damage: 3
   maxHealth: 25
-  health: 25
+  health: 60
 --- !u!1 &189693442
 GameObject:
   m_ObjectHideFlags: 0
@@ -148699,8 +148699,8 @@ MonoBehaviour:
   cellSize: 1
   movePoints: 5
   actionPoints: 2
-  health: 20
-  maxHealth: 20
+  health: 50
+  maxHealth: 50
   meleeDamage: 7
   meleePACost: 3
   rangedDamage: 5
@@ -148762,6 +148762,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35c7d9bfa1d03e1498d0a54f6c9a548d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  debugForceCoince: 0
 --- !u!114 &971675396
 MonoBehaviour:
   m_ObjectHideFlags: 0

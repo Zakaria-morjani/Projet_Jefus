@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Gère uniquement les déplacements du monstre.</summary>
@@ -35,26 +36,26 @@ public class OppMovement : MonoBehaviour
     }
 
     /// <summary>Déplace le monstre case par case vers une destination.</summary>
-    private IEnumerator DeplacerVers(Vector2Int destination)
+    public IEnumerator DeplacerVers(Vector2Int destination)
     {
+        combatGrid.GetCell(oppVisual.currentCell)?.SetOccupied(false);
         oppVisual.PlayWalk(true);
-        CombatCell oldCell = combatGrid.GetCell(oppVisual.currentCell);
-        if (oldCell != null) oldCell.SetOccupied(false);
-
-        Vector3 startPos = oppVisual.transform.position;
-        Vector3 endPos = combatGrid.CellToWorld(destination);
-        float elapsed = 0f;
-
-        while (elapsed < stepDuration)
-        {
-            oppVisual.transform.position = Vector3.Lerp(startPos, endPos, elapsed / stepDuration);
-            elapsed += Time.deltaTime;
-            yield return null;
-        }
-
-        oppVisual.transform.position = endPos;
+        yield return StartCoroutine(AnimerDeplacement(destination));
         oppVisual.SetCurrentCell(destination);
         combatGrid.GetCell(destination)?.SetOccupied(true);
         oppVisual.PlayWalk(false);
+    }
+
+    private IEnumerator AnimerDeplacement(Vector2Int destination)
+    {
+        Vector3 debut = oppVisual.transform.position;
+        Vector3 fin = combatGrid.CellToWorld(destination);
+        float duree = gridHelper.Distance(oppVisual.currentCell, destination) * stepDuration;
+        for (float t = 0f; t < 1f; t += Time.deltaTime / duree)
+        {
+            oppVisual.transform.position = Vector3.Lerp(debut, fin, Mathf.SmoothStep(0f, 1f, t));
+            yield return null;
+        }
+        oppVisual.transform.position = fin;
     }
 }

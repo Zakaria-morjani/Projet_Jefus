@@ -1,8 +1,10 @@
 ﻿using System.Collections.Generic;
+using Unity.VisualScripting.ReorderableList.Internal;
 using UnityEngine;
 
 public class OppGridHelper : MonoBehaviour
 {
+    
     [SerializeField] private CombatGrid combatGrid;
 
     public int Distance(Vector2Int a, Vector2Int b)
@@ -70,4 +72,37 @@ public class OppGridHelper : MonoBehaviour
         }
         return meilleure;
     }
+
+    public List<Vector2Int> TrouverChemin(Vector2Int depart, Vector2Int destination)
+    {
+        var venuDe = new Dictionary<Vector2Int, Vector2Int> { [depart] = depart };
+        var file = new Queue<Vector2Int>();
+        file.Enqueue(depart);
+        while (file.Count > 0)
+        {
+            var actuelle = file.Dequeue();
+            if (actuelle == destination) break;
+            foreach (CombatCell v in combatGrid.GetNeighbors(actuelle))
+            {
+                if (venuDe.ContainsKey(v.Coords)) continue;
+                if (!v.IsWalkable() && v.Coords != destination) continue;
+                venuDe[v.Coords] = actuelle;
+                file.Enqueue(v.Coords);
+            }
+        }
+        return ReconstruireChemin(venuDe, depart, destination);
+    }
+
+    private List<Vector2Int> ReconstruireChemin(Dictionary<Vector2Int, Vector2Int> venuDe, Vector2Int depart, Vector2Int destination)
+    {
+        var chemin = new List<Vector2Int>();
+        var actuelle = destination;
+        while (actuelle != depart) { chemin.Add(actuelle); actuelle = venuDe[actuelle]; }
+        chemin.Reverse();
+        return chemin;
+    }
+
+    public bool EstCoince(Vector2Int from, int pm)
+    => TrouverCasesAccessibles(from, pm).Count == 0;
+
 }
