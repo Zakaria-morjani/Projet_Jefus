@@ -7,6 +7,7 @@ TagManager:
   - SpawnPoint
   - Zombie
   - BossOpp
+  - Goblin
   layers:
   - Default
   - TransparentFX

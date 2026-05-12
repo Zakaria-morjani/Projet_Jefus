@@ -40,7 +40,7 @@ public class StatsMenuUI : MonoBehaviour
     void Update()
     {
         if (isOpen)
-            RefreshTime();
+            RefreshAll();
     }
 
     void Open()

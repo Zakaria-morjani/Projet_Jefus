@@ -153,6 +153,27 @@ public class GridCombatManager : MonoBehaviour
         Vector3 startPos  = mainCam.transform.position;
         Vector3 targetPos = startPos + new Vector3(0, cameraYOffset, 0);
 
+        // ── Initialiser la grille AVANT l'animation ────────────────────────────
+        // Calculée avec la caméra à sa position originale (avant le cameraYOffset).
+        // Une fois la caméra décalée vers le bas, la grille apparaît dans la partie
+        // haute de l'écran, bien au-dessus du HUD — comportement identique à l'ancien code.
+        combatGrid.Initialize();
+        combatGridView.RebuildView();
+        SetGridVisible(false);   // cachée pendant l'animation
+
+        // Toujours remettre les PV du monstre à leur max au début d'un nouveau combat.
+        // Nécessaire si le joueur a quitté le combat précédent sans tuer le monstre
+        // (ExitCombat via "Quitter" ne remet pas les stats à zéro).
+        if (oppObject != null)
+        {
+            OppVisual oppViz = oppObject.GetComponentInChildren<OppVisual>();
+            if (oppViz != null) oppViz.ResetStats();
+            OppAI oppAI = oppObject.GetComponent<OppAI>();
+            if (oppAI != null) oppAI.ResetForCombat();
+        }
+        PlaceHeroOnGrid();
+        PlaceOppOnGrid();
+
         // ── Animation smoothstep caméra → vue combat ──────────────────────────
         float elapsed = 0f;
         while (elapsed < animationDuration)
@@ -193,6 +214,8 @@ public class GridCombatManager : MonoBehaviour
         CombatHUDManager.Instance?.ResetCombatBonuses();
         if (QuestManager.Instance != null && QuestManager.Instance.PermanentBonusPA > 0)
             CombatHUDManager.Instance?.AddActionPoints(QuestManager.Instance.PermanentBonusPA);
+        if (QuestManager.Instance != null && QuestManager.Instance.PermanentBonusDamage > 0)
+            CombatHUDManager.Instance?.AddBonusDamage(QuestManager.Instance.PermanentBonusDamage);
         movementSystem?.ResetBonusPM();
 
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
@@ -414,6 +437,13 @@ public class GridCombatManager : MonoBehaviour
         heroVisual?.PlayWin();
         SoundManager.Instance?.PlayVictory();
         yield return new WaitForSeconds(1.0f);
+
+        // Cacher la bannière et le HUD avant de figer le temps :
+        // - la bannière figée (Time.deltaTime=0) bloque les raycasts si elle reste active
+        // - le canvas du HUD bloque lui aussi les clics sur l'écran de fin
+        CombatHUDManager.Instance?.HideBannerImmediate();
+        if (combatHUD != null) combatHUD.SetActive(false);
+
         if (combatEndScreen != null)
             combatEndScreen.ShowVictory();
     }
@@ -425,6 +455,10 @@ public class GridCombatManager : MonoBehaviour
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
 
+        // Cacher la bannière et le HUD avant de figer le temps (même raison que VictorySequence)
+        CombatHUDManager.Instance?.HideBannerImmediate();
+        if (combatHUD != null) combatHUD.SetActive(false);
+
         if (combatEndScreen != null)
             combatEndScreen.ShowDefeat();
 
@@ -433,6 +467,9 @@ public class GridCombatManager : MonoBehaviour
 
     public void RestartCombat()
     {
+        // Réactiver le HUD (il a été caché avant ShowDefeat pour débloquer les clics)
+        if (combatHUD != null) combatHUD.SetActive(true);
+
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         OppVisual  oppVisual  = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
 
@@ -488,6 +525,9 @@ public class GridCombatManager : MonoBehaviour
 
     public void ExitCombatVictory()
     {
+        // Réactiver le HUD avant ExitCombat (il a été caché avant ShowVictory)
+        if (combatHUD != null) combatHUD.SetActive(true);
+
         // Notifier le système de quête avec le tag du monstre vaincu
         if (oppObject != null)
             QuestManager.Instance?.OnMonsterKilled(oppObject.tag);
