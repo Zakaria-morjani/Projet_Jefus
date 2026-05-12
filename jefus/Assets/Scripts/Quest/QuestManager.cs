@@ -9,11 +9,14 @@ public class QuestManager : MonoBehaviour
 
     [Header("Quête 1 — Zombie")]
     [SerializeField] private string targetMonsterTag = "Zombie";
-    [SerializeField] private int killsRequired = 3;
+    [SerializeField] private int killsRequired = 1;
 
     [Header("Quête 2 — Gobelin")]
     [SerializeField] private string quest2MonsterTag = "Goblin";
     [SerializeField] private int quest2KillsRequired = 1;
+
+    [Header("Quête 3 — Roi des Zombies")]
+    [SerializeField] private string quest3MonsterTag = "ZombieKing";
 
     // ── Quête 1 ──────────────────────────────────────────────────────────────
     public bool QuestStarted  { get; private set; } = false;
@@ -30,6 +33,16 @@ public class QuestManager : MonoBehaviour
     public int  Quest2KillsRequired => quest2KillsRequired;
     // Bonus dégâts permanent — lu par GridCombatManager au début de chaque combat
     public int PermanentBonusDamage { get; private set; } = 0;
+
+    // ── Quête 3 ──────────────────────────────────────────────────────────────
+
+    public bool Quest3Accepted { get; private set; } = false;
+    // Le joueur a accepté la quête (cliqué "Accepter") mais n'a pas encore combattu
+
+    public bool Quest3Complete { get; private set; } = false;
+    // Le Roi des Zombies a été vaincu
+
+    public int PermanentBonusPA3 { get; private set; } = 0;
 
     void Awake()
     {
@@ -54,6 +67,16 @@ public class QuestManager : MonoBehaviour
         if (Quest2Started || Quest2Complete) return;
         Quest2Started = true;
         Debug.Log($"[QuestManager] Quête 2 démarrée : vaincre le {quest2MonsterTag} !");
+    }
+    public void AcceptQuest3()
+    {
+        if (!Quest2Complete) return;
+        // Bloque si la quête 2 n'est pas finie — ordre obligatoire
+
+        if (Quest3Accepted || Quest3Complete) return;
+        // Empêche d'accepter deux fois
+
+        Quest3Accepted = true;
     }
 
     // ── Notification de victoire ─────────────────────────────────────────────
@@ -84,6 +107,15 @@ public class QuestManager : MonoBehaviour
                 PermanentBonusDamage += 5;
                 Debug.Log("[QuestManager] Quête 2 terminée ! +5 dégâts permanent.");
             }
+        }
+
+        // Quête 3
+        if (Quest3Accepted && !Quest3Complete && monsterTag == quest3MonsterTag)
+        {
+            Quest3Complete = true;
+            PermanentBonusPA3 += 1;
+            // +1 PA permanent comme récompense
+            Debug.Log("[QuestManager] Quête 3 terminée ! +1 PA permanent.");
         }
     }
 
