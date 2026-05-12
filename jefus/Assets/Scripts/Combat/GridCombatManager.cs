@@ -458,6 +458,9 @@ public class GridCombatManager : MonoBehaviour
 
     public void RestartCombat()
     {
+        // Réactiver le HUD (il a été caché avant ShowDefeat pour débloquer les clics)
+        if (combatHUD != null) combatHUD.SetActive(true);
+
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         OppVisual  oppVisual  = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
 
@@ -513,6 +516,9 @@ public class GridCombatManager : MonoBehaviour
 
     public void ExitCombatVictory()
     {
+        // Réactiver le HUD avant ExitCombat (il a été caché avant ShowVictory)
+        if (combatHUD != null) combatHUD.SetActive(true);
+
         // Notifier le système de quête avec le tag du monstre vaincu
         if (oppObject != null)
             QuestManager.Instance?.OnMonsterKilled(oppObject.tag);
