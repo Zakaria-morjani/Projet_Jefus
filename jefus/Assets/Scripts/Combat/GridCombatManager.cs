@@ -161,6 +161,16 @@ public class GridCombatManager : MonoBehaviour
         combatGridView.RebuildView();
         SetGridVisible(false);   // cachée pendant l'animation
 
+        // Toujours remettre les PV du monstre à leur max au début d'un nouveau combat.
+        // Nécessaire si le joueur a quitté le combat précédent sans tuer le monstre
+        // (ExitCombat via "Quitter" ne remet pas les stats à zéro).
+        if (oppObject != null)
+        {
+            OppVisual oppViz = oppObject.GetComponentInChildren<OppVisual>();
+            if (oppViz != null) oppViz.ResetStats();
+            OppAI oppAI = oppObject.GetComponent<OppAI>();
+            if (oppAI != null) oppAI.ResetForCombat();
+        }
         PlaceHeroOnGrid();
         PlaceOppOnGrid();
 
