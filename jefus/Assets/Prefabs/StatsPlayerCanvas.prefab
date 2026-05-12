@@ -226,8 +226,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4284119948
-  m_fontColor: {r: 0.54901963, g: 0.48235294, b: 0.3529412, a: 1}
+    rgba: 4280366399
+  m_fontColor: {r: 0.24528301, g: 0.20633854, b: 0.13074046, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -639,8 +639,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 3359267435
-  m_fontColor: {r: 0.41960785, g: 0.3529412, b: 0.22745098, a: 0.78431374}
+    rgba: 3356433958
+  m_fontColor: {r: 0.1509434, g: 0.11858386, b: 0.057671774, a: 0.78431374}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1233,8 +1233,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4286632176
-  m_fontColor: {r: 0.9411765, g: 0.8156863, b: 0.5019608, a: 1}
+    rgba: 4282412930
+  m_fontColor: {r: 0.509434, g: 0.43500453, b: 0.252314, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1610,8 +1610,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4284119948
-  m_fontColor: {r: 0.54901963, g: 0.48235294, b: 0.3529412, a: 1}
+    rgba: 4281354324
+  m_fontColor: {r: 0.3301887, g: 0.28199983, b: 0.18845674, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3515,14 +3515,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.78431374, g: 0.65882355, b: 0.29411766, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 7538091922530136956, guid: 2213c5ac1fcca534499cb857c6aefc4c, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

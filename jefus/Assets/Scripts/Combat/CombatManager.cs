@@ -11,13 +11,12 @@ public class CombatManager : MonoBehaviour
     public static bool PlayerCanAct { get; private set; }
 
     private HeroVisual heroVisual;
-    private OppAI oppAI;
+    private MovementSystem movementSystem;
 
     private const float bannerDuration = 2f;
 
     void Awake()
     {
-        // Instance peut pointer vers un objet détruit (changement de scène) → on réinitialise
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
     }
@@ -29,9 +28,8 @@ public class CombatManager : MonoBehaviour
 
     void Start()
     {
-        heroVisual = FindFirstObjectByType<HeroVisual>();
-        // oppAI n'est PAS mis en cache ici — avec plusieurs monstres,
-        // on risque de trouver le mauvais. On cherche au moment du tour ennemi.
+        heroVisual     = FindFirstObjectByType<HeroVisual>();
+        movementSystem = FindFirstObjectByType<MovementSystem>();
     }
 
     void Update()
@@ -49,12 +47,13 @@ public class CombatManager : MonoBehaviour
     private IEnumerator PlayerTurnRoutine()
     {
         PlayerCanAct = false;
-        CombatHUDManager.Instance?.OnPlayerTurn();
         CombatHUDManager.Instance?.ShowPlayerTurn();
         yield return new WaitForSeconds(bannerDuration);
-        PlayerCanAct = true;
-        FindFirstObjectByType<MovementSystem>()?.ResumeMovementPhase();
+        // OnPlayerTurn après la bannière — réinitialise PA/PM une seule fois,
+        // une fois que le joueur peut agir.
         CombatHUDManager.Instance?.OnPlayerTurn();
+        PlayerCanAct = true;
+        movementSystem?.ResumeMovementPhase();
     }
 
     private void StartEnemyTurn()
@@ -65,23 +64,15 @@ public class CombatManager : MonoBehaviour
     private IEnumerator EnemyTurnRoutine()
     {
         PlayerCanAct = false;
-        FindFirstObjectByType<MovementSystem>()?.StopMovementPhase();
+        movementSystem?.StopMovementPhase();
         CombatHUDManager.Instance?.OnEnemyTurn();
         CombatHUDManager.Instance?.ShowEnemyTurn();
         yield return new WaitForSeconds(bannerDuration);
         // Chercher l'OppAI actif à CE moment — le seul monstre visible
         // (l'autre est caché par GridCombatManager pendant le combat).
-        oppAI = FindFirstObjectByType<OppAI>();
-        oppAI?.StartTurn();
+        FindFirstObjectByType<OppAI>()?.StartTurn();
     }
 
-    public void EndPlayerTurn()
-    {
-        StartEnemyTurn();
-    }
-
-    public void EndEnemyTurn()
-    {
-        StartPlayerTurn();
-    }
+    public void EndPlayerTurn() => StartEnemyTurn();
+    public void EndEnemyTurn()  => StartPlayerTurn();
 }

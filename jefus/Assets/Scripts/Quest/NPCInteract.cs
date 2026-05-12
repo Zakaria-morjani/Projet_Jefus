@@ -197,7 +197,7 @@ public class NPCInteract : MonoBehaviour
         if (GUI.Button(new Rect(px + 20, py + ph - 55, 150, 40), "Combattre"))
         {
             confirmPanelOpen = false;
-            GridCombatManager.Instance?.StartCombatWithMonster(zombieKingObject);
+            //GridCombatManager.Instance?.StartCombatWithMonster(zombieKingObject);
         }
 
         // Bouton "Pas maintenant" — ferme juste le panel, quête reste acceptée

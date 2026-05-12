@@ -37,9 +37,6 @@ public class MenuManager : MonoBehaviour
 
         if (menuCanvas == null)
             menuCanvas = gameObject;
-
-        if (panelOptions != null) panelOptions.SetActive(false);
-        // ... reste du code
     }
 
     public void SetVolume()
@@ -80,11 +77,8 @@ public class MenuManager : MonoBehaviour
 
     public void FermerOptions()
     {
-        if (panelOptions != null)
-        {
-            if (panelOptions != null) panelOptions.SetActive(false);
-            PlayerPrefs.Save();
-        }
+        if (panelOptions != null) panelOptions.SetActive(false);
+        PlayerPrefs.Save();
     }
 
     public void JouerClicked()

@@ -28,11 +28,8 @@ public class CombatEndScreen : MonoBehaviour
     {
         panel.SetActive(true);
         resultText.text = "Victoire !";
-
-        actionButton.gameObject.SetActive(true);
-        actionButtonText.text = "Continuer";
         isVictoryState = true;
-
+        PrepareButton("Continuer");
         Time.timeScale = 0f;
     }
 
@@ -40,12 +37,19 @@ public class CombatEndScreen : MonoBehaviour
     {
         panel.SetActive(true);
         resultText.text = "Défaite";
-
-        actionButton.gameObject.SetActive(true);
-        actionButtonText.text = "Rejouer";
         isVictoryState = false;
-
+        PrepareButton("Rejouer");
         Time.timeScale = 0f;
+    }
+
+    private void PrepareButton(string label)
+    {
+        if (actionButton == null) return;
+        actionButton.gameObject.SetActive(true);
+        actionButton.interactable = true;
+        actionButton.onClick.RemoveListener(OnActionButtonClicked);
+        actionButton.onClick.AddListener(OnActionButtonClicked);
+        if (actionButtonText != null) actionButtonText.text = label;
     }
 
     private void OnActionButtonClicked()

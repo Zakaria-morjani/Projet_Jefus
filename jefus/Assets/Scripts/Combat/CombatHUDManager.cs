@@ -100,11 +100,10 @@ public class CombatHUDManager : MonoBehaviour
                                         : FindFirstObjectByType<OppVisual>();
         oppAI      = oppObject  != null ? oppObject.GetComponent<OppAI>()
                                         : FindFirstObjectByType<OppAI>();
-        rangedProjectilePrefab = Resources.Load<GameObject>("AttackDistanceEffect");
-        if(rangedProjectilePrefab == null)
-        {
-            throw new Exception("CombatHUDManager : Incapable de retrouver AttackDistanceEffect");
-        }
+        if (rangedProjectilePrefab == null)
+            rangedProjectilePrefab = Resources.Load<GameObject>("AttackDistanceEffect");
+        if (rangedProjectilePrefab == null)
+            Debug.LogWarning("[CombatHUDManager] rangedProjectilePrefab non assigné — assigne-le dans l'Inspector ou place AttackDistanceEffect dans Resources/.");
        
         if (heroVisual != null)
         {
@@ -120,11 +119,9 @@ public class CombatHUDManager : MonoBehaviour
         for (int i = 0; i < spellButtons.Length; i++)
         {
             int index = i;
-            if (spellButtons[i] != null) { spellButtons[i] = null; }
-            {
-                spellButtons[i].onClick.AddListener(() => OnSpellButtonClicked(index));
-                if (i > 0) spellButtons[i].interactable = false;
-            }
+            if (spellButtons[i] == null) continue;
+            spellButtons[i].onClick.AddListener(() => OnSpellButtonClicked(index));
+            if (i > 0) spellButtons[i].interactable = false;
         }
 
         if (endTurnButton != null)
@@ -197,10 +194,9 @@ public class CombatHUDManager : MonoBehaviour
                             opp.TakeDamage(activeSpellDamage);
                         }
                         PlayerStatsManager.Instance?.AddDamageDealt(activeSpellDamage);
-                        UpdateHealthBar();
+                        RefreshHUD();
                     }
 
-                    CheckAutoEndTurn();
                     Debug.Log($"[HUD] Attaque ! PA restants : {remainingPA}");
                 }
                 else
@@ -208,7 +204,7 @@ public class CombatHUDManager : MonoBehaviour
                     Debug.Log($"[HUD] Sort dans le vide. PA restants : {remainingPA}");
                 }
 
-                UpdateHealthBar();
+                RefreshHUD();
                 CheckAutoEndTurn();
                 CancelSpellMode();
             }
@@ -238,7 +234,7 @@ public class CombatHUDManager : MonoBehaviour
                 opp.TakeDamage(dmg);
             }
             PlayerStatsManager.Instance?.AddDamageDealt(dmg);
-            CombatHUDManager.Instance?.UpdateHealthBar();
+            CombatHUDManager.Instance?.RefreshHUD();
         });
     }
 
@@ -423,7 +419,7 @@ public class CombatHUDManager : MonoBehaviour
         bonusPA    += value;                              // mémorisé pour tous les tours suivants
         remainingPA = Mathf.Max(0, remainingPA + value);
         currentPA   = Mathf.Max(0, currentPA   + value);
-        UpdateHealthBar();
+        RefreshHUD();
         Debug.Log($"[HUD] ✦ Bonus PA +{value}. Bonus total : {bonusPA}. PA restants : {remainingPA}");
     }
 
@@ -533,26 +529,7 @@ public class CombatHUDManager : MonoBehaviour
         bannerText.color = new Color(txtColor.r, txtColor.g, txtColor.b, txtColor.a * to);
     }
 
-    public void StartHeroTurn()
-    {
-        isAutoEndingTurn = false;
-
-        // Reset PA pour le nouveau tour (base + bonus persistants)
-        HeroVisual hero = heroObject != null ? heroObject.GetComponentInChildren<HeroVisual>() : null;
-        if (hero != null) remainingPA = hero.actionPoints + bonusPA;
-
-        SetButtonsInteractable(true);
-        isHeroTurn = true;
-
-        // Relancer la phase mouvement (remet les PM a leur valeur de base)
-        if (hero != null && movementSystem != null)
-            movementSystem.StartMovementPhase(hero);
-
-        UpdateHealthBar();
-        Debug.Log("[HUD] Tour du heros commence !");
-    }
-
-    public void UpdateHealthBar()
+    public void RefreshHUD()
     {
         // ── HEROS (gauche) ──
         if (heroObject != null)

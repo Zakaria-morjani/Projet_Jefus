@@ -195,7 +195,7 @@ public class MovementSystem : MonoBehaviour
         {
             bonusPM     += pmBonusGained;   // mémorisé pour tous les tours suivants
             remainingPM += pmBonusGained;
-            CombatHUDManager.Instance?.UpdateHealthBar();
+            CombatHUDManager.Instance?.RefreshHUD();
             Debug.Log($"[MovementSystem] ✦ Bonus PM appliqué ! +{pmBonusGained} PM → bonus total : {bonusPM}, PM restants : {remainingPM}");
         }
 
@@ -235,7 +235,7 @@ public class MovementSystem : MonoBehaviour
                 break;
         }
 
-        CombatHUDManager.Instance?.UpdateHealthBar();
+        CombatHUDManager.Instance?.RefreshHUD();
     }
 
     private List<Vector2Int> ReconstructPath(Vector2Int start, Vector2Int target)

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5076119663476932482}
   - component: {fileID: 3386476887549131984}
   m_Layer: 0
-  m_Name: PortalZone
+  m_Name: Portal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
