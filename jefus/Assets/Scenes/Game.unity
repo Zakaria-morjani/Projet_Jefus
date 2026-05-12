@@ -248,6 +248,81 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1109128918013581626, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
   m_PrefabInstance: {fileID: 14670362}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &34288122
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1200085610}
+    m_Modifications:
+    - target: {fileID: 7190907072132973985, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+      propertyPath: m_Name
+      value: ZombieKing
+      objectReference: {fileID: 0}
+    - target: {fileID: 7190907072132973985, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7190907072132973985, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+      propertyPath: m_TagString
+      value: ZombieKing
+      objectReference: {fileID: 0}
+    - target: {fileID: 7247882213194451494, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.62114
+      objectReference: {fileID: 0}
+    - target: {fileID: 7247882213194451494, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.5221303
+      objectReference: {fileID: 0}
+    - target: {fileID: 7247882213194451494, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7247882213194451494, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7247882213194451494, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7247882213194451494, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7247882213194451494, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7247882213194451494, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7247882213194451494, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7247882213194451494, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+--- !u!4 &34288123 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7247882213194451494, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+  m_PrefabInstance: {fileID: 34288122}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &34288124 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7190907072132973985, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+  m_PrefabInstance: {fileID: 34288122}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &49121374
 GameObject:
   m_ObjectHideFlags: 0
@@ -622,6 +697,10 @@ PrefabInstance:
       propertyPath: heroObject
       value: 
       objectReference: {fileID: 177043250}
+    - target: {fileID: 2080847831564881886, guid: 96bb149bf070b0d488e1c8097c6cc661, type: 3}
+      propertyPath: zombieKingObject
+      value: 
+      objectReference: {fileID: 34288124}
     - target: {fileID: 5894128646609609072, guid: 96bb149bf070b0d488e1c8097c6cc661, type: 3}
       propertyPath: m_LocalScale.x
       value: 4
@@ -4280,6 +4359,7 @@ MonoBehaviour:
   killsRequired: 3
   quest2MonsterTag: Goblin
   quest2KillsRequired: 1
+  quest3MonsterTag: ZombieKing
 --- !u!1 &243271485 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3354284847361536981, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
@@ -146412,6 +146492,7 @@ Transform:
   m_Children:
   - {fileID: 971675389}
   - {fileID: 14670363}
+  - {fileID: 34288123}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1279410020

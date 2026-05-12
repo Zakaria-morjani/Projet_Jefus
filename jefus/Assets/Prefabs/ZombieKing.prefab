@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 8616023691305260561}
   - component: {fileID: 5466632525292118885}
   m_Layer: 0
-  m_Name: zombieKingObject
+  m_Name: ZombieKing
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

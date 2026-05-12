@@ -8,6 +8,7 @@ TagManager:
   - Zombie
   - BossOpp
   - Goblin
+  - ZombieKing
   layers:
   - Default
   - TransparentFX
