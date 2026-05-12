@@ -153,24 +153,13 @@ public class GridCombatManager : MonoBehaviour
         Vector3 startPos  = mainCam.transform.position;
         Vector3 targetPos = startPos + new Vector3(0, cameraYOffset, 0);
 
-        // ── Initialiser la grille AVANT l'animation ────────────────────────────
-        // Calculée avec la caméra à sa position originale (avant le cameraYOffset).
-        // Une fois la caméra décalée vers le bas, la grille apparaît dans la partie
-        // haute de l'écran, bien au-dessus du HUD — comportement identique à l'ancien code.
-        combatGrid.Initialize();
-        combatGridView.RebuildView();
-        SetGridVisible(false);   // cachée pendant l'animation
-
-        PlaceHeroOnGrid();
-        PlaceOppOnGrid();
-
         // ── Animation smoothstep caméra → vue combat ──────────────────────────
         float elapsed = 0f;
         while (elapsed < animationDuration)
         {
             elapsed += Time.deltaTime;
             float t      = Mathf.Clamp01(elapsed / animationDuration);
-            float smooth = t * t * (3f - 2f * t);   // smoothstep : accélération puis décélération
+            float smooth = t * t * (3f - 2f * t);
 
             mainCam.orthographicSize   = Mathf.Lerp(originalZoomSize, combatZoomSize, smooth);
             mainCam.transform.position = Vector3.Lerp(startPos, targetPos, smooth);
@@ -181,8 +170,13 @@ public class GridCombatManager : MonoBehaviour
         mainCam.orthographicSize   = combatZoomSize;
         mainCam.transform.position = targetPos;
 
-        // Révéler la grille une fois l'animation terminée
+        // ── Initialiser la grille APRÈS le zoom — bounds calculés sur la vue combat ──
+        combatGrid.Initialize();
+        combatGridView.RebuildView();
         SetGridVisible(true);
+
+        PlaceHeroOnGrid();
+        PlaceOppOnGrid();
 
         // Petite pause pour laisser la grille apparaître avant le HUD
         yield return new WaitForSeconds(0.15f);
