@@ -46,6 +46,7 @@ public class GridCombatManager : MonoBehaviour
 
     void Awake()
     {
+        if (Instance != null && Instance != this) { Destroy(this); return; }
         Instance = this;
     }
 
@@ -106,33 +107,8 @@ public class GridCombatManager : MonoBehaviour
                 if (obj != null) obj.SetActive(false);
 
         // Désactiver les contrôleurs immédiatement (avant l'animation)
-        HeroController heroController = heroObject.GetComponent<HeroController>();
-        if (heroController != null)
-        {
-            heroController.enabled = false;
-            Rigidbody2D rb = heroObject.GetComponent<Rigidbody2D>();
-            if (rb != null)
-            {
-                rb.linearVelocity = Vector2.zero;
-                rb.constraints = RigidbodyConstraints2D.FreezeAll;
-            }
-        }
-
-        if (oppObject != null)
-        {
-            OppController oppController = oppObject.GetComponent<OppController>();
-            if (oppController != null)
-            {
-                oppController.StopRoaming();
-                oppController.enabled = false;
-            }
-            Rigidbody2D oppRb = oppObject.GetComponent<Rigidbody2D>();
-            if (oppRb != null)
-            {
-                oppRb.linearVelocity = Vector2.zero;
-                oppRb.constraints = RigidbodyConstraints2D.FreezeAll;
-            }
-        }
+        DisableHeroForCombat();
+        DisableOppForCombat();
 
         // Figer la caméra de suivi et récupérer la caméra principale
         if (cameraFollow != null)
@@ -271,50 +247,8 @@ public class GridCombatManager : MonoBehaviour
             foreach (GameObject obj in objectsToHideDuringCombat)
                 if (obj != null) obj.SetActive(true);
 
-        HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
-        if (heroVisual != null)
-        {
-            heroVisual.SetFaceTarget(null);   // désactiver le facing de combat
-            heroVisual.ResetStats();
-        }
-
-        HeroController heroController = heroObject.GetComponent<HeroController>();
-        if (heroController != null)
-            heroController.enabled = true;
-
-        heroObject.transform.position = preCombatHeroPosition;
-        Rigidbody2D rb = heroObject.GetComponent<Rigidbody2D>();
-        if (rb != null)
-        {
-            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
-            rb.linearVelocity = Vector2.zero;
-        }
-
-        if (oppObject != null)
-        {
-            // Arrêter le tour de l'OPP s'il était en cours (sinon la coroutine continue
-            // de déplacer le monstre même après la fin du combat).
-            OppAI activeOppAI = oppObject.GetComponent<OppAI>();
-            if (activeOppAI != null) activeOppAI.ResetForCombat();
-
-            OppVisual oppVisualExit = oppObject.GetComponentInChildren<OppVisual>();
-            if (oppVisualExit != null) oppVisualExit.SetFaceTarget(null);
-
-            OppController oppController = oppObject.GetComponent<OppController>();
-            if (oppController != null) oppController.enabled = true;
-            oppObject.transform.position = preCombatOppPosition;
-            Rigidbody2D oppRb = oppObject.GetComponent<Rigidbody2D>();
-            if (oppRb != null)
-            {
-                oppRb.constraints = RigidbodyConstraints2D.FreezeRotation;
-                oppRb.linearVelocity = Vector2.zero;
-            }
-
-            // Forcer l'animation idle APRÈS la réactivation du contrôleur,
-            // sinon OppController relance Walk immédiatement.
-            OppVisual oppVisualIdle = oppObject.GetComponentInChildren<OppVisual>();
-            if (oppVisualIdle != null) oppVisualIdle.PlayPause();
-        }
+        EnableHeroAfterCombat();
+        EnableOppAfterCombat();
 
         if (cameraFollow != null)
         {
@@ -383,7 +317,7 @@ public class GridCombatManager : MonoBehaviour
 
         PlaceCharacterOnCell(oppObject, combatGrid.CellToWorld(oppCell));
 
-        OppVisual oppVisual = oppObject.GetComponent<OppVisual>();
+        OppVisual oppVisual = oppObject.GetComponentInChildren<OppVisual>();
         if (oppVisual != null)
             oppVisual.SetCurrentCell(oppCell);
 
@@ -530,18 +464,62 @@ public class GridCombatManager : MonoBehaviour
     {
         if (oppObject == null) yield break;
 
-        // Cacher l'OPP immédiatement
         oppObject.SetActive(false);
-
         yield return new WaitForSeconds(5f);
 
-        // Remettre l'OPP à sa position de départ avec ses stats
         oppObject.transform.position = preCombatOppPosition;
-        OppVisual oppVisual = oppObject.GetComponentInChildren<OppVisual>();
-        if (oppVisual != null)
-            oppVisual.ResetStats();
-
+        oppObject.GetComponentInChildren<OppVisual>()?.ResetStats();
         oppObject.SetActive(true);
         Debug.Log("[GridCombatManager] OPP réapparu à sa position de départ.");
+    }
+
+    // ─── Helpers : activation / désactivation des personnages ────────────────
+
+    private void DisableHeroForCombat()
+    {
+        HeroController ctrl = heroObject.GetComponent<HeroController>();
+        if (ctrl == null) return;
+        ctrl.enabled = false;
+        Rigidbody2D rb = heroObject.GetComponent<Rigidbody2D>();
+        if (rb != null) { rb.linearVelocity = Vector2.zero; rb.constraints = RigidbodyConstraints2D.FreezeAll; }
+    }
+
+    private void DisableOppForCombat()
+    {
+        if (oppObject == null) return;
+        OppController ctrl = oppObject.GetComponent<OppController>();
+        if (ctrl != null) { ctrl.StopRoaming(); ctrl.enabled = false; }
+        Rigidbody2D rb = oppObject.GetComponent<Rigidbody2D>();
+        if (rb != null) { rb.linearVelocity = Vector2.zero; rb.constraints = RigidbodyConstraints2D.FreezeAll; }
+    }
+
+    private void EnableHeroAfterCombat()
+    {
+        HeroVisual visual = heroObject.GetComponentInChildren<HeroVisual>();
+        visual?.SetFaceTarget(null);
+        visual?.ResetStats();
+        HeroController ctrl = heroObject.GetComponent<HeroController>();
+        if (ctrl != null) ctrl.enabled = true;
+        heroObject.transform.position = preCombatHeroPosition;
+        Rigidbody2D rb = heroObject.GetComponent<Rigidbody2D>();
+        if (rb != null) { rb.constraints = RigidbodyConstraints2D.FreezeRotation; rb.linearVelocity = Vector2.zero; }
+    }
+
+    private void EnableOppAfterCombat()
+    {
+        if (oppObject == null) return;
+        // Arrêter le tour de l'OPP s'il était en cours (sinon la coroutine continue
+        // de déplacer le monstre même après la fin du combat).
+        oppObject.GetComponent<OppAI>()?.ResetForCombat();
+        OppVisual visual = oppObject.GetComponentInChildren<OppVisual>();
+        visual?.SetFaceTarget(null);
+        OppController ctrl = oppObject.GetComponent<OppController>();
+        if (ctrl != null) ctrl.enabled = true;
+        oppObject.transform.position = preCombatOppPosition;
+        Rigidbody2D rb = oppObject.GetComponent<Rigidbody2D>();
+        if (rb != null) { rb.constraints = RigidbodyConstraints2D.FreezeRotation; rb.linearVelocity = Vector2.zero; }
+        // Forcer l'animation idle APRÈS la réactivation du contrôleur,
+        // sinon OppController relance Walk immédiatement.
+        oppObject.GetComponentInChildren<OppVisual>()?.PlayPause();
     }
 }

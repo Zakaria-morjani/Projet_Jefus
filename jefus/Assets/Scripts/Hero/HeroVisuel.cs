@@ -20,60 +20,47 @@ public class HeroVisual : MonoBehaviour
     private int baseMovePoints;
     private int baseActionPoints;
     private Transform faceTarget;
+    private HeroController heroController;
+    private SpriteRenderer cachedSR;
+    private OppVisual cachedOppForFacing;
 
     void Start()
     {
-        baseMovePoints = movePoints;
+        baseMovePoints   = movePoints;
         baseActionPoints = actionPoints;
 
-        animator = GetComponent<Animator>();
+        animator = GetComponent<Animator>()
+                ?? GetComponentInChildren<Animator>()
+                ?? GetComponentInParent<Animator>();
         if (animator == null)
-            animator = GetComponentInChildren<Animator>();
-        if (animator == null)
-            animator = GetComponentInParent<Animator>();
+            Debug.LogError("[HeroVisual] Animator introuvable !");
 
-        if (animator == null)
-            Debug.LogError("ANIMATOR INTROUVABLE !");
-        else
-            Debug.Log("Animator OK !");
+        heroController = GetComponent<HeroController>();
+        cachedSR = GetComponent<SpriteRenderer>() ?? GetComponentInChildren<SpriteRenderer>();
 
         PlaceOnCell(startCell);
     }
 
     void Update()
     {
-        // 1. Si le HeroController est actif, on est dans l'Overworld. On le laisse gérer le regard.
-        HeroController controller = GetComponent<HeroController>();
-        if (controller != null && controller.enabled) return;
+        // Dans l'Overworld (HeroController actif), le regard est géré par HeroController.
+        if (heroController != null && heroController.enabled) return;
 
-        // 2. On détermine qui regarder (l'adversaire)
+        // En combat, utiliser la cible assignée ; en fallback, trouver l'OppVisual (résultat mis en cache).
         Transform targetToFace = faceTarget;
-
-        // Si aucune cible n'est définie manuellement, on cherche l'adversaire (Opp ou Boss) dans la scène
         if (targetToFace == null)
         {
-            OppVisual opp = Object.FindFirstObjectByType<OppVisual>();
-            if (opp != null)
-            {
-                targetToFace = opp.transform;
-            }
+            if (cachedOppForFacing == null)
+                cachedOppForFacing = Object.FindFirstObjectByType<OppVisual>();
+            if (cachedOppForFacing != null)
+                targetToFace = cachedOppForFacing.transform;
         }
 
-        // 3. On oriente le SpriteRenderer proprement
-        if (targetToFace != null)
+        if (targetToFace != null && cachedSR != null)
         {
-            SpriteRenderer sr = GetComponent<SpriteRenderer>();
-            if (sr == null) sr = GetComponentInChildren<SpriteRenderer>();
-
-            if (sr != null)
-            {
-                float dx = targetToFace.position.x - transform.position.x;
-                if (Mathf.Abs(dx) > 0.01f)
-                {
-                    // Si dx < 0, l'ennemi est à gauche, on active le flipX
-                    sr.flipX = dx < 0;
-                }
-            }
+            float dx = targetToFace.position.x - transform.position.x;
+            if (Mathf.Abs(dx) > 0.01f)
+                cachedSR.flipX = dx < 0;
         }
     }
 
@@ -239,6 +226,7 @@ public class HeroVisual : MonoBehaviour
     {
         health -= amount;
         health = Mathf.Max(0, health);
+        PlayerStatsManager.Instance?.AddDamageTaken(amount);
         Debug.Log($"[HeroVisual] Héros reçoit {amount} dégâts. HP restants : {health}");
         CombatHUDManager.Instance?.UpdateHealthBars();
         if (health <= 0)

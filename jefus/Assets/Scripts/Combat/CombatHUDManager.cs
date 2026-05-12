@@ -181,9 +181,6 @@ public class CombatHUDManager : MonoBehaviour
                     }
 
                     PlayerStatsManager.Instance?.AddDamageDealt(activeSpellDamage);
-
-                    UpdateHealthBar();
-                    CheckAutoEndTurn();
                     Debug.Log($"[HUD] Attaque ! PA restants : {remainingPA}");
                 }
                 else
@@ -191,7 +188,7 @@ public class CombatHUDManager : MonoBehaviour
                     Debug.Log($"[HUD] Sort dans le vide. PA restants : {remainingPA}");
                 }
 
-                UpdateHealthBar();
+                RefreshHUD();
                 CheckAutoEndTurn();
                 CancelSpellMode();
             }
@@ -381,7 +378,7 @@ public class CombatHUDManager : MonoBehaviour
         bonusPA    += value;                              // mémorisé pour tous les tours suivants
         remainingPA = Mathf.Max(0, remainingPA + value);
         currentPA   = Mathf.Max(0, currentPA   + value);
-        UpdateHealthBar();
+        RefreshHUD();
         Debug.Log($"[HUD] ✦ Bonus PA +{value}. Bonus total : {bonusPA}. PA restants : {remainingPA}");
     }
 
@@ -491,26 +488,7 @@ public class CombatHUDManager : MonoBehaviour
         bannerText.color = new Color(txtColor.r, txtColor.g, txtColor.b, txtColor.a * to);
     }
 
-    public void StartHeroTurn()
-    {
-        isAutoEndingTurn = false;
-
-        // Reset PA pour le nouveau tour (base + bonus persistants)
-        HeroVisual hero = heroObject != null ? heroObject.GetComponentInChildren<HeroVisual>() : null;
-        if (hero != null) remainingPA = hero.actionPoints + bonusPA;
-
-        SetButtonsInteractable(true);
-        isHeroTurn = true;
-
-        // Relancer la phase mouvement (remet les PM a leur valeur de base)
-        if (hero != null && movementSystem != null)
-            movementSystem.StartMovementPhase(hero);
-
-        UpdateHealthBar();
-        Debug.Log("[HUD] Tour du heros commence !");
-    }
-
-    public void UpdateHealthBar()
+    public void RefreshHUD()
     {
         // ── HEROS (gauche) ──
         if (heroObject != null)

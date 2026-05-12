@@ -131,11 +131,8 @@ public class OppAI : MonoBehaviour
         }
         else
         {
-
-
-            yield return new WaitForSeconds(0.3f);
-
-            yield return new WaitForSeconds(turnStartDelay);  // 1s — OPP réagit dans les 2s
+            // Fallback sans OppTurnDirector — pause avant la phase déplacement
+            yield return new WaitForSeconds(pauseBeforeAction);
 
             int remainingPM = oppVisual.movePoints;   // 4 PM
             int remainingPA = oppVisual.actionPoints;  // 5 PA

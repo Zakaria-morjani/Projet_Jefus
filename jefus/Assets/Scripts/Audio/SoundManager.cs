@@ -41,10 +41,7 @@ public class SoundManager : MonoBehaviour
     public void PlayQuestComplete() => Play(questCompleteClipName);
     public void PlayVictory()
     {
-        // Baisse la musique de fond pendant la fanfare de victoire
-        if (Instance != null)
-            Instance._audioSource.volume = 0.2f;
-
+        _audioSource.volume = 0.2f;
         Play(victoryClipName, onFinished: RestoreMusicVolume);
     }
 
@@ -75,7 +72,6 @@ public class SoundManager : MonoBehaviour
 
     private void RestoreMusicVolume()
     {
-        if (Instance != null)
-            Instance._audioSource.volume = 1f;
+        _audioSource.volume = 1f;
     }
 }
