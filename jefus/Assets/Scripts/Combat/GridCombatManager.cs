@@ -180,7 +180,7 @@ public class GridCombatManager : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float t      = Mathf.Clamp01(elapsed / animationDuration);
-            float smooth = t * t * (3f - 2f * t);   // smoothstep : accélération puis décélération
+            float smooth = t * t * (3f - 2f * t);
 
             mainCam.orthographicSize   = Mathf.Lerp(originalZoomSize, combatZoomSize, smooth);
             mainCam.transform.position = Vector3.Lerp(startPos, targetPos, smooth);
@@ -191,8 +191,13 @@ public class GridCombatManager : MonoBehaviour
         mainCam.orthographicSize   = combatZoomSize;
         mainCam.transform.position = targetPos;
 
-        // Révéler la grille une fois l'animation terminée
+        // ── Initialiser la grille APRÈS le zoom — bounds calculés sur la vue combat ──
+        combatGrid.Initialize();
+        combatGridView.RebuildView();
         SetGridVisible(true);
+
+        PlaceHeroOnGrid();
+        PlaceOppOnGrid();
 
         // Petite pause pour laisser la grille apparaître avant le HUD
         yield return new WaitForSeconds(0.15f);
@@ -296,6 +301,10 @@ public class GridCombatManager : MonoBehaviour
             // de déplacer le monstre même après la fin du combat).
             OppAI activeOppAI = oppObject.GetComponent<OppAI>();
             if (activeOppAI != null) activeOppAI.ResetForCombat();
+
+            // Relancer la patrouille du boss (ResetForCombat tue toutes les coroutines)
+            BossOppAI bossAI = oppObject.GetComponent<BossOppAI>();
+            bossAI?.RestartPatrol();
 
             OppVisual oppVisualExit = oppObject.GetComponentInChildren<OppVisual>();
             if (oppVisualExit != null) oppVisualExit.SetFaceTarget(null);
@@ -523,7 +532,11 @@ public class GridCombatManager : MonoBehaviour
         if (oppObject != null)
             QuestManager.Instance?.OnMonsterKilled(oppObject.tag);
         ExitCombat();
-        StartCoroutine(RespawnOppCoroutine());
+
+        if (oppObject != null && oppObject.CompareTag("BossOpp"))
+            oppObject.SetActive(false);
+        else
+            StartCoroutine(RespawnOppCoroutine());
     }
 
     private IEnumerator RespawnOppCoroutine()
