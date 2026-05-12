@@ -25,6 +25,7 @@ public class OppAI : MonoBehaviour
     private OppVisual oppVisual;
     protected HeroVisual heroVisual;
     private bool isTakingTurn = false;
+    private OppTurnDirector turnDirector;
 
     // ─────────────────────────────────────────
     // INIT
@@ -35,6 +36,7 @@ public class OppAI : MonoBehaviour
         oppVisual = GetComponent<OppVisual>();
         if (oppVisual == null)
             oppVisual = GetComponentInChildren<OppVisual>();
+        turnDirector = GetComponent<OppTurnDirector>();
     }
 
     void Start()
@@ -46,6 +48,7 @@ public class OppAI : MonoBehaviour
         }
         if (heroVisual == null)
             Debug.LogError("[OppAI] HeroVisual introuvable ! Assigner Hero Object dans l'Inspector.");
+        turnDirector?.Init(heroVisual);
     }
 
     // ─────────────────────────────────────────
@@ -119,65 +122,80 @@ public class OppAI : MonoBehaviour
         isTakingTurn = true;
         CombatHUDManager.Instance?.SetButtonsInteractable(false);
 
-        yield return new WaitForSeconds(turnStartDelay);  // 1s — OPP réagit dans les 2s
+        //pour tester le code de l'enemy agréssif
+        yield return new WaitForSeconds(turnStartDelay);
 
-        int remainingPM = oppVisual.movePoints;   // 4 PM
-        int remainingPA = oppVisual.actionPoints;  // 5 PA
-
-        // ── Phase déplacement ──
-        // L'opp essaie TOUJOURS d'atteindre la case adjacente au héros (dist 1).
-        // Si les PM s'épuisent avant, il attaquera à distance depuis sa position.
-        while (remainingPM > 0)
+        if (turnDirector != null)
         {
-            int dist = ManhattanDist(oppVisual.currentCell, heroVisual.currentCell);
-            if (dist <= 1) break;   // déjà au corps à corps
-
-            Vector2Int? next = FindNextStep(oppVisual.currentCell, heroVisual.currentCell);
-            if (next == null) break;
-
-            yield return StartCoroutine(StepToCell(next.Value));
-            remainingPM--;
+            yield return StartCoroutine(turnDirector.ExecuteTurn());
         }
-
-        oppVisual.PlayWalk(false);
-        yield return new WaitForSeconds(pauseBeforeAction);
-
-        // ── Phase action : attaque tant qu'il reste des PA et que le héros est vivant ──
-        // Chaque attaque coûte 1 PA (CaC ou distance selon la position).
-        // 25 % de chance d'utiliser l'attaque à distance même à portée CaC.
-        while (remainingPA > 0 && heroVisual.health > 0)
+        else
         {
-            FaceHero();
-            int dist = ManhattanDist(oppVisual.currentCell, heroVisual.currentCell);
 
-            bool atMelee  = dist == 1;
-            bool atRanged = dist > 1 && dist <= oppVisual.rangedRange;
-            bool useRanged = atMelee && Random.value < 0.25f; // 25 % de préférer le tir à distance
 
-            if (atMelee && !useRanged)
+            yield return new WaitForSeconds(0.3f);
+
+            yield return new WaitForSeconds(turnStartDelay);  // 1s — OPP réagit dans les 2s
+
+            int remainingPM = oppVisual.movePoints;   // 4 PM
+            int remainingPA = oppVisual.actionPoints;  // 5 PA
+
+            // ── Phase déplacement ──
+            // L'opp essaie TOUJOURS d'atteindre la case adjacente au héros (dist 1).
+            // Si les PM s'épuisent avant, il attaquera à distance depuis sa position.
+            while (remainingPM > 0)
             {
-                oppVisual.PlayAttack();
-                yield return new WaitForSeconds(0.55f);
-                heroVisual.ReactToAttack(oppVisual.meleeDamage);
-                remainingPA--;
-                Debug.Log($"[OppAI] CaC ! {oppVisual.meleeDamage} dmg. PA restants : {remainingPA}");
-                yield return new WaitForSeconds(0.8f);
-            }
-            else if (atRanged || useRanged)
-            {
-                oppVisual.PlayAttack();
-                yield return new WaitForSeconds(0.55f);
-                heroVisual.ReactToAttack(oppVisual.rangedDamage); //dupliquer a voir 
-                remainingPA--;
-                Debug.Log($"[OppAI] Distance ! {oppVisual.rangedDamage} dmg. PA restants : {remainingPA}");
-                yield return new WaitForSeconds(0.8f);
-            }
-            else
-            {
-                break; // hors de toute portée
+                int dist = ManhattanDist(oppVisual.currentCell, heroVisual.currentCell);
+                if (dist <= 1) break;   // déjà au corps à corps
+
+                Vector2Int? next = FindNextStep(oppVisual.currentCell, heroVisual.currentCell);
+                if (next == null) break;
+
+                yield return StartCoroutine(StepToCell(next.Value));
+                remainingPM--;
             }
 
-            if (heroVisual.health <= 0) break;
+            oppVisual.PlayWalk(false);
+            yield return new WaitForSeconds(pauseBeforeAction);
+
+            // ── Phase action : attaque tant qu'il reste des PA et que le héros est vivant ──
+            // Chaque attaque coûte 1 PA (CaC ou distance selon la position).
+            // 25 % de chance d'utiliser l'attaque à distance même à portée CaC.
+            while (remainingPA > 0 && heroVisual.health > 0)
+            {
+                FaceHero();
+                int dist = ManhattanDist(oppVisual.currentCell, heroVisual.currentCell);
+
+                bool atMelee = dist == 1;
+                bool atRanged = dist > 1 && dist <= oppVisual.rangedRange;
+                bool useRanged = atMelee && Random.value < 0.25f; // 25 % de préférer le tir à distance
+
+                if (atMelee && !useRanged)
+                {
+                    oppVisual.PlayAttack();
+                    yield return new WaitForSeconds(0.55f);
+                    heroVisual.ReactToAttack(oppVisual.meleeDamage);
+                    remainingPA--;
+                    Debug.Log($"[OppAI] CaC ! {oppVisual.meleeDamage} dmg. PA restants : {remainingPA}");
+                    yield return new WaitForSeconds(0.8f);
+                }
+                else if (atRanged || useRanged)
+                {
+                    oppVisual.PlayAttack();
+                    yield return new WaitForSeconds(0.55f);
+                    heroVisual.ReactToAttack(oppVisual.rangedDamage);
+                    remainingPA--;
+                    Debug.Log($"[OppAI] Distance ! {oppVisual.rangedDamage} dmg. PA restants : {remainingPA}");
+                    yield return new WaitForSeconds(0.8f);
+                }
+                else
+                {
+                    break; // hors de toute portée
+                }
+
+                if (heroVisual.health <= 0) break;
+            }
+
         }
 
         yield return new WaitForSeconds(0.3f);
@@ -185,7 +203,6 @@ public class OppAI : MonoBehaviour
         if (heroVisual.health > 0)
             CombatManager.Instance?.EndEnemyTurn();
     }
-
     private IEnumerator StepToCell(Vector2Int target)
     {
         // Libérer l'ancienne case
