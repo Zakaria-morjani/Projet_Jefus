@@ -322,8 +322,8 @@ public class CombatHUDManager : MonoBehaviour
         // Toujours lire la vie du monstre actif
         GameObject activeOpp = ActiveOppObject;
         OppVisual activeOppVisual = activeOpp != null ? activeOpp.GetComponentInChildren<OppVisual>() : oppVisual;
-        if (activeOppVisual != null && oppHealthSlider != null && oppMaxHealth > 0)
-            oppHealthSlider.value = (float)activeOppVisual.health / oppMaxHealth;
+        if (activeOppVisual != null && oppHealthSlider != null && activeOppVisual.maxHealth > 0)
+            oppHealthSlider.value = (float)activeOppVisual.health / activeOppVisual.maxHealth;
         if (activeOppVisual != null && oppHealthText != null)
             oppHealthText.text = $"Vie : {activeOppVisual.health}";
     }
