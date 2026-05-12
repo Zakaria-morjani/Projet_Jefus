@@ -209,6 +209,8 @@ public class GridCombatManager : MonoBehaviour
         CombatHUDManager.Instance?.ResetCombatBonuses();
         if (QuestManager.Instance != null && QuestManager.Instance.PermanentBonusPA > 0)
             CombatHUDManager.Instance?.AddActionPoints(QuestManager.Instance.PermanentBonusPA);
+        if (QuestManager.Instance != null && QuestManager.Instance.PermanentBonusDamage > 0)
+            CombatHUDManager.Instance?.AddBonusDamage(QuestManager.Instance.PermanentBonusDamage);
         movementSystem?.ResetBonusPM();
 
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
@@ -426,6 +428,13 @@ public class GridCombatManager : MonoBehaviour
         heroVisual?.PlayWin();
         SoundManager.Instance?.PlayVictory();
         yield return new WaitForSeconds(1.0f);
+
+        // Cacher la bannière et le HUD avant de figer le temps :
+        // - la bannière figée (Time.deltaTime=0) bloque les raycasts si elle reste active
+        // - le canvas du HUD bloque lui aussi les clics sur l'écran de fin
+        CombatHUDManager.Instance?.HideBannerImmediate();
+        if (combatHUD != null) combatHUD.SetActive(false);
+
         if (combatEndScreen != null)
             combatEndScreen.ShowVictory();
     }
@@ -436,6 +445,10 @@ public class GridCombatManager : MonoBehaviour
 
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
+
+        // Cacher la bannière et le HUD avant de figer le temps (même raison que VictorySequence)
+        CombatHUDManager.Instance?.HideBannerImmediate();
+        if (combatHUD != null) combatHUD.SetActive(false);
 
         if (combatEndScreen != null)
             combatEndScreen.ShowDefeat();
