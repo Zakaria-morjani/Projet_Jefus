@@ -99,6 +99,12 @@ public class OppVisual : MonoBehaviour
         SoundManager.Instance?.PlayAttack();
     }
 
+    public void PlayAttackRanged()
+    {
+        animator.ResetTrigger("Attack");
+        animator.SetTrigger("Attack");
+    }
+
     public void PlayDefense()
     {
         animator.ResetTrigger("Defense");
@@ -147,7 +153,11 @@ public class OppVisual : MonoBehaviour
         health = Mathf.Max(0, health);
         Debug.Log($"[OppVisual] Opp reçoit {amount} dégâts. HP restants : {health}");
         if (health <= 0)
+        {
+            animator?.ResetTrigger("Hit");
+            animator?.ResetTrigger("Defense");
             StartCoroutine(DieAndTriggerVictory());
+        }
     }
 
     private IEnumerator DieAndTriggerVictory()

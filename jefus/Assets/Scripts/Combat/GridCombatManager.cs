@@ -156,7 +156,7 @@ public class GridCombatManager : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float t      = Mathf.Clamp01(elapsed / animationDuration);
-            float smooth = t * t * (3f - 2f * t);   // smoothstep : accélération puis décélération
+            float smooth = t * t * (3f - 2f * t);
 
             mainCam.orthographicSize   = Mathf.Lerp(originalZoomSize, combatZoomSize, smooth);
             mainCam.transform.position = Vector3.Lerp(startPos, targetPos, smooth);
@@ -167,8 +167,13 @@ public class GridCombatManager : MonoBehaviour
         mainCam.orthographicSize   = combatZoomSize;
         mainCam.transform.position = targetPos;
 
-        // Révéler la grille une fois l'animation terminée
+        // ── Initialiser la grille APRÈS le zoom — bounds calculés sur la vue combat ──
+        combatGrid.Initialize();
+        combatGridView.RebuildView();
         SetGridVisible(true);
+
+        PlaceHeroOnGrid();
+        PlaceOppOnGrid();
 
         // Petite pause pour laisser la grille apparaître avant le HUD
         yield return new WaitForSeconds(0.15f);
@@ -457,7 +462,11 @@ public class GridCombatManager : MonoBehaviour
         if (oppObject != null)
             QuestManager.Instance?.OnMonsterKilled(oppObject.tag);
         ExitCombat();
-        StartCoroutine(RespawnOppCoroutine());
+
+        if (oppObject != null && oppObject.CompareTag("BossOpp"))
+            oppObject.SetActive(false);
+        else
+            StartCoroutine(RespawnOppCoroutine());
     }
 
     private IEnumerator RespawnOppCoroutine()
@@ -511,6 +520,8 @@ public class GridCombatManager : MonoBehaviour
         // Arrêter le tour de l'OPP s'il était en cours (sinon la coroutine continue
         // de déplacer le monstre même après la fin du combat).
         oppObject.GetComponent<OppAI>()?.ResetForCombat();
+        // Relancer la patrouille du boss (ResetForCombat tue toutes les coroutines)
+        oppObject.GetComponent<BossOppAI>()?.RestartPatrol();
         OppVisual visual = oppObject.GetComponentInChildren<OppVisual>();
         visual?.SetFaceTarget(null);
         OppController ctrl = oppObject.GetComponent<OppController>();

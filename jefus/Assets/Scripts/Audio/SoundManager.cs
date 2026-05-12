@@ -11,10 +11,11 @@ public class SoundManager : MonoBehaviour
     public static SoundManager Instance { get; private set; }
 
     [Header("Noms des fichiers audio dans Assets/Resources/")]
-    [SerializeField] private string attackClipName       = "epee";
-    [SerializeField] private string dieClipName          = "die";
-    [SerializeField] private string victoryClipName      = "victory";
-    [SerializeField] private string questCompleteClipName = "quest_complete";
+    [SerializeField] private string attackClipName        = "epee";
+    [SerializeField] private string attackDistanceClipName = "attackDistance";
+    [SerializeField] private string dieClipName           = "die";
+    [SerializeField] private string victoryClipName       = "victory";
+    [SerializeField] private string questCompleteClipName  = "quest_complete";
 
     [Header("Volume")]
     [Range(0f, 1f)] [SerializeField] private float sfxVolume = 1f;
@@ -36,7 +37,8 @@ public class SoundManager : MonoBehaviour
 
     // ─── API publique ────────────────────────────────────────────────────────
 
-    public void PlayAttack()        => Play(attackClipName);
+    public void PlayAttack()         => Play(attackClipName);
+    public void PlayAttackDistance() => Play(attackDistanceClipName);
     public void PlayDie()           => Play(dieClipName);
     public void PlayQuestComplete() => Play(questCompleteClipName);
     public void PlayVictory()
