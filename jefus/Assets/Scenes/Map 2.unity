@@ -264554,9 +264554,11 @@ MonoBehaviour:
   combatHUD: {fileID: 1891972086}
   combatEndScreen: {fileID: 836228362}
   combatVignette: {fileID: 72042971}
+  objectsToHideDuringCombat: []
   combatTriggerDistance: 2
   combatZoomSize: 8
   cameraYOffset: -2
+  animationDuration: 0.5
 --- !u!4 &1848122840
 Transform:
   m_ObjectHideFlags: 0
@@ -264658,6 +264660,7 @@ MonoBehaviour:
   unityGrid: {fileID: 1066029341}
   combatCamera: {fileID: 519420031}
   topRowsToRemove: 1
+  bottomRowsToRemove: 1
 --- !u!4 &1869651974
 Transform:
   m_ObjectHideFlags: 0
@@ -264686,6 +264689,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -4912535594467750777, guid: b0a0e62f1d8b64145bce54335eb4ee2e, type: 3}
+      propertyPath: health
+      value: 10
+      objectReference: {fileID: 0}
     - target: {fileID: -3813772683277186879, guid: b0a0e62f1d8b64145bce54335eb4ee2e, type: 3}
       propertyPath: m_Mass
       value: 100
@@ -264812,6 +264819,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7799577169432801021, guid: b0a0e62f1d8b64145bce54335eb4ee2e, type: 3}
       propertyPath: m_Name
+      value: BossOpp
+      objectReference: {fileID: 0}
+    - target: {fileID: 7799577169432801021, guid: b0a0e62f1d8b64145bce54335eb4ee2e, type: 3}
+      propertyPath: m_TagString
       value: BossOpp
       objectReference: {fileID: 0}
     m_RemovedComponents: []

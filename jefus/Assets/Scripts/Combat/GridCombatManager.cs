@@ -280,6 +280,10 @@ public class GridCombatManager : MonoBehaviour
             OppAI activeOppAI = oppObject.GetComponent<OppAI>();
             if (activeOppAI != null) activeOppAI.ResetForCombat();
 
+            // Relancer la patrouille du boss (ResetForCombat tue toutes les coroutines)
+            BossOppAI bossAI = oppObject.GetComponent<BossOppAI>();
+            bossAI?.RestartPatrol();
+
             OppVisual oppVisualExit = oppObject.GetComponentInChildren<OppVisual>();
             if (oppVisualExit != null) oppVisualExit.SetFaceTarget(null);
 
@@ -489,7 +493,11 @@ public class GridCombatManager : MonoBehaviour
         if (oppObject != null)
             QuestManager.Instance?.OnMonsterKilled(oppObject.tag);
         ExitCombat();
-        StartCoroutine(RespawnOppCoroutine());
+
+        if (oppObject != null && oppObject.CompareTag("BossOpp"))
+            oppObject.SetActive(false);
+        else
+            StartCoroutine(RespawnOppCoroutine());
     }
 
     private IEnumerator RespawnOppCoroutine()

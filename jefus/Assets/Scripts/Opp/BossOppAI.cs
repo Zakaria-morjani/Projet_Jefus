@@ -34,6 +34,15 @@ public class BossOppAI : OppAI
 
     public bool HasPatrolPoints() => patrolPoints != null && patrolPoints.Length > 0;
 
+    /// <summary>
+    /// Redémarre la patrouille — appelé par GridCombatManager après la fin d'un combat.
+    /// </summary>
+    public void RestartPatrol()
+    {
+        StopAllCoroutines();
+        StartCoroutine(DelayedInit());
+    }
+
     // Utiliser OnEnable avec un délai évite de masquer ("hide") les fonctions Awake() et Start() cruciales de OppAI
     void OnEnable()
     {

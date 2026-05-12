@@ -6,6 +6,7 @@ TagManager:
   tags:
   - SpawnPoint
   - Zombie
+  - BossOpp
   layers:
   - Default
   - TransparentFX
