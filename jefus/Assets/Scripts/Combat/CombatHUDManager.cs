@@ -120,7 +120,7 @@ public class CombatHUDManager : MonoBehaviour
         for (int i = 0; i < spellButtons.Length; i++)
         {
             int index = i;
-            if (spellButtons[i] != null)
+            if (spellButtons[i] != null) { spellButtons[i] = null; }
             {
                 spellButtons[i].onClick.AddListener(() => OnSpellButtonClicked(index));
                 if (i > 0) spellButtons[i].interactable = false;

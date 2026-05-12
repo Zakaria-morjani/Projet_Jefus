@@ -17,7 +17,9 @@
       "Bash(powershell -NoProfile -Command \"Select-String -Path 'Assets\\\\Scenes\\\\Map 2.unity' -Pattern 'BossOpp' -Context 15 | head -80\")",
       "Bash(powershell -NoProfile -Command \"Select-String -Path 'Assets\\\\Scenes\\\\Map 2.unity' -Pattern 'm_TagString|m_Layer|BossOpp' | head -30\")",
       "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\" -Recurse -File)",
-      "Bash(Select-Object -First 50)"
+      "Bash(Select-Object -First 50)",
+      "PowerShell(git -C \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\" diff --name-only --diff-filter=U)",
+      "PowerShell(\\(Get-Content \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\\\\ProjectSettings\\\\TagManager.asset\" -Raw\\) -replace \"  - Zombie`r`n<<<<<<< HEAD`r`n  - BossOpp`r`n=======`r`n  - Goblin`r`n>>>>>>> origin/dev\", \"  - Zombie`r`n  - BossOpp`r`n  - Goblin\" | Set-Content \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\\\\ProjectSettings\\\\TagManager.asset\" -NoNewline)"
     ]
   }
 }
