@@ -46,28 +46,45 @@ public class OppTurnDirector : MonoBehaviour
 
     private IEnumerator TourDefensif()
     {
-        int pmApproche = oppVisual.movePoints / 2;
-        int pmFuite = oppVisual.movePoints - pmApproche;
-        yield return StartCoroutine(movement.SeRapprocher(heroVisual.currentCell, pmApproche));
+        bool peutCAC = gridHelper.PeutAtteindreMelee(oppVisual.currentCell, heroVisual.currentCell, oppVisual.movePoints);
+        if (peutCAC) yield return StartCoroutine(TourDefensifCAC());
+        else yield return StartCoroutine(TourDefensifDistance());
+    }
+
+    private IEnumerator TourDefensifCAC()
+    {
+        Vector2Int cible = gridHelper.FindClosestAdjacentCell(oppVisual.currentCell, heroVisual.currentCell, oppVisual.movePoints).Value;
+        int pmUtilises = gridHelper.TrouverChemin(oppVisual.currentCell, cible).Count;
+        yield return StartCoroutine(movement.DeplacerVers(cible));
         yield return StartCoroutine(actions.AttaquerCAC(oppVisual.actionPoints));
-        if (heroVisual.health <= 0)
-            yield break;
-        yield return StartCoroutine(movement.Fuir(heroVisual.currentCell, pmFuite));
+        if (heroVisual.health <= 0) yield break;
+        yield return StartCoroutine(movement.Fuir(heroVisual.currentCell, oppVisual.movePoints - pmUtilises));
+    }
+
+    private IEnumerator TourDefensifDistance()
+    {
+        Vector2Int? cible = gridHelper.FindCellPourPorteeDistance(oppVisual.currentCell, heroVisual.currentCell, oppVisual.movePoints, oppVisual.rangedRange);
+        int pmUtilises = 0;
+        if (cible.HasValue && cible.Value != oppVisual.currentCell)
+        {
+            pmUtilises = gridHelper.TrouverChemin(oppVisual.currentCell, cible.Value).Count;
+            yield return StartCoroutine(movement.DeplacerVers(cible.Value));
+        }
+        yield return StartCoroutine(actions.AttaquerDistance(oppVisual.actionPoints));
+        if (heroVisual.health <= 0) yield break;
+        yield return StartCoroutine(movement.Fuir(heroVisual.currentCell, oppVisual.movePoints - pmUtilises));
     }
 
     private IEnumerator TourCritique()
     {
         bool heroAPortee = gridHelper.IsAtRange(oppVisual.currentCell, heroVisual.currentCell, oppVisual.rangedRange);
-
         bool coince = debugForceCoince || gridHelper.EstCoince(oppVisual.currentCell, oppVisual.movePoints);
-       // bool coince = gridHelper.EstCoince(oppVisual.currentCell, oppVisual.movePoints);
 
         if (coince && !heroAPortee) yield break;
         if (!heroAPortee) { yield return StartCoroutine(movement.Fuir(heroVisual.currentCell, oppVisual.movePoints)); yield break; }
 
         yield return StartCoroutine(actions.AttaquerDistance(oppVisual.actionPoints));
-        if (heroVisual.health <= 0) 
-            yield break;   
-         yield return StartCoroutine(movement.Fuir(heroVisual.currentCell, oppVisual.movePoints));
+        if (heroVisual.health <= 0) yield break;
+        yield return StartCoroutine(movement.Fuir(heroVisual.currentCell, oppVisual.movePoints));
     }
 }

@@ -1,10 +1,8 @@
 ﻿using System.Collections.Generic;
-using Unity.VisualScripting.ReorderableList.Internal;
 using UnityEngine;
 
 public class OppGridHelper : MonoBehaviour
 {
-    
     [SerializeField] private CombatGrid combatGrid;
 
     public int Distance(Vector2Int a, Vector2Int b)
@@ -15,6 +13,25 @@ public class OppGridHelper : MonoBehaviour
 
     public bool IsAtRange(Vector2Int oppCell, Vector2Int heroCell, int rangedRange)
         => Distance(oppCell, heroCell) <= rangedRange;
+
+    public bool PeutAtteindreMelee(Vector2Int from, Vector2Int heroCell, int pm)
+    {
+        foreach (var c in TrouverCasesAccessibles(from, pm))
+            if (Distance(c, heroCell) == 1) return true;
+        return false;
+    }
+
+    public Vector2Int? FindCellPourPorteeDistance(Vector2Int from, Vector2Int heroCell, int pm, int range)
+    {
+        if (IsAtRange(from, heroCell, range)) return from;
+        var distances = TrouverDistancesAccessibles(from, pm);
+        Vector2Int? best = null;
+        int minCout = int.MaxValue;
+        foreach (var kvp in distances)
+            if (Distance(kvp.Key, heroCell) <= range && kvp.Value < minCout)
+            { minCout = kvp.Value; best = kvp.Key; }
+        return best;
+    }
 
     public Vector2Int? FindClosestAdjacentCell(Vector2Int from, Vector2Int heroCell, int maxPM)
     {
@@ -28,12 +45,17 @@ public class OppGridHelper : MonoBehaviour
         return CaseLaPlusLoinDuHeros(cases, heroCell);
     }
 
+    public bool EstCoince(Vector2Int from, int pm)
+        => TrouverCasesAccessibles(from, pm).Count == 0;
+
     private List<Vector2Int> TrouverCasesAccessibles(Vector2Int depart, int maxPM)
+        => new List<Vector2Int>(TrouverDistancesAccessibles(depart, maxPM).Keys);
+
+    private Dictionary<Vector2Int, int> TrouverDistancesAccessibles(Vector2Int depart, int maxPM)
     {
         var distances = new Dictionary<Vector2Int, int> { [depart] = 0 };
         var file = new Queue<Vector2Int>();
         file.Enqueue(depart);
-
         while (file.Count > 0)
         {
             var actuelle = file.Dequeue();
@@ -46,7 +68,7 @@ public class OppGridHelper : MonoBehaviour
             }
         }
         distances.Remove(depart);
-        return new List<Vector2Int>(distances.Keys);
+        return distances;
     }
 
     private Vector2Int? CaseLaPlusProcheduHeros(List<Vector2Int> cases, Vector2Int positionHeros)
@@ -101,8 +123,4 @@ public class OppGridHelper : MonoBehaviour
         chemin.Reverse();
         return chemin;
     }
-
-    public bool EstCoince(Vector2Int from, int pm)
-    => TrouverCasesAccessibles(from, pm).Count == 0;
-
 }
