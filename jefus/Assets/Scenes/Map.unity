@@ -250,7 +250,7 @@ GameObject:
   - component: {fileID: 177043259}
   m_Layer: 0
   m_Name: Hero
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3834,6 +3834,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   targetMonsterTag: Zombie
   killsRequired: 3
+  quest2MonsterTag: Goblin
+  quest2KillsRequired: 1
 --- !u!1 &243271485 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3354284847361536981, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
@@ -200393,7 +200395,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3386476887549131984, guid: f4e278decddef78428570632a0e3e3e1, type: 3}
       propertyPath: requiredLevel
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 9005519677066097565, guid: f4e278decddef78428570632a0e3e3e1, type: 3}
       propertyPath: m_LocalPosition.x
