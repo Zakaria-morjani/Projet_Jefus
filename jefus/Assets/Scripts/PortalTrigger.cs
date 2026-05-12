@@ -14,11 +14,24 @@ public class PortalTrigger : MonoBehaviour
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
+        Debug.Log($"[PortalTrigger] Awake sur '{gameObject.name}' dans la scène '{gameObject.scene.name}'");
     }
 
     private void Start()
     {
         PlayerStatsManager.OnLevelUp += OnPlayerLevelUp;
+
+        if (PlayerStatsManager.Instance == null)
+            Debug.LogWarning("[PortalTrigger] PlayerStatsManager.Instance est NULL au Start — le script est-il présent dans la scène ?");
+        else
+            Debug.Log($"[PortalTrigger] PlayerStatsManager trouvé — Niveau actuel : {PlayerStatsManager.Instance.Level}");
+
+        var col = GetComponent<Collider2D>();
+        if (col == null)
+            Debug.LogError("[PortalTrigger] Aucun Collider2D trouvé sur ce GameObject !");
+        else
+            Debug.Log($"[PortalTrigger] Collider2D : {col.GetType().Name} | isTrigger = {col.isTrigger}");
+
         UpdateLockState();
     }
 
@@ -34,20 +47,30 @@ public class PortalTrigger : MonoBehaviour
         isUnlocked = PlayerStatsManager.Instance != null
             && PlayerStatsManager.Instance.Level >= requiredLevel;
 
+        Debug.Log($"[PortalTrigger] UpdateLockState — Niveau : {PlayerStatsManager.Instance?.Level ?? -1} / Requis : {requiredLevel} → {(isUnlocked ? "DÉVERROUILLÉ" : "VERROUILLÉ")}");
+
         if (spriteRenderer != null)
             spriteRenderer.color = isUnlocked ? Color.white : new Color(0.4f, 0.4f, 0.4f, 1f);
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (!other.CompareTag("Player")) return;
+        Debug.Log($"[PortalTrigger] OnTriggerEnter2D — objet touché : '{other.gameObject.name}' | tag : '{other.tag}'");
+
+        if (!other.CompareTag("Player"))
+        {
+            Debug.Log("[PortalTrigger] Ignoré : l'objet n'a pas le tag 'Player'");
+            return;
+        }
 
         if (!isUnlocked)
         {
+            Debug.Log($"[PortalTrigger] Portail verrouillé → affichage du message");
             FloatingMessageUI.Show($"Atteins le niveau {requiredLevel} pour passer !");
             return;
         }
 
+        Debug.Log($"[PortalTrigger] Portail déverrouillé → téléportation vers '{targetScene}'");
         teleportCoroutine = StartCoroutine(TeleportAfterDelay());
     }
 
@@ -55,6 +78,7 @@ public class PortalTrigger : MonoBehaviour
     {
         if (!other.CompareTag("Player")) return;
 
+        Debug.Log("[PortalTrigger] Joueur sorti du portail — téléportation annulée");
         if (teleportCoroutine != null)
         {
             StopCoroutine(teleportCoroutine);
