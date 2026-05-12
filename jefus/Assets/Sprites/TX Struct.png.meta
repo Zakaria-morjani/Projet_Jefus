@@ -171,7 +171,17 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
-      physicsShape: []
+      physicsShape:
+      - - {x: 32, y: 29}
+        - {x: 18, y: 29}
+        - {x: 18, y: -29}
+        - {x: -18, y: -31}
+        - {x: -17, y: 29}
+        - {x: -32, y: 29}
+        - {x: -32, y: -31}
+        - {x: -17, y: -31}
+        - {x: 17, y: -31}
+        - {x: 32, y: -31}
       tessellationDetail: 0
       bones: []
       spriteID: 6ce7cf1a19e8555b0800000000000000
@@ -193,7 +203,17 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
-      physicsShape: []
+      physicsShape:
+      - - {x: 32.5, y: 29}
+        - {x: 18, y: 29}
+        - {x: 18, y: -29}
+        - {x: -18, y: -31}
+        - {x: -17, y: 29}
+        - {x: -32, y: 29}
+        - {x: -32.5, y: -31}
+        - {x: -17, y: -31}
+        - {x: 17, y: -31}
+        - {x: 32, y: -31}
       tessellationDetail: 0
       bones: []
       spriteID: def35b88a2557f100800000000000000
@@ -215,7 +235,17 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
-      physicsShape: []
+      physicsShape:
+      - - {x: 32.5, y: 29}
+        - {x: 18, y: 29}
+        - {x: 18, y: -29}
+        - {x: -18, y: -31}
+        - {x: -17, y: 29}
+        - {x: -32, y: 29}
+        - {x: -32.5, y: -31}
+        - {x: -17, y: -31}
+        - {x: 17, y: -31}
+        - {x: 32, y: -31}
       tessellationDetail: 0
       bones: []
       spriteID: 520f03f6a28237150800000000000000
@@ -238,16 +268,14 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape:
-      - - {x: 34, y: 29}
-        - {x: 18, y: 29}
-        - {x: 18, y: -29}
-        - {x: -18, y: -31}
-        - {x: -17, y: 29}
-        - {x: -32, y: 29}
-        - {x: -33, y: -31}
-        - {x: -17, y: -31}
-        - {x: 17, y: -31}
-        - {x: 32, y: -31}
+      - - {x: -16, y: -32}
+        - {x: -17, y: -13}
+        - {x: -32, y: -13}
+        - {x: -32, y: -32}
+      - - {x: 16, y: -32}
+        - {x: 32, y: -32}
+        - {x: 32, y: -14}
+        - {x: 16, y: -14}
       tessellationDetail: 0
       bones: []
       spriteID: 785710af64cce8990800000000000000
@@ -269,7 +297,17 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
-      physicsShape: []
+      physicsShape:
+      - - {x: 32, y: 29}
+        - {x: 18, y: 29}
+        - {x: 18, y: -29}
+        - {x: -18, y: -31}
+        - {x: -17, y: 29}
+        - {x: -32, y: 29}
+        - {x: -32, y: -31}
+        - {x: -17, y: -31}
+        - {x: 17, y: -31}
+        - {x: 32, y: -31}
       tessellationDetail: 0
       bones: []
       spriteID: 7180bb78d5dbbe8f0800000000000000
@@ -291,7 +329,17 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
-      physicsShape: []
+      physicsShape:
+      - - {x: 32.5, y: 29}
+        - {x: 18, y: 29}
+        - {x: 18, y: -29}
+        - {x: -18, y: -31}
+        - {x: -17, y: 29}
+        - {x: -32, y: 29}
+        - {x: -32.5, y: -31}
+        - {x: -17, y: -31}
+        - {x: 17, y: -31}
+        - {x: 32, y: -31}
       tessellationDetail: 0
       bones: []
       spriteID: f5310236ca539dad0800000000000000
@@ -313,7 +361,17 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
-      physicsShape: []
+      physicsShape:
+      - - {x: 32.5, y: 29}
+        - {x: 18, y: 29}
+        - {x: 18, y: -29}
+        - {x: -18, y: -31}
+        - {x: -17, y: 29}
+        - {x: -32, y: 29}
+        - {x: -32.5, y: -31}
+        - {x: -17, y: -31}
+        - {x: 17, y: -31}
+        - {x: 32, y: -31}
       tessellationDetail: 0
       bones: []
       spriteID: 347dd2c761b6edcc0800000000000000
@@ -335,7 +393,15 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
-      physicsShape: []
+      physicsShape:
+      - - {x: -17, y: -32}
+        - {x: -17, y: -17}
+        - {x: -32, y: -17}
+        - {x: -32, y: -32}
+      - - {x: 16, y: -32}
+        - {x: 32, y: -31}
+        - {x: 31, y: -17}
+        - {x: 16, y: -17}
       tessellationDetail: 0
       bones: []
       spriteID: 1e0f2325c53c461b0800000000000000
@@ -357,7 +423,17 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
-      physicsShape: []
+      physicsShape:
+      - - {x: 34, y: 29}
+        - {x: 18, y: 29}
+        - {x: 18, y: -29}
+        - {x: -18, y: -31}
+        - {x: -17, y: 29}
+        - {x: -32, y: 29}
+        - {x: -33, y: -31}
+        - {x: -17, y: -31}
+        - {x: 17, y: -31}
+        - {x: 32, y: -31}
       tessellationDetail: 0
       bones: []
       spriteID: ea2814f6df00c50b0800000000000000
@@ -380,21 +456,16 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape:
-      - - {x: 44, y: -31.602768}
-        - {x: 34, y: -28}
-        - {x: 34, y: -6}
-        - {x: 33, y: -3}
-        - {x: 33, y: 1}
-        - {x: 44, y: 2}
-        - {x: 44, y: 9}
-        - {x: -29, y: 46}
-        - {x: -34, y: 48}
-        - {x: -44, y: 48}
-        - {x: -44, y: -40}
-        - {x: -35, y: -40}
-        - {x: 26, y: -40}
-        - {x: 26, y: -41}
-        - {x: 44, y: -41}
+      - - {x: 34, y: 29}
+        - {x: 18, y: 29}
+        - {x: 18, y: -29}
+        - {x: -18, y: -31}
+        - {x: -17, y: 29}
+        - {x: -32, y: 29}
+        - {x: -33, y: -31}
+        - {x: -17, y: -31}
+        - {x: 17, y: -31}
+        - {x: 32, y: -31}
       tessellationDetail: 0
       bones: []
       spriteID: 675b3dd2f33245e90800000000000000
@@ -416,7 +487,17 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
-      physicsShape: []
+      physicsShape:
+      - - {x: 34, y: 29}
+        - {x: 18, y: 29}
+        - {x: 18, y: -29}
+        - {x: -18, y: -31}
+        - {x: -17, y: 29}
+        - {x: -32, y: 29}
+        - {x: -33, y: -31}
+        - {x: -17, y: -31}
+        - {x: 17, y: -31}
+        - {x: 32, y: -31}
       tessellationDetail: 0
       bones: []
       spriteID: 213255f6634cf2090800000000000000
@@ -438,7 +519,17 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
-      physicsShape: []
+      physicsShape:
+      - - {x: 34, y: 29}
+        - {x: 18, y: 29}
+        - {x: 18, y: -29}
+        - {x: -18, y: -31}
+        - {x: -17, y: 29}
+        - {x: -32, y: 29}
+        - {x: -33, y: -31}
+        - {x: -17, y: -31}
+        - {x: 17, y: -31}
+        - {x: 32, y: -31}
       tessellationDetail: 0
       bones: []
       spriteID: 7db8c36b2941c5600800000000000000
