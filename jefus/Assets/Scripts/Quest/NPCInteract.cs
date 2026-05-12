@@ -3,28 +3,42 @@ using UnityEngine;
 // Gère le PNJ sur la map :
 //   - "?" au-dessus du PNJ (World Space, déjà configuré dans la scène)
 //   - Bouton "Parler" en bas à gauche quand le héros est proche (comme "Lancer le combat")
-//   - Panel de dialogue centré avec Accepter / Fermer
+//   - Panel de dialogue centré — gère les deux quêtes en séquence
 public class NPCInteract : MonoBehaviour
 {
     [Header("Références scène")]
     [SerializeField] private GameObject heroObject;
 
     [Header("Visuel PNJ")]
-    // Le "?" au-dessus du PNJ — GameObject World Space déjà dans la scène
     [SerializeField] private GameObject questionMark;
 
     [Header("Paramètres")]
     [SerializeField] private float interactRadius = 2.5f;
     [SerializeField] private string npcName = "Villageois";
 
-    // État interne
-    private bool isNear            = false;
-    private bool dialogueOpen      = false;
-    private bool rewardSoundPlayed = false; // son joué une seule fois quand le joueur voit la récompense
+    private bool isNear              = false;
+    private bool dialogueOpen        = false;
+    private bool rewardSoundPlayed   = false; // son quête 1 — joué une seule fois
+    private bool reward2SoundPlayed  = false; // son quête 2 — joué une seule fois
 
-    // Textes selon l'état de la quête
-    private const string TexteDisponible = "Aventurier ! Un monstre dangereux rôde dans la région.\nVaincs-le 3 fois pour prouver ta valeur !\nJe te récompenserai d'un bonus permanent !";
-    private const string TexteTerminee   = "Bravo ! Tu as vaincu le monstre 3 fois.\nVoici ta récompense : +1 PA pour tous tes combats !";
+    // ── Textes quête 1 ───────────────────────────────────────────────────────
+    private const string TexteQ1Dispo =
+        "Aventurier ! Un Zombie dangereux rôde dans la région.\n" +
+        "Vaincs-le 3 fois pour prouver ta valeur !\n" +
+        "Je te récompenserai d'un bonus permanent !";
+
+    // Affiché après Q1 terminée, avant que Q2 soit acceptée
+    private const string TexteQ1TermineeQ2Dispo =
+        "Bravo ! Tu as vaincu le Zombie 3 fois.\n" +
+        "Voici ta récompense : +1 PA pour tous tes combats !\n\n" +
+        "Nouvelle mission : le Gobelin menace la région.\n" +
+        "Vaincs-le et tu gagneras +5 dégâts permanent !";
+
+    // ── Textes quête 2 ───────────────────────────────────────────────────────
+    private const string TexteQ2Terminee =
+        "Incroyable ! Tu as vaincu le Gobelin !\n" +
+        "Tu as gagné +5 dégâts permanents pour tous tes combats.\n" +
+        "Merci, aventurier !";
 
     void Update()
     {
@@ -33,67 +47,83 @@ public class NPCInteract : MonoBehaviour
         float dist = Vector2.Distance(transform.position, heroObject.transform.position);
         isNear = dist <= interactRadius;
 
-        // Fermer le dialogue si le héros s'éloigne
         if (!isNear) dialogueOpen = false;
 
-        // Le "?" disparaît quand la quête est terminée
+        // Le "?" disparaît uniquement quand LES DEUX quêtes sont terminées
         if (questionMark != null)
-            questionMark.SetActive(!QuestManager.Instance.QuestComplete);
+            questionMark.SetActive(!QuestManager.Instance.Quest2Complete);
     }
 
     void OnGUI()
     {
         if (QuestManager.Instance == null) return;
 
-        // ── Bouton "Parler" en bas à gauche (comme "Lancer le combat") ──────────
-        // Toujours visible quand on est proche — le dialogue final permet de voir la récompense
         if (isNear && !dialogueOpen)
         {
             if (GUI.Button(new Rect(10, Screen.height - 60, 150, 40), "Parler"))
                 dialogueOpen = true;
         }
 
-        // ── Panel de dialogue centré ──────────────────────────────────────────
-        if (dialogueOpen)
+        if (!dialogueOpen) return;
+
+        QuestManager q = QuestManager.Instance;
+
+        // Sons de récompense — joués une seule fois à l'ouverture du dialogue de fin
+        if (q.QuestComplete && !rewardSoundPlayed)
         {
-            // Jouer le son de récompense UNE SEULE FOIS quand le joueur voit le message final
-            if (QuestManager.Instance.QuestComplete && !rewardSoundPlayed)
-            {
-                rewardSoundPlayed = true;
-                SoundManager.Instance?.PlayQuestComplete();
-            }
-            float pw = 420f;   // largeur du panel
-            float ph = 220f;   // hauteur du panel
-            float px = (Screen.width  - pw) / 2f;
-            float py = (Screen.height - ph) / 2f;
-
-            // Fond du panel
-            GUI.Box(new Rect(px, py, pw, ph), npcName);
-
-            // Texte du dialogue — affiche la progression quand la quête est en cours
-            string texte;
-            if (QuestManager.Instance.QuestComplete)
-                texte = TexteTerminee;
-            else if (QuestManager.Instance.QuestStarted)
-                texte = $"Le monstre est encore dangereux...\nVictoires : {QuestManager.Instance.KillCount} / {QuestManager.Instance.KillsRequired}\nContinue !";
-            else
-                texte = TexteDisponible;
-
-            GUI.Label(new Rect(px + 20, py + 40, pw - 40, ph - 100), texte);
-
-            // Bouton "Accepter" — visible seulement si la quête n'a pas encore commencé
-            if (!QuestManager.Instance.QuestStarted && !QuestManager.Instance.QuestComplete)
-            {
-                if (GUI.Button(new Rect(px + 20, py + ph - 55, 180, 40), "Accepter la quête"))
-                {
-                    QuestManager.Instance.StartQuest();
-                    dialogueOpen = false;
-                }
-            }
-
-            // Bouton "Fermer" — toujours visible
-            if (GUI.Button(new Rect(px + pw - 200, py + ph - 55, 180, 40), "Fermer"))
-                dialogueOpen = false;
+            rewardSoundPlayed = true;
+            SoundManager.Instance?.PlayQuestComplete();
         }
+        if (q.Quest2Complete && !reward2SoundPlayed)
+        {
+            reward2SoundPlayed = true;
+            SoundManager.Instance?.PlayQuestComplete();
+        }
+
+        float pw = 420f;
+        float ph = 220f;
+        float px = (Screen.width  - pw) / 2f;
+        float py = (Screen.height - ph) / 2f;
+
+        GUI.Box(new Rect(px, py, pw, ph), npcName);
+
+        // ── Choix du texte selon l'état des quêtes ───────────────────────────
+        string texte;
+        if (q.Quest2Complete)
+            texte = TexteQ2Terminee;
+        else if (q.Quest2Started)
+            texte = $"Le Gobelin est encore dangereux...\nVictoires : {q.Quest2KillCount} / {q.Quest2KillsRequired}\nContinue !";
+        else if (q.QuestComplete)
+            texte = TexteQ1TermineeQ2Dispo;
+        else if (q.QuestStarted)
+            texte = $"Le Zombie est encore dangereux...\nVictoires : {q.KillCount} / {q.KillsRequired}\nContinue !";
+        else
+            texte = TexteQ1Dispo;
+
+        GUI.Label(new Rect(px + 20, py + 40, pw - 40, ph - 100), texte);
+
+        // ── Bouton "Accepter" quête 1 ────────────────────────────────────────
+        if (!q.QuestStarted && !q.QuestComplete)
+        {
+            if (GUI.Button(new Rect(px + 20, py + ph - 55, 180, 40), "Accepter la quête"))
+            {
+                q.StartQuest();
+                dialogueOpen = false;
+            }
+        }
+
+        // ── Bouton "Accepter" quête 2 (Q1 terminée, Q2 pas encore commencée) ─
+        if (q.QuestComplete && !q.Quest2Started && !q.Quest2Complete)
+        {
+            if (GUI.Button(new Rect(px + 20, py + ph - 55, 180, 40), "Accepter la quête 2"))
+            {
+                q.StartQuest2();
+                dialogueOpen = false;
+            }
+        }
+
+        // ── Bouton "Fermer" — toujours visible ───────────────────────────────
+        if (GUI.Button(new Rect(px + pw - 200, py + ph - 55, 180, 40), "Fermer"))
+            dialogueOpen = false;
     }
 }

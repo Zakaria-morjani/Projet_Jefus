@@ -1,65 +1,91 @@
 using UnityEngine;
 
-//   1. Le joueur parle au PNJ → la quête s'active
-//   2. Le joueur vainc le monstre cible → récompense +1 PA permanent
-//   3. La quête ne peut pas être validée deux fois
+//   Quête 1 : vaincre le Zombie 3 fois → +1 PA permanent
+//   Quête 2 : vaincre le Gobelin 1 fois → +5 dégâts permanent
+//   Chaque quête ne peut pas être validée deux fois
 public class QuestManager : MonoBehaviour
 {
     public static QuestManager Instance { get; private set; }
 
-    [Header("Configuration de la quête")]
-    // Tag Unity du monstre à vaincre
+    [Header("Quête 1 — Zombie")]
     [SerializeField] private string targetMonsterTag = "Zombie";
-    // Nombre de victoires nécessaires pour compléter la quête
     [SerializeField] private int killsRequired = 3;
 
+    [Header("Quête 2 — Gobelin")]
+    [SerializeField] private string quest2MonsterTag = "Goblin";
+    [SerializeField] private int quest2KillsRequired = 1;
+
+    // ── Quête 1 ──────────────────────────────────────────────────────────────
     public bool QuestStarted  { get; private set; } = false;
     public bool QuestComplete { get; private set; } = false;
-
-    // Compteur de victoires — affiché dans le dialogue du PNJ
-    public int KillCount      { get; private set; } = 0;
-    public int KillsRequired  => killsRequired;
-
-    // Bonus PA permanent gagné — lu par GridCombatManager au début de chaque combat
+    public int  KillCount     { get; private set; } = 0;
+    public int  KillsRequired => killsRequired;
+    // Bonus PA permanent — lu par GridCombatManager au début de chaque combat
     public int PermanentBonusPA { get; private set; } = 0;
+
+    // ── Quête 2 ──────────────────────────────────────────────────────────────
+    public bool Quest2Started  { get; private set; } = false;
+    public bool Quest2Complete { get; private set; } = false;
+    public int  Quest2KillCount    { get; private set; } = 0;
+    public int  Quest2KillsRequired => quest2KillsRequired;
+    // Bonus dégâts permanent — lu par GridCombatManager au début de chaque combat
+    public int PermanentBonusDamage { get; private set; } = 0;
 
     void Awake()
     {
-        // Singleton : une seule instance, survit entre les scènes
         if (Instance != null) { Destroy(gameObject); return; }
         Instance = this;
         DontDestroyOnLoad(gameObject);
     }
 
-    // Appelé par NPCInteract quand le joueur clique sur "Interagir"
+    // ── Démarrage des quêtes ─────────────────────────────────────────────────
+
     public void StartQuest()
     {
-        // on ne peut pas démarrer une quête déjà commencée ou terminée
         if (QuestStarted || QuestComplete) return;
         QuestStarted = true;
-        Debug.Log($"[QuestManager] Quête démarrée : vaincre le {targetMonsterTag} !");
+        Debug.Log($"[QuestManager] Quête 1 démarrée : vaincre le {targetMonsterTag} {killsRequired} fois !");
     }
 
-    // Appelé par GridCombatManager après chaque victoire 
+    // Peut être appelé uniquement une fois la quête 1 terminée
+    public void StartQuest2()
+    {
+        if (!QuestComplete) return;
+        if (Quest2Started || Quest2Complete) return;
+        Quest2Started = true;
+        Debug.Log($"[QuestManager] Quête 2 démarrée : vaincre le {quest2MonsterTag} !");
+    }
+
+    // ── Notification de victoire ─────────────────────────────────────────────
+
     public void OnMonsterKilled(string monsterTag)
     {
-        // Ignorer si : quête pas commencée, déjà terminée, ou mauvais monstre
-        if (!QuestStarted || QuestComplete) return;
-        if (monsterTag != targetMonsterTag) return;
-
-        KillCount++;
-        Debug.Log($"[QuestManager] Monstre vaincu ({KillCount}/{killsRequired}).");
-
-        // Quête complète seulement après killsRequired victoires
-        if (KillCount >= killsRequired)
+        // Quête 1
+        if (QuestStarted && !QuestComplete && monsterTag == targetMonsterTag)
         {
-            QuestComplete = true;
-            PermanentBonusPA += 1;
-            // Le son est joué dans NPCInteract quand le joueur revient voir le PNJ
-            Debug.Log("[QuestManager] Quête terminée ! +1 PA permanent débloqué.");
+            KillCount++;
+            Debug.Log($"[QuestManager] Q1 : {KillCount}/{killsRequired}");
+            if (KillCount >= killsRequired)
+            {
+                QuestComplete    = true;
+                PermanentBonusPA += 1;
+                Debug.Log("[QuestManager] Quête 1 terminée ! +1 PA permanent.");
+            }
+        }
+
+        // Quête 2
+        if (Quest2Started && !Quest2Complete && monsterTag == quest2MonsterTag)
+        {
+            Quest2KillCount++;
+            Debug.Log($"[QuestManager] Q2 : {Quest2KillCount}/{quest2KillsRequired}");
+            if (Quest2KillCount >= quest2KillsRequired)
+            {
+                Quest2Complete       = true;
+                PermanentBonusDamage += 5;
+                Debug.Log("[QuestManager] Quête 2 terminée ! +5 dégâts permanent.");
+            }
         }
     }
 
-    // Raccourci pour savoir si le monstre est la cible de la quête
     public bool IsTargetMonster(string tag) => tag == targetMonsterTag;
 }
