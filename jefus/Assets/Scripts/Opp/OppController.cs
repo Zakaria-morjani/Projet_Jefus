@@ -17,6 +17,10 @@ public class OppController : MonoBehaviour
 
     private bool canRoam = true;
 
+    // Mis à true par les sous-classes qui gèrent leur propre mouvement (ex : BossOppController).
+    // Empêche OppController de lancer RoamRoutine et de gérer les animations.
+    protected bool overrideMovement = false;
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -33,16 +37,14 @@ public class OppController : MonoBehaviour
         if (spriteRenderer == null)
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
 
-        // Lance la routine de déplacement automatique si on a un Rigidbody
-        if (rb != null)
-        {
+        if (rb != null && !overrideMovement)
             StartCoroutine(RoamRoutine());
-        }
     }
 
     void Update()
     {
-        // Ton code original pour gérer les animations reste le même
+        if (overrideMovement) return;
+
         bool isMoving = rb != null && rb.linearVelocity.sqrMagnitude > 0.01f;
 
         if (oppVisual != null)

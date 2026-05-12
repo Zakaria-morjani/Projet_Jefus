@@ -23,7 +23,7 @@ public class HeroVisual : MonoBehaviour
 
     void Start()
     {
-        baseMovePoints   = movePoints;
+        baseMovePoints = movePoints;
         baseActionPoints = actionPoints;
 
         animator = GetComponent<Animator>();
@@ -42,12 +42,39 @@ public class HeroVisual : MonoBehaviour
 
     void Update()
     {
-        if (faceTarget == null) return;
-        float dx = faceTarget.position.x - transform.position.x;
-        if (Mathf.Abs(dx) < 0.01f) return;
-        Vector3 scale = transform.localScale;
-        scale.x = dx > 0 ? Mathf.Abs(scale.x) : -Mathf.Abs(scale.x);
-        transform.localScale = scale;
+        // 1. Si le HeroController est actif, on est dans l'Overworld. On le laisse gérer le regard.
+        HeroController controller = GetComponent<HeroController>();
+        if (controller != null && controller.enabled) return;
+
+        // 2. On détermine qui regarder (l'adversaire)
+        Transform targetToFace = faceTarget;
+
+        // Si aucune cible n'est définie manuellement, on cherche l'adversaire (Opp ou Boss) dans la scène
+        if (targetToFace == null)
+        {
+            OppVisual opp = Object.FindFirstObjectByType<OppVisual>();
+            if (opp != null)
+            {
+                targetToFace = opp.transform;
+            }
+        }
+
+        // 3. On oriente le SpriteRenderer proprement
+        if (targetToFace != null)
+        {
+            SpriteRenderer sr = GetComponent<SpriteRenderer>();
+            if (sr == null) sr = GetComponentInChildren<SpriteRenderer>();
+
+            if (sr != null)
+            {
+                float dx = targetToFace.position.x - transform.position.x;
+                if (Mathf.Abs(dx) > 0.01f)
+                {
+                    // Si dx < 0, l'ennemi est à gauche, on active le flipX
+                    sr.flipX = dx < 0;
+                }
+            }
+        }
     }
 
     public void SetFaceTarget(Transform target) { faceTarget = target; }
@@ -68,8 +95,6 @@ public class HeroVisual : MonoBehaviour
 
     // ─────────────────────────────────────────
     // PLACEMENT LOGIQUE (sans bouger le transform)
-    // Appelé par CombatManager qui gère lui-même
-    // la position monde via CombatGrid.CellToWorld()
     // ─────────────────────────────────────────
 
     public void SetCurrentCell(Vector2Int cell)
@@ -78,7 +103,7 @@ public class HeroVisual : MonoBehaviour
     }
 
     // ─────────────────────────────────────────
-    // ANIMATIONS — appelées par HeroController
+    // ANIMATIONS
     // ─────────────────────────────────────────
 
     public void PlayWalk(bool isWalking)
@@ -97,7 +122,6 @@ public class HeroVisual : MonoBehaviour
     {
         animator.ResetTrigger("Attack_Sort");
         animator.SetTrigger("Attack_Sort");
-        //SoundManager.Instance?.PlayAttack();
     }
 
     public void PlayDie()
@@ -168,6 +192,7 @@ public class HeroVisual : MonoBehaviour
     {
         health -= amount;
         health = Mathf.Max(0, health);
+        PlayerStatsManager.Instance?.AddDamageTaken(amount);
         Debug.Log($"[HeroVisual] Héros reçoit {amount} dégâts. HP restants : {health}");
         CombatHUDManager.Instance?.UpdateHealthBars();
         if (health <= 0)
@@ -183,20 +208,16 @@ public class HeroVisual : MonoBehaviour
     }
 
     // ─────────────────────────────────────────
-    // RESET
+    // RESET & STATS
     // ─────────────────────────────────────────
     public void ResetStats()
     {
-        health       = maxHealth;
-        movePoints   = baseMovePoints;
+        health = maxHealth;
+        movePoints = baseMovePoints;
         actionPoints = baseActionPoints;
         if (animator != null)
             animator.Rebind();
     }
-
-    // ─────────────────────────────────────────
-    // STATS
-    // ─────────────────────────────────────────
 
     public void SetMovePoints(int value) { movePoints = value; }
     public void SetActionPoints(int value) { actionPoints = value; }
@@ -204,6 +225,15 @@ public class HeroVisual : MonoBehaviour
     public int GetMovePoints() => movePoints;
     public int GetActionPoints() => actionPoints;
     public int GetDamage() => damage;
+
+    // Augmente définitivement PM et PA (survit aux ResetStats entre les combats).
+    public void AddPermanentStats(int extraPM, int extraPA)
+    {
+        baseMovePoints   += extraPM;
+        baseActionPoints += extraPA;
+        movePoints       += extraPM;
+        actionPoints     += extraPA;
+    }
 
     public void TakeDamage(int amount)
     {

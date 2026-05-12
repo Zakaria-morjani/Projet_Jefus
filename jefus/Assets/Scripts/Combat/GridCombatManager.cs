@@ -4,6 +4,7 @@ using UnityEngine;
 public class GridCombatManager : MonoBehaviour
 {
     public static GridCombatManager Instance { get; private set; }
+    public static bool IsInCombat => Instance != null && Instance.isInCombat;
 
     // Expose le monstre actif pour que CombatHUDManager sache toujours
     // contre quel monstre le joueur est en train de se battre.
@@ -26,12 +27,16 @@ public class GridCombatManager : MonoBehaviour
     [SerializeField] private CombatEndScreen combatEndScreen;
     [SerializeField] private GameObject combatVignette;
 
+    [Header("Objets à cacher pendant le combat (PNJ, décorations, etc.)")]
+    [SerializeField] private GameObject[] objectsToHideDuringCombat;
+
     [Header("Proximité")]
     [SerializeField] private float combatTriggerDistance = 3f;
 
     [Header("Caméra de Combat")]
     [SerializeField] private float combatZoomSize = 7f;
     [SerializeField] private float cameraYOffset = -2f;
+    [SerializeField] private float animationDuration = 0.5f;
     private float originalZoomSize;
 
     private bool isInCombat = false;
@@ -49,6 +54,15 @@ public class GridCombatManager : MonoBehaviour
         SetGridVisible(false);
         if (combatHUD != null)
             combatHUD.SetActive(false);
+
+        // Le héros peut arriver par téléportation (DontDestroyOnLoad) et ne pas
+        // être assigné dans l'Inspector de Map 2 — on le trouve via son tag.
+        if (heroObject == null)
+        {
+            GameObject found = GameObject.FindWithTag("Player");
+            if (found != null) heroObject = found;
+            else Debug.LogWarning("[GridCombatManager] Hero introuvable ! Vérifie le tag 'Player'.");
+        }
     }
 
     // Retourne le monstre le plus proche du héros s'il est à portée,
@@ -71,7 +85,6 @@ public class GridCombatManager : MonoBehaviour
         isInCombat = true;
 
         // Cacher tous les monstres sauf celui qu'on combat
-        // pour qu'ils n'apparaissent pas sur la grille de combat
         if (oppVariants != null)
             foreach (GameObject opp in oppVariants)
                 if (opp != null && opp != oppObject)
@@ -81,63 +94,133 @@ public class GridCombatManager : MonoBehaviour
         if (oppObject != null)
             preCombatOppPosition = oppObject.transform.position;
 
+        // S'assure que l'IA du monstre connaît le héros (cas Map 2 : héros arrivé par téléportation)
+        OppAI ai = oppObject?.GetComponent<OppAI>();
+        ai?.InitHero(heroObject);
+
         if (combatVignette != null) combatVignette.SetActive(true);
 
+        // Cacher les PNJ et autres objets pendant le combat
+        if (objectsToHideDuringCombat != null)
+            foreach (GameObject obj in objectsToHideDuringCombat)
+                if (obj != null) obj.SetActive(false);
+
+        // Désactiver les contrôleurs immédiatement (avant l'animation)
         HeroController heroController = heroObject.GetComponent<HeroController>();
         if (heroController != null)
         {
             heroController.enabled = false;
             Rigidbody2D rb = heroObject.GetComponent<Rigidbody2D>();
-            if (rb != null) rb.linearVelocity = Vector2.zero;
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.constraints = RigidbodyConstraints2D.FreezeAll;
+            }
         }
 
         if (oppObject != null)
         {
             OppController oppController = oppObject.GetComponent<OppController>();
-            if (oppController != null) oppController.enabled = false;
+            if (oppController != null)
+            {
+                oppController.StopRoaming();
+                oppController.enabled = false;
+            }
             Rigidbody2D oppRb = oppObject.GetComponent<Rigidbody2D>();
-            if (oppRb != null) oppRb.linearVelocity = Vector2.zero;
+            if (oppRb != null)
+            {
+                oppRb.linearVelocity = Vector2.zero;
+                oppRb.constraints = RigidbodyConstraints2D.FreezeAll;
+            }
         }
 
+        // Figer la caméra de suivi et récupérer la caméra principale
         if (cameraFollow != null)
         {
             cameraFollow.SnapToTarget();
             cameraFollow.enabled = false;
-            mainCam = Camera.main;
         }
+        mainCam = Camera.main;
 
+        // Lancer l'animation — la grille et le HUD apparaissent à la fin
+        StartCoroutine(EnterCombatAnimation());
+    }
+
+    private IEnumerator EnterCombatAnimation()
+    {
+        // Sauvegarder l'état original de la caméra
+        originalZoomSize = mainCam.orthographicSize;
+        Vector3 startPos  = mainCam.transform.position;
+        Vector3 targetPos = startPos + new Vector3(0, cameraYOffset, 0);
+
+        // ── Initialiser la grille AVANT l'animation ────────────────────────────
+        // Calculée avec la caméra à sa position originale (avant le cameraYOffset).
+        // Une fois la caméra décalée vers le bas, la grille apparaît dans la partie
+        // haute de l'écran, bien au-dessus du HUD — comportement identique à l'ancien code.
         combatGrid.Initialize();
         combatGridView.RebuildView();
-        SetGridVisible(true);
+        SetGridVisible(false);   // cachée pendant l'animation
 
+        // Toujours remettre les PV du monstre à leur max au début d'un nouveau combat.
+        // Nécessaire si le joueur a quitté le combat précédent sans tuer le monstre
+        // (ExitCombat via "Quitter" ne remet pas les stats à zéro).
+        if (oppObject != null)
+        {
+            OppVisual oppViz = oppObject.GetComponentInChildren<OppVisual>();
+            if (oppViz != null) oppViz.ResetStats();
+            OppAI oppAI = oppObject.GetComponent<OppAI>();
+            if (oppAI != null) oppAI.ResetForCombat();
+        }
         PlaceHeroOnGrid();
         PlaceOppOnGrid();
 
-        if (mainCam != null)
+        // ── Animation smoothstep caméra → vue combat ──────────────────────────
+        float elapsed = 0f;
+        while (elapsed < animationDuration)
         {
-            originalZoomSize = mainCam.orthographicSize;
-            mainCam.orthographicSize = combatZoomSize;
-            mainCam.transform.position += new Vector3(0, cameraYOffset, 0);
+            elapsed += Time.deltaTime;
+            float t      = Mathf.Clamp01(elapsed / animationDuration);
+            float smooth = t * t * (3f - 2f * t);   // smoothstep : accélération puis décélération
+
+            mainCam.orthographicSize   = Mathf.Lerp(originalZoomSize, combatZoomSize, smooth);
+            mainCam.transform.position = Vector3.Lerp(startPos, targetPos, smooth);
+            yield return null;
         }
-        
+
+        // Assurer la position finale exacte
+        mainCam.orthographicSize   = combatZoomSize;
+        mainCam.transform.position = targetPos;
+
+        // Révéler la grille une fois l'animation terminée
+        SetGridVisible(true);
+
+        // Petite pause pour laisser la grille apparaître avant le HUD
+        yield return new WaitForSeconds(0.15f);
+
+        // ── Activer le HUD ─────────────────────────────────────────────────────
         if (combatHUD != null)
             combatHUD.SetActive(true);
 
-        // Réinitialiser les bonus (dégâts de sort, PA, PM) avant chaque combat
+        // Forcer l'activation du panel même s'il était inactif dans l'Inspector
+        CombatHUDManager hudManager = FindFirstObjectByType<CombatHUDManager>(FindObjectsInactive.Include);
+        if (hudManager != null) hudManager.gameObject.SetActive(true);
+
+        // ── Initialiser l'état du combat ───────────────────────────────────────
         CombatHUDManager.Instance?.ResetCombatBonuses();
+        if (QuestManager.Instance != null && QuestManager.Instance.PermanentBonusPA > 0)
+            CombatHUDManager.Instance?.AddActionPoints(QuestManager.Instance.PermanentBonusPA);
         movementSystem?.ResetBonusPM();
 
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         OppVisual  oppVisual  = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
 
-        // Brancher le facing : chaque perso regarde l'autre en permanence
+        // Brancher le facing : chaque perso regarde l'autre
         if (heroVisual != null && oppVisual != null)
         {
             heroVisual.SetFaceTarget(oppVisual.transform);
             oppVisual.SetFaceTarget(heroVisual.transform);
         }
 
-        // Mise à jour immédiate de tous les indicateurs avant le premier tour
         CombatHUDManager.Instance?.ForceRefreshHUD();
 
         if (movementSystem != null)
@@ -181,6 +264,11 @@ public class GridCombatManager : MonoBehaviour
 
         if (combatVignette != null) combatVignette.SetActive(false);
 
+        // Réafficher les PNJ et autres objets après le combat
+        if (objectsToHideDuringCombat != null)
+            foreach (GameObject obj in objectsToHideDuringCombat)
+                if (obj != null) obj.SetActive(true);
+
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         if (heroVisual != null)
         {
@@ -194,7 +282,11 @@ public class GridCombatManager : MonoBehaviour
 
         heroObject.transform.position = preCombatHeroPosition;
         Rigidbody2D rb = heroObject.GetComponent<Rigidbody2D>();
-        if (rb != null) rb.linearVelocity = Vector2.zero;
+        if (rb != null)
+        {
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+            rb.linearVelocity = Vector2.zero;
+        }
 
         if (oppObject != null)
         {
@@ -210,7 +302,11 @@ public class GridCombatManager : MonoBehaviour
             if (oppController != null) oppController.enabled = true;
             oppObject.transform.position = preCombatOppPosition;
             Rigidbody2D oppRb = oppObject.GetComponent<Rigidbody2D>();
-            if (oppRb != null) oppRb.linearVelocity = Vector2.zero;
+            if (oppRb != null)
+            {
+                oppRb.constraints = RigidbodyConstraints2D.FreezeRotation;
+                oppRb.linearVelocity = Vector2.zero;
+            }
 
             // Forcer l'animation idle APRÈS la réactivation du contrôleur,
             // sinon OppController relance Walk immédiatement.
@@ -315,6 +411,8 @@ public class GridCombatManager : MonoBehaviour
 
     public void TriggerVictory()
     {
+        PlayerStatsManager.Instance?.RegisterKill();
+
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
 
@@ -334,6 +432,8 @@ public class GridCombatManager : MonoBehaviour
 
     public void TriggerDefeat()
     {
+        PlayerStatsManager.Instance?.RegisterDeath();
+
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
 
@@ -400,6 +500,9 @@ public class GridCombatManager : MonoBehaviour
 
     public void ExitCombatVictory()
     {
+        // Notifier le système de quête avec le tag du monstre vaincu
+        if (oppObject != null)
+            QuestManager.Instance?.OnMonsterKilled(oppObject.tag);
         ExitCombat();
         StartCoroutine(RespawnOppCoroutine());
     }
