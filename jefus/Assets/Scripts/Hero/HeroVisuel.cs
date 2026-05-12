@@ -192,6 +192,7 @@ public class HeroVisual : MonoBehaviour
     {
         health -= amount;
         health = Mathf.Max(0, health);
+        PlayerStatsManager.Instance?.AddDamageTaken(amount);
         Debug.Log($"[HeroVisual] Héros reçoit {amount} dégâts. HP restants : {health}");
         CombatHUDManager.Instance?.UpdateHealthBars();
         if (health <= 0)
@@ -224,6 +225,15 @@ public class HeroVisual : MonoBehaviour
     public int GetMovePoints() => movePoints;
     public int GetActionPoints() => actionPoints;
     public int GetDamage() => damage;
+
+    // Augmente définitivement PM et PA (survit aux ResetStats entre les combats).
+    public void AddPermanentStats(int extraPM, int extraPA)
+    {
+        baseMovePoints   += extraPM;
+        baseActionPoints += extraPA;
+        movePoints       += extraPM;
+        actionPoints     += extraPA;
+    }
 
     public void TakeDamage(int amount)
     {

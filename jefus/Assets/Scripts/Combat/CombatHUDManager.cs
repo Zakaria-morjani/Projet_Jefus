@@ -179,7 +179,12 @@ public class CombatHUDManager : MonoBehaviour
                         opp.PlayHit();
                         opp.TakeDamage(activeSpellDamage);
                     }
-                    Debug.Log($"[HUD] Attaque monstre ! PA restants : {remainingPA}");
+
+                    PlayerStatsManager.Instance?.AddDamageDealt(activeSpellDamage);
+
+                    UpdateHealthBar();
+                    CheckAutoEndTurn();
+                    Debug.Log($"[HUD] Attaque ! PA restants : {remainingPA}");
                 }
                 else
                 {
@@ -199,6 +204,8 @@ public class CombatHUDManager : MonoBehaviour
 
     void OnSpellButtonClicked(int index)
     {
+        // Bloquer le sort si le héros est en train de marcher
+        if (movementSystem != null && movementSystem.IsHeroMoving) return;
         if (remainingPA <= 0) return;
         if (heroVisual == null) return;
         if (combatGrid == null || combatGridView == null) return;

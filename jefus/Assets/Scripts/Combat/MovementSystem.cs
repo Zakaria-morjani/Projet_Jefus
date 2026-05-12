@@ -32,8 +32,10 @@ public class MovementSystem : MonoBehaviour
     // Est-ce qu'on est en phase de déplacement (en attente d'un clic) ?
     private bool isActive = false;
 
-    public int RemainingPM => remainingPM;
-    public int BonusPM     => bonusPM;
+    public int  RemainingPM  => remainingPM;
+    public int  BonusPM      => bonusPM;
+    // True pendant que le héros se déplace — bloque les sorts
+    public bool IsHeroMoving { get; private set; } = false;
 
     // DÉMARRAGE / ARRÊT
 
@@ -118,6 +120,7 @@ public class MovementSystem : MonoBehaviour
     private IEnumerator MoveHeroTo(Vector2Int targetCell)
     {
         isActive = false;
+        IsHeroMoving = true; // bloquer les sorts pendant le déplacement
 
         int cost = reachableWithCost[targetCell];
         List<Vector2Int> path = ReconstructPath(heroVisual.currentCell, targetCell);
@@ -181,6 +184,7 @@ public class MovementSystem : MonoBehaviour
         }
 
         heroVisual.PlayWalk(false);
+        IsHeroMoving = false; // déplacement terminé — sorts réactivés
 
         // 1. Déduire le coût du déplacement
         remainingPM -= cost;
