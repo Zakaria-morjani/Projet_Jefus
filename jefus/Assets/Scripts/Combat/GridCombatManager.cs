@@ -373,6 +373,7 @@ public class GridCombatManager : MonoBehaviour
         // - le canvas du HUD bloque lui aussi les clics sur l'écran de fin
         CombatHUDManager.Instance?.HideBannerImmediate();
         if (combatHUD != null) combatHUD.SetActive(false);
+        if (combatVignette != null) combatVignette.SetActive(false);
 
         if (combatEndScreen != null)
             combatEndScreen.ShowVictory();
@@ -385,9 +386,10 @@ public class GridCombatManager : MonoBehaviour
         if (movementSystem != null)
             movementSystem.StopMovementPhase();
 
-        // Cacher la bannière et le HUD avant de figer le temps (même raison que VictorySequence)
+        // Cacher la bannière, le HUD et la vignette avant de figer le temps
         CombatHUDManager.Instance?.HideBannerImmediate();
         if (combatHUD != null) combatHUD.SetActive(false);
+        if (combatVignette != null) combatVignette.SetActive(false);
 
         if (combatEndScreen != null)
             combatEndScreen.ShowDefeat();
