@@ -14,13 +14,15 @@ public class OppAI : MonoBehaviour
     [Header("Références")]
     [SerializeField] private CombatGrid combatGrid;
     [SerializeField] protected GameObject heroObject;
+    [SerializeField] private GameObject rangedProjectilePrefab;
 
     [Header("Comportement")]
     [Range(0f, 1f)]
     [SerializeField] private float defenseChance      = 0.3f;
-    [SerializeField] private float turnStartDelay     = 1f;    // délai après "Passer le tour" (max 2s)
-    [SerializeField] private float stepDuration       = 0.4f;  // durée d'un pas
-    [SerializeField] private float pauseBeforeAction  = 0.3f;
+    [SerializeField] private float turnStartDelay        = 1f;
+    [SerializeField] private float stepDuration          = 0.4f;
+    [SerializeField] private float pauseBeforeAction     = 0.3f;
+    [SerializeField] private float rangedProjectileDelay = 0.6f;
 
     private OppVisual oppVisual;
     protected HeroVisual heroVisual;
@@ -165,12 +167,35 @@ public class OppAI : MonoBehaviour
             }
             else if (atRanged || useRanged)
             {
-                oppVisual.PlayAttack();
-                yield return new WaitForSeconds(0.55f);
-                heroVisual.ReactToAttack(oppVisual.rangedDamage); //dupliquer a voir 
+                oppVisual.PlayAttackRanged();
+                yield return new WaitForSeconds(rangedProjectileDelay);
+
+                if (rangedProjectilePrefab != null)
+                {
+                    bool hit = false;
+                    HeroVisual heroCapture = heroVisual;
+                    int dmg = oppVisual.rangedDamage;
+
+                    SoundManager.Instance?.PlayAttackDistance();
+                    GameObject proj = Instantiate(rangedProjectilePrefab, oppVisual.transform.position, Quaternion.identity);
+                    RangedProjectile rp = proj.GetComponent<RangedProjectile>();
+                    rp?.Init(true, () =>
+                    {
+                        if (heroCapture.health > dmg)
+                            heroCapture.PlayHit();
+                        heroCapture.TakeDamage(dmg);
+                        hit = true;
+                    });
+                    yield return new WaitUntil(() => hit || proj == null);
+                }
+                else
+                {
+                    heroVisual.ReactToAttack(oppVisual.rangedDamage);
+                }
+
                 remainingPA--;
                 Debug.Log($"[OppAI] Distance ! {oppVisual.rangedDamage} dmg. PA restants : {remainingPA}");
-                yield return new WaitForSeconds(0.8f);
+                yield return new WaitForSeconds(0.3f);
             }
             else
             {

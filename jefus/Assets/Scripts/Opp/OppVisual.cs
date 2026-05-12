@@ -99,6 +99,12 @@ public class OppVisual : MonoBehaviour
         SoundManager.Instance?.PlayAttack();
     }
 
+    public void PlayAttackRanged()
+    {
+        animator.ResetTrigger("Attack");
+        animator.SetTrigger("Attack");
+    }
+
     public void PlayDefense()
     {
         animator.ResetTrigger("Defense");

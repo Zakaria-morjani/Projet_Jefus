@@ -237,6 +237,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   spellButtons: []
   endTurnButton: {fileID: 0}
+  rangedProjectilePrefab: {fileID: 0}
+  heroProjectileLaunchDelay: 0.4
   combatGrid: {fileID: 0}
   combatGridView: {fileID: 0}
   oppObject: {fileID: 0}
@@ -237471,6 +237473,10 @@ PrefabInstance:
       propertyPath: movementSystem
       value: 
       objectReference: {fileID: 1848122841}
+    - target: {fileID: 1764594064638217267, guid: 833bdaf3668b21143aad7478c4142f7e, type: 3}
+      propertyPath: rangedProjectilePrefab
+      value: 
+      objectReference: {fileID: 5634891265676322216, guid: 5ff2bc024f4e3424f8a004d87b3f8269, type: 3}
     - target: {fileID: 1774836533457745555, guid: 833bdaf3668b21143aad7478c4142f7e, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -264709,6 +264715,14 @@ PrefabInstance:
       propertyPath: combatGrid
       value: 
       objectReference: {fileID: 1869651973}
+    - target: {fileID: -1870842912483349037, guid: b0a0e62f1d8b64145bce54335eb4ee2e, type: 3}
+      propertyPath: rangedProjectileDelay
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -1870842912483349037, guid: b0a0e62f1d8b64145bce54335eb4ee2e, type: 3}
+      propertyPath: rangedProjectilePrefab
+      value: 
+      objectReference: {fileID: 5634891265676322216, guid: 5ff2bc024f4e3424f8a004d87b3f8269, type: 3}
     - target: {fileID: -1870842912483349037, guid: b0a0e62f1d8b64145bce54335eb4ee2e, type: 3}
       propertyPath: patrolPoints.Array.size
       value: 0

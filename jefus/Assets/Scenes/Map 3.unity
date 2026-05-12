@@ -515,6 +515,7 @@ MonoBehaviour:
   attackClipName: epee
   dieClipName: die
   victoryClipName: victory
+  questCompleteClipName: quest_complete
   sfxVolume: 1
 --- !u!82 &189693444
 AudioSource:
@@ -37957,6 +37958,10 @@ PrefabInstance:
       propertyPath: movementSystem
       value: 
       objectReference: {fileID: 1848122841}
+    - target: {fileID: 1764594064638217267, guid: 833bdaf3668b21143aad7478c4142f7e, type: 3}
+      propertyPath: rangedProjectilePrefab
+      value: 
+      objectReference: {fileID: 5634891265676322216, guid: 5ff2bc024f4e3424f8a004d87b3f8269, type: 3}
     - target: {fileID: 1774836533457745555, guid: 833bdaf3668b21143aad7478c4142f7e, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -38553,37 +38558,6 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -1.11, y: -3.317, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &495166057
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 495166058}
-  m_Layer: 0
-  m_Name: Plane Transform 1
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &495166058
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 495166057}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0, z: 10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -232859,9 +232833,11 @@ MonoBehaviour:
   combatHUD: {fileID: 1452926010}
   combatEndScreen: {fileID: 1447174788}
   combatVignette: {fileID: 665110607}
+  objectsToHideDuringCombat: []
   combatTriggerDistance: 2
   combatZoomSize: 8
   cameraYOffset: -2
+  animationDuration: 0.5
 --- !u!4 &1848122840
 Transform:
   m_ObjectHideFlags: 0
@@ -232963,6 +232939,7 @@ MonoBehaviour:
   unityGrid: {fileID: 1066029341}
   combatCamera: {fileID: 519420031}
   topRowsToRemove: 1
+  bottomRowsToRemove: 1
 --- !u!4 &1869651974
 Transform:
   m_ObjectHideFlags: 0
@@ -233107,4 +233084,3 @@ SceneRoots:
   - {fileID: 1041716280}
   - {fileID: 46930950}
   - {fileID: 1286337941}
-  - {fileID: 495166058}

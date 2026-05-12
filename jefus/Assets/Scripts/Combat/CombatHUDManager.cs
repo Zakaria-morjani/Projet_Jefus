@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -18,6 +19,8 @@ public class CombatHUDManager : MonoBehaviour
     [Header("Boutons sorts")]
     [SerializeField] private Button[] spellButtons;
     [SerializeField] private Button endTurnButton;
+    [SerializeField] private GameObject rangedProjectilePrefab;
+    [SerializeField] private float heroProjectileLaunchDelay = 0.4f;
 
     [Header("Références combat")]
     [SerializeField] private CombatGrid combatGrid;
@@ -51,6 +54,7 @@ public class CombatHUDManager : MonoBehaviour
     public static bool IsSpellMode { get; private set; }
     private List<Vector2Int> highlightedCells = new List<Vector2Int>();
     private int activeSpellDamage;
+    private int activeSpellRange;
 
     private int heroMaxHealth;
     private int oppMaxHealth;
@@ -96,7 +100,11 @@ public class CombatHUDManager : MonoBehaviour
                                         : FindFirstObjectByType<OppVisual>();
         oppAI      = oppObject  != null ? oppObject.GetComponent<OppAI>()
                                         : FindFirstObjectByType<OppAI>();
-
+        rangedProjectilePrefab = Resources.Load<GameObject>("AttackDistanceEffect");
+        if(rangedProjectilePrefab == null)
+        {
+            throw new Exception("CombatHUDManager : Incapable de retrouver AttackDistanceEffect");
+        }
         if (heroVisual != null)
         {
             heroMaxHealth = heroVisual.maxHealth;
@@ -168,21 +176,29 @@ public class CombatHUDManager : MonoBehaviour
 
                 if (opp != null && opp.currentCell == clickedCell)
                 {
-                    HeroVisual heroViz = heroObject != null ? heroObject.GetComponentInChildren<HeroVisual>() : null;
-                    heroViz?.PlayAttack();
-
+                    HeroVisual heroViz = heroObject != null
+                        ? heroObject.GetComponentInChildren<HeroVisual>()
+                        : FindFirstObjectByType<HeroVisual>();
                     OppAI activeOppAI = activeOpp != null ? activeOpp.GetComponent<OppAI>() : null;
-                    if (activeOppAI != null)
-                        activeOppAI.ReactToAttack(activeSpellDamage);
+
+                    bool isRanged = activeSpellRange > 1 && rangedProjectilePrefab != null && heroViz != null;
+                    if (isRanged)
+                    {
+                        StartCoroutine(LaunchHeroProjectile(heroViz, opp, activeOppAI, activeSpellDamage));
+                    }
                     else
                     {
-                        opp.PlayHit();
-                        opp.TakeDamage(activeSpellDamage);
+                        if (activeOppAI != null)
+                            activeOppAI.ReactToAttack(activeSpellDamage);
+                        else
+                        {
+                            opp.PlayHit();
+                            opp.TakeDamage(activeSpellDamage);
+                        }
+                        PlayerStatsManager.Instance?.AddDamageDealt(activeSpellDamage);
+                        UpdateHealthBar();
                     }
 
-                    PlayerStatsManager.Instance?.AddDamageDealt(activeSpellDamage);
-
-                    UpdateHealthBar();
                     CheckAutoEndTurn();
                     Debug.Log($"[HUD] Attaque ! PA restants : {remainingPA}");
                 }
@@ -202,6 +218,29 @@ public class CombatHUDManager : MonoBehaviour
         }
     }
 
+    private IEnumerator LaunchHeroProjectile(HeroVisual heroViz, OppVisual opp, OppAI oppAI, int dmg)
+    {
+        heroViz.PlayAttack_Sort();
+        yield return new WaitForSeconds(heroProjectileLaunchDelay);
+
+        if (heroViz == null) yield break;
+        SoundManager.Instance?.PlayAttackDistance();
+        Vector3 spawnPos = heroViz.transform.position;
+        GameObject proj = Instantiate(rangedProjectilePrefab, spawnPos, Quaternion.identity);
+        RangedProjectile rp = proj.GetComponent<RangedProjectile>();
+        rp?.Init(false, () =>
+        {
+            if (opp != null)
+            {
+                if (opp.health > dmg)
+                    opp.PlayHit();
+                opp.TakeDamage(dmg);
+            }
+            PlayerStatsManager.Instance?.AddDamageDealt(dmg);
+            CombatHUDManager.Instance?.UpdateHealthBar();
+        });
+    }
+
     void OnSpellButtonClicked(int index)
     {
         // Bloquer le sort si le héros est en train de marcher
@@ -212,7 +251,9 @@ public class CombatHUDManager : MonoBehaviour
 
         IsSpellMode = true;
         activeSpellDamage = spellDamages[index] + bonusSpellDamage;
-        heroVisual.PlayAttack_Sort();
+        activeSpellRange  = spellRanges[index];
+        if (activeSpellRange == 1)
+            heroVisual.PlayAttack();
         highlightedCells = GetCellsInRange(heroVisual.currentCell, spellRanges[index]);
         // Effacer les cases bleues PM avant d'afficher les cases de portée du sort
         combatGridView.ClearHighlights();
