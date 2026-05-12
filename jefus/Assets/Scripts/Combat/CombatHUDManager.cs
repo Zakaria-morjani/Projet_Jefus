@@ -105,6 +105,7 @@ public class CombatHUDManager : MonoBehaviour
         {
             throw new Exception("CombatHUDManager : Incapable de retrouver AttackDistanceEffect");
         }
+       
         if (heroVisual != null)
         {
             heroMaxHealth = heroVisual.maxHealth;

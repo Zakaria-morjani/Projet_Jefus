@@ -513,6 +513,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   attackClipName: epee
+  attackDistanceClipName: attackDistance
   dieClipName: die
   victoryClipName: victory
   questCompleteClipName: quest_complete

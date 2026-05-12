@@ -264717,7 +264717,7 @@ PrefabInstance:
       objectReference: {fileID: 1869651973}
     - target: {fileID: -1870842912483349037, guid: b0a0e62f1d8b64145bce54335eb4ee2e, type: 3}
       propertyPath: rangedProjectileDelay
-      value: 1
+      value: 1.2
       objectReference: {fileID: 0}
     - target: {fileID: -1870842912483349037, guid: b0a0e62f1d8b64145bce54335eb4ee2e, type: 3}
       propertyPath: rangedProjectilePrefab
@@ -264771,6 +264771,14 @@ PrefabInstance:
       propertyPath: 'patrolPoints.Array.data[3]'
       value: 
       objectReference: {fileID: 1196789098}
+    - target: {fileID: -1059377355542789824, guid: b0a0e62f1d8b64145bce54335eb4ee2e, type: 3}
+      propertyPath: m_Size.y
+      value: 1.2904967
+      objectReference: {fileID: 0}
+    - target: {fileID: -1059377355542789824, guid: b0a0e62f1d8b64145bce54335eb4ee2e, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.41254514
+      objectReference: {fileID: 0}
     - target: {fileID: -1059377355542789824, guid: b0a0e62f1d8b64145bce54335eb4ee2e, type: 3}
       propertyPath: m_IsTrigger
       value: 0
