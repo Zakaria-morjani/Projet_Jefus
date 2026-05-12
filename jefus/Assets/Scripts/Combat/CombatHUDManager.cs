@@ -100,11 +100,10 @@ public class CombatHUDManager : MonoBehaviour
                                         : FindFirstObjectByType<OppVisual>();
         oppAI      = oppObject  != null ? oppObject.GetComponent<OppAI>()
                                         : FindFirstObjectByType<OppAI>();
-        rangedProjectilePrefab = Resources.Load<GameObject>("AttackDistanceEffect");
-        if(rangedProjectilePrefab == null)
-        {
-            throw new Exception("CombatHUDManager : Incapable de retrouver AttackDistanceEffect");
-        }
+        if (rangedProjectilePrefab == null)
+            rangedProjectilePrefab = Resources.Load<GameObject>("AttackDistanceEffect");
+        if (rangedProjectilePrefab == null)
+            Debug.LogWarning("[CombatHUDManager] rangedProjectilePrefab non assigné — assigne-le dans l'Inspector ou place AttackDistanceEffect dans Resources/.");
        
         if (heroVisual != null)
         {
@@ -120,11 +119,9 @@ public class CombatHUDManager : MonoBehaviour
         for (int i = 0; i < spellButtons.Length; i++)
         {
             int index = i;
-            if (spellButtons[i] != null) { spellButtons[i] = null; }
-            {
-                spellButtons[i].onClick.AddListener(() => OnSpellButtonClicked(index));
-                if (i > 0) spellButtons[i].interactable = false;
-            }
+            if (spellButtons[i] == null) continue;
+            spellButtons[i].onClick.AddListener(() => OnSpellButtonClicked(index));
+            if (i > 0) spellButtons[i].interactable = false;
         }
 
         if (endTurnButton != null)

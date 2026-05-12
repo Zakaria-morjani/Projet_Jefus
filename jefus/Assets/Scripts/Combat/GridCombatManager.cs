@@ -35,7 +35,7 @@ public class GridCombatManager : MonoBehaviour
 
     [Header("Caméra de Combat")]
     [SerializeField] private float combatZoomSize = 7f;
-    [SerializeField] private float cameraYOffset = -2f;
+    [SerializeField] private float cameraYOffset = 1.75f;
     [SerializeField] private float animationDuration = 0.5f;
     private float originalZoomSize;
 

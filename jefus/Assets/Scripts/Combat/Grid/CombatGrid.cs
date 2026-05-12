@@ -33,6 +33,11 @@ public class CombatGrid : MonoBehaviour
     [Tooltip("Cases à enlever en bas de la grille pour laisser une marge. 1 = 1 case libre en bas.")]
     private int bottomRowsToRemove = 1;
 
+    [SerializeField]
+    [Range(0f, 0.5f)]
+    [Tooltip("Fraction de la hauteur caméra occupée par le HUD en bas de l'écran (0 = pas de marge, 0.28 ≈ 28%). Exclut la zone HUD du calcul des bounds de la grille.")]
+    private float hudBottomFraction = 0.28f;
+
     private CombatCell[,] cells;
     private Vector2Int gridOrigin;
 
@@ -77,8 +82,11 @@ public class CombatGrid : MonoBehaviour
         float camHalfWidth = camHalfHeight * combatCamera.aspect;
         Vector3 camPos = combatCamera.transform.position;
 
-        Vector3Int camBottomLeft = unityGrid.WorldToCell(new Vector3(camPos.x - camHalfWidth, camPos.y - camHalfHeight, 0));
-        Vector3Int camTopRight = unityGrid.WorldToCell(new Vector3(camPos.x + camHalfWidth, camPos.y + camHalfHeight, 0));
+        // Remonter la borne basse de la grille pour exclure la zone HUD
+        float hudWorldHeight = 2f * camHalfHeight * hudBottomFraction;
+
+        Vector3Int camBottomLeft = unityGrid.WorldToCell(new Vector3(camPos.x - camHalfWidth, camPos.y - camHalfHeight + hudWorldHeight, 0));
+        Vector3Int camTopRight   = unityGrid.WorldToCell(new Vector3(camPos.x + camHalfWidth,  camPos.y + camHalfHeight, 0));
 
         // Obtenir les limites réelles du sol (l'île)
         groundTilemap.CompressBounds();
