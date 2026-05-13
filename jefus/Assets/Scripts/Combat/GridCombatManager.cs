@@ -411,6 +411,18 @@ public class GridCombatManager : MonoBehaviour
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         OppVisual  oppVisual  = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
 
+        // Libérer les cases occupées en fin de combat avant de replacer les personnages
+        if (heroVisual != null)
+        {
+            CombatCell oldHeroCell = combatGrid.GetCell(heroVisual.currentCell);
+            if (oldHeroCell != null) oldHeroCell.SetOccupied(false);
+        }
+        if (oppVisual != null)
+        {
+            CombatCell oldOppCell = combatGrid.GetCell(oppVisual.currentCell);
+            if (oldOppCell != null) oldOppCell.SetOccupied(false);
+        }
+
         if (heroVisual != null) heroVisual.ResetStats();
         if (oppVisual  != null) oppVisual.ResetStats();
 
