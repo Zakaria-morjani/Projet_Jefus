@@ -39,6 +39,8 @@ public class OppAI : MonoBehaviour
         if (oppVisual == null)
             oppVisual = GetComponentInChildren<OppVisual>();
         turnDirector = GetComponent<OppTurnDirector>();
+        if (combatGrid == null)
+            combatGrid = FindFirstObjectByType<CombatGrid>(FindObjectsInactive.Include);
     }
 
     void Start()
