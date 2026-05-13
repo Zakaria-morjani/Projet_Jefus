@@ -56,8 +56,8 @@ public class NPCInteract : MonoBehaviour
     private const string TexteQ3Terminee =
         "Impressionnant ! Tu as vaincu le Roi des Zombies !\n" +
         "Tu as gagné +1 PA permanent.\n\n" +
-        "Des épreuves encore plus terribles t'attendent au-delà.\n" +
-        "Prends le portail pour découvrir la suite...";
+        "Va traverser le portail pour trouver ton prochain adversaire...\n" +
+        "Le boss final t'attend de l'autre côté !";
 
     void Update()
     {
@@ -103,9 +103,9 @@ public class NPCInteract : MonoBehaviour
         QuestManager q = QuestManager.Instance;
 
         // Sons de récompense — joués une seule fois à l'ouverture du dialogue
-        if (q.QuestComplete  && !rewardSoundPlayed)  { rewardSoundPlayed  = true; SoundManager.Instance?.PlayQuestComplete(); }
-        if (q.Quest2Complete && !reward2SoundPlayed) { reward2SoundPlayed = true; SoundManager.Instance?.PlayQuestComplete(); }
-        if (q.Quest3Complete && !reward3SoundPlayed) { reward3SoundPlayed = true; SoundManager.Instance?.PlayQuestComplete(); }
+        if (q.QuestComplete  && !rewardSoundPlayed)  { rewardSoundPlayed  = true; SoundManager.Instance?.StopAndPlayQuestComplete(); }
+        if (q.Quest2Complete && !reward2SoundPlayed) { reward2SoundPlayed = true; SoundManager.Instance?.StopAndPlayQuestComplete(); }
+        if (q.Quest3Complete && !reward3SoundPlayed) { reward3SoundPlayed = true; SoundManager.Instance?.StopAndPlayQuestComplete(); }
 
         float pw = 420f;
         float ph = 220f;
@@ -197,7 +197,7 @@ public class NPCInteract : MonoBehaviour
         if (GUI.Button(new Rect(px + 20, py + ph - 55, 150, 40), "Combattre"))
         {
             confirmPanelOpen = false;
-            //GridCombatManager.Instance?.StartCombatWithMonster(zombieKingObject);
+            GridCombatManager.Instance?.StartCombatWithMonster(zombieKingObject);
         }
 
         // Bouton "Pas maintenant" — ferme juste le panel, quête reste acceptée
