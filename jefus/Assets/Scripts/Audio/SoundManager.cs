@@ -41,6 +41,12 @@ public class SoundManager : MonoBehaviour
     public void PlayAttackDistance() => Play(attackDistanceClipName);
     public void PlayDie()           => Play(dieClipName);
     public void PlayQuestComplete() => Play(questCompleteClipName);
+
+    public void StopAndPlayQuestComplete()
+    {
+        _audioSource.Stop();
+        Play(questCompleteClipName);
+    }
     public void PlayVictory()
     {
         _audioSource.volume = 0.2f;
