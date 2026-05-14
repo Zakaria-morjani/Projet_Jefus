@@ -1112,7 +1112,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 
+  m_text: Soin (2 PA)
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1879,13 +1879,17 @@ MonoBehaviour:
   - {fileID: 4760522724816331268}
   - {fileID: 1641116664708131829}
   endTurnButton: {fileID: 4088328997629077642}
+  rangedProjectilePrefab: {fileID: 0}
+  heroProjectileLaunchDelay: 0.4
   combatGrid: {fileID: 0}
   combatGridView: {fileID: 0}
   oppObject: {fileID: 0}
   heroObject: {fileID: 0}
   movementSystem: {fileID: 0}
+  paParticles: {fileID: 0}
   heroPAText: {fileID: 8504755396899009573}
   heroPMText: {fileID: 4788848604116402079}
+  heroHealthText: {fileID: 0}
   oppHealthText: {fileID: 3033627011808207705}
   heroHealthSlider: {fileID: 4206284921104052170}
   oppHealthSlider: {fileID: 8800157540399892917}
@@ -2519,7 +2523,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 
+  m_text: "PM\u2192PA"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
