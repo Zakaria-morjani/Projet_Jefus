@@ -20,7 +20,7 @@ public class SoundManager : MonoBehaviour
     [SerializeField] private string convertirClipName      = "convertir";
 
     [Header("Volume")]
-    [Range(0f, 1f)] [SerializeField] private float sfxVolume = 1f;
+    [Range(0f, 1f)][field:SerializeField] public float SfxVolume { get; set; } = 1f;
 
     private AudioSource _audioSource;
 
@@ -71,7 +71,7 @@ public class SoundManager : MonoBehaviour
             return;
         }
 
-        _audioSource.PlayOneShot(clip, sfxVolume);
+        _audioSource.PlayOneShot(clip, SfxVolume);
 
         if (onFinished != null)
             StartCoroutine(CallAfter(clip.length, onFinished));
