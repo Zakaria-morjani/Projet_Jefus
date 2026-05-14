@@ -227536,64 +227536,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 60db93540e0638549b7be9d5f548ef43, type: 3}
   m_Name: 
-  m_EditorClassIdentifier:
-  config: {fileID: 11400000, guid: 3676715a6a82dbb45a9e579053710fc0, type: 2}
-  groundTilemap: {fileID: 1279410023}
-  obstacleTilemaps:
-  - {fileID: 230170203}
-  - {fileID: 414672376}
-  - {fileID: 1694959451}
-  unityGrid: {fileID: 1066029341}
-  combatCamera: {fileID: 519420031}
-  topRowsToRemove: 1
-  bottomRowsToRemove: 0
-  hudBottomFraction: 0.28
---- !u!4 &1869651974
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1869651971}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.41622, y: -2.65592, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1869651975
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1869651971}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b1012bc256d7c8d49a73df023efe6017, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  combatGrid: {fileID: 1869651973}
-  combatGridView: {fileID: 1869651972}
-  heroObject: {fileID: 177043250}
-  oppVariants:
-  - {fileID: 971675383}
-  - {fileID: 243271485}
-  config: {fileID: 11400000, guid: 3676715a6a82dbb45a9e579053710fc0, type: 2}
-  cameraFollow: {fileID: 519420033}
-  movementSystem: {fileID: 1848122841}
-  combatHUD: {fileID: 221207399}
-  combatEndScreen: {fileID: 1046388417}
-  combatVignette: {fileID: 221207400}
-  objectsToHideDuringCombat:
-  - {fileID: 231125725}
-  - {fileID: 1694959445}
-  combatTriggerDistance: 3
-  combatZoomSize: 7
-  cameraYOffset: 1.75
-  animationDuration: 0.5
+  m_EditorClassIdentifier: 
 --- !u!1 &1883523678 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1866516881535295075, guid: 0845b6b2d9c33324586427b51944618b, type: 3}
@@ -227609,8 +227552,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c9d51987e5b7b3c498bd6f6f810ccc66, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _textFr: Retour
   _textEn: Return
 --- !u!1 &2105119797
@@ -227800,6 +227743,14 @@ PrefabInstance:
     - target: {fileID: 816286001721492184, guid: 5e4aa45fe0143f34395e1413bc7b8548, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2219848353141214179, guid: 5e4aa45fe0143f34395e1413bc7b8548, type: 3}
+      propertyPath: InitialModule.startSize.scalar
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2219848353141214179, guid: 5e4aa45fe0143f34395e1413bc7b8548, type: 3}
+      propertyPath: InitialModule.startSize.minScalar
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 3173127960777993012, guid: 5e4aa45fe0143f34395e1413bc7b8548, type: 3}
       propertyPath: m_Name
