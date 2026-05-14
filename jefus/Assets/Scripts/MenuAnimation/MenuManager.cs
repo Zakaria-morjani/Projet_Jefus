@@ -1,8 +1,15 @@
+using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-public class MenuManager : MonoBehaviour
+public enum Languages
+{
+    FR,
+    EN
+}
+
+public class MenuManager : Singleton<MenuManager>
 {
     [Header("Panels")]
     public GameObject panelOptions;
@@ -16,8 +23,12 @@ public class MenuManager : MonoBehaviour
     [Header("Affichage")]
     public Toggle toggleFullScreen;
 
-    void Awake()
+    public Action<Languages> LanguageChanged;
+    public Languages GetCurrentLanguage => (Languages)PlayerPrefs.GetInt("Langue");
+
+    protected override void Awake()
     {
+        base.Awake();
         if (menuCanvas == null)
             menuCanvas = gameObject;
 
@@ -41,11 +52,16 @@ public class MenuManager : MonoBehaviour
         if (musiqueMenu != null && volumeSlider != null)
             musiqueMenu.volume = volumeSlider.value;
 
-        if (sliderSFX != null)
-            sliderSFX.value = PlayerPrefs.GetFloat("VolumeSFX", 1f);
+        if (sliderSFX == null)
+            throw new Exception("sliderSFX null");
+        
+        sliderSFX.value = PlayerPrefs.GetFloat("VolumeSFX", 1f);
+        sliderSFX.onValueChanged.AddListener(delegate { SetVolumeSFX(); });
 
         if (toggleFullScreen != null)
             toggleFullScreen.isOn = Screen.fullScreen;
+
+
     }
 
     public void SetVolume()
@@ -59,8 +75,8 @@ public class MenuManager : MonoBehaviour
 
     public void SetVolumeSFX()
     {
-        if (sliderSFX != null)
-            PlayerPrefs.SetFloat("VolumeSFX", sliderSFX.value);
+        PlayerPrefs.SetFloat("VolumeSFX", sliderSFX.value);
+        SoundManager.Instance.SfxVolume = sliderSFX.value;
     }
 
     public void ToggleFullScreen()
@@ -71,12 +87,14 @@ public class MenuManager : MonoBehaviour
 
     public void LangueFR()
     {
-        PlayerPrefs.SetString("Langue", "FR");
+        PlayerPrefs.SetInt("Langue", (int)Languages.FR);
+        LanguageChanged.Invoke(Languages.FR);
     }
 
     public void LangueEN()
     {
-        PlayerPrefs.SetString("Langue", "EN");
+        PlayerPrefs.SetInt("Langue", (int)Languages.EN);
+        LanguageChanged.Invoke(Languages.EN);
     }
 
     public void OuvrirOptions()
