@@ -11,11 +11,13 @@ public class SoundManager : MonoBehaviour
     public static SoundManager Instance { get; private set; }
 
     [Header("Noms des fichiers audio dans Assets/Resources/")]
-    [SerializeField] private string attackClipName        = "epee";
+    [SerializeField] private string attackClipName         = "epee";
     [SerializeField] private string attackDistanceClipName = "attackDistance";
-    [SerializeField] private string dieClipName           = "die";
-    [SerializeField] private string victoryClipName       = "victory";
+    [SerializeField] private string dieClipName            = "die";
+    [SerializeField] private string victoryClipName        = "victory";
     [SerializeField] private string questCompleteClipName  = "quest_complete";
+    [SerializeField] private string healthClipName         = "health";
+    [SerializeField] private string convertirClipName      = "convertir";
 
     [Header("Volume")]
     [Range(0f, 1f)] [SerializeField] private float sfxVolume = 1f;
@@ -39,14 +41,17 @@ public class SoundManager : MonoBehaviour
 
     public void PlayAttack()         => Play(attackClipName);
     public void PlayAttackDistance() => Play(attackDistanceClipName);
-    public void PlayDie()           => Play(dieClipName);
-    public void PlayQuestComplete() => Play(questCompleteClipName);
+    public void PlayDie()            => Play(dieClipName);
+    public void PlayQuestComplete()  => Play(questCompleteClipName);
+    public void buton_Health()       => Play(healthClipName);
+    public void button_Convertir()   => Play(convertirClipName);
 
     public void StopAndPlayQuestComplete()
     {
         _audioSource.Stop();
         Play(questCompleteClipName);
     }
+
     public void PlayVictory()
     {
         _audioSource.volume = 0.2f;
