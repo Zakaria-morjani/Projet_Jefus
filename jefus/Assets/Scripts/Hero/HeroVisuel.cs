@@ -15,6 +15,7 @@ public class HeroVisual : MonoBehaviour
     [Header("Effets Visuels")]
     public ParticleSystem healParticles; 
     public int health = 25;
+    public bool isDefending = true;
 
     public Vector2Int currentCell { get; private set; }
 
@@ -182,11 +183,20 @@ public class HeroVisual : MonoBehaviour
 
     private void ApplyDamageInternal(int amount)
     {
+        // Si le mode défense est actif, on réduit les dégâts de 50%
+        if (isDefending)
+        {
+            amount = Mathf.RoundToInt(amount * 0.5f);
+            Debug.Log($"[HeroVisual] Défense active ! Dégâts réduits à : {amount}");
+        }
+
         health -= amount;
         health = Mathf.Max(0, health);
         PlayerStatsManager.Instance?.AddDamageTaken(amount);
         Debug.Log($"[HeroVisual] Héros reçoit {amount} dégâts. HP restants : {health}");
-        CombatHUDManager.Instance?.UpdateHealthBars();
+
+        CombatHUDManager.Instance?.RefreshHUD();
+
         if (health <= 0)
             StartCoroutine(DieAndTriggerDefeat());
     }
@@ -229,15 +239,20 @@ public class HeroVisual : MonoBehaviour
 
     public void TakeDamage(int amount)
     {
+        if (isDefending)
+        {
+            amount = Mathf.RoundToInt(amount * 0.5f);
+        }
+
         health -= amount;
         health = Mathf.Max(0, health);
         PlayerStatsManager.Instance?.AddDamageTaken(amount);
-        Debug.Log($"[HeroVisual] Héros reçoit {amount} dégâts. HP restants : {health}");
-        CombatHUDManager.Instance?.UpdateHealthBars();
+
+        CombatHUDManager.Instance?.RefreshHUD();
+
         if (health <= 0)
             StartCoroutine(DieAndTriggerDefeat());
     }
-
     // ─────────────────────────────────────────
     // SOIN
     // ─────────────────────────────────────────
@@ -256,6 +271,24 @@ public class HeroVisual : MonoBehaviour
         }
         // On prévient l'UI de se mettre à jour
         CombatHUDManager.Instance?.UpdateHealthBars();
+    }
+
+    // ─── GESTION DE LA POSTURE DE DÉFENSE EN CONTINU ───
+    public void SetDefensePosture(bool active)
+    {
+        isDefending = active;
+        if (animator != null)
+        {
+            // On active ou désactive la garde prolongée dans l'Animator
+            animator.SetBool("IsDefending", active);
+
+            // On déclenche quand même l'animation initiale au moment du clic
+            if (active)
+            {
+                animator.ResetTrigger("Defense");
+                animator.SetTrigger("Defense");
+            }
+        }
     }
 }
 
