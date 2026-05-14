@@ -16,6 +16,15 @@ public class MenuManager : MonoBehaviour
     [Header("Affichage")]
     public Toggle toggleFullScreen;
 
+    void Awake()
+    {
+        if (menuCanvas == null)
+            menuCanvas = gameObject;
+
+        if (panelOptions != null)
+            panelOptions.SetActive(false);
+    }
+
     public void OnEnable()
     {
         Time.timeScale = 0;
@@ -23,20 +32,20 @@ public class MenuManager : MonoBehaviour
 
     void Start()
     {
-        if (panelOptions != null) panelOptions.SetActive(false);
-        if (musiqueMenu != null && volumeSlider != null)
+        if (volumeSlider != null)
         {
             volumeSlider.value = PlayerPrefs.GetFloat("VolumeMusique", 1f);
-            musiqueMenu.volume = volumeSlider.value;
             volumeSlider.onValueChanged.AddListener(delegate { SetVolume(); });
         }
+
+        if (musiqueMenu != null && volumeSlider != null)
+            musiqueMenu.volume = volumeSlider.value;
+
         if (sliderSFX != null)
             sliderSFX.value = PlayerPrefs.GetFloat("VolumeSFX", 1f);
+
         if (toggleFullScreen != null)
             toggleFullScreen.isOn = Screen.fullScreen;
-
-        if (menuCanvas == null)
-            menuCanvas = gameObject;
     }
 
     public void SetVolume()

@@ -28,10 +28,8 @@ public class OppVisual : MonoBehaviour
     private Transform faceTarget;
     private SpriteRenderer facingSR;
 
-    void Start()
+    void Awake()
     {
-        baseMovePoints   = movePoints;
-        baseActionPoints = actionPoints;
         facingSR = GetComponentInChildren<SpriteRenderer>();
         animator = GetComponent<Animator>();
         if (animator == null)
@@ -43,6 +41,12 @@ public class OppVisual : MonoBehaviour
             Debug.LogError("ANIMATOR OPP INTROUVABLE !");
         else
             Debug.Log("Animator Opp OK !");
+    }
+
+    void Start()
+    {
+        baseMovePoints   = movePoints;
+        baseActionPoints = actionPoints;
 
         // PlaceOnCell(startCell) supprimé — les monstres restent à leur
         // position placée manuellement dans la Scene. GridCombatManager

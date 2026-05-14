@@ -320,11 +320,17 @@ public class GridCombatManager : MonoBehaviour
             return;
         }
 
-        PlaceCharacterOnCell(oppObject, combatGrid.CellToWorld(oppCell));
-
+        // Position directe sans décalage de pivot — cohérent avec StepToCell
         OppVisual oppVisual = oppObject.GetComponentInChildren<OppVisual>();
         if (oppVisual != null)
+        {
+            oppVisual.transform.position = combatGrid.CellToWorld(oppCell);
             oppVisual.SetCurrentCell(oppCell);
+        }
+        else
+        {
+            oppObject.transform.position = combatGrid.CellToWorld(oppCell);
+        }
 
         cell.SetOccupied(true);
         Debug.Log($"Opp placé sur la case {oppCell}");
@@ -405,6 +411,18 @@ public class GridCombatManager : MonoBehaviour
         HeroVisual heroVisual = heroObject.GetComponentInChildren<HeroVisual>();
         OppVisual  oppVisual  = oppObject != null ? oppObject.GetComponentInChildren<OppVisual>() : null;
 
+        // Libérer les cases occupées en fin de combat avant de replacer les personnages
+        if (heroVisual != null)
+        {
+            CombatCell oldHeroCell = combatGrid.GetCell(heroVisual.currentCell);
+            if (oldHeroCell != null) oldHeroCell.SetOccupied(false);
+        }
+        if (oppVisual != null)
+        {
+            CombatCell oldOppCell = combatGrid.GetCell(oppVisual.currentCell);
+            if (oldOppCell != null) oldOppCell.SetOccupied(false);
+        }
+
         if (heroVisual != null) heroVisual.ResetStats();
         if (oppVisual  != null) oppVisual.ResetStats();
 
@@ -438,6 +456,15 @@ public class GridCombatManager : MonoBehaviour
         CombatManager.Instance?.StartPlayerTurn();
     }
 
+    // Appelé par NPCInteract pour lancer un combat depuis un dialogue (sans proximité)
+    public void StartCombatWithMonster(GameObject monster)
+    {
+        if (isInCombat || monster == null) return;
+        monster.SetActive(true);
+        oppObject = monster;
+        EnterCombat();
+    }
+
     private void OnGUI()
     {
         if (!isInCombat)
@@ -465,7 +492,9 @@ public class GridCombatManager : MonoBehaviour
             QuestManager.Instance?.OnMonsterKilled(oppObject.tag);
         ExitCombat();
 
-        if (oppObject != null && oppObject.CompareTag("BossOpp"))
+        bool neverRespawn = oppObject != null &&
+                            (oppObject.CompareTag("BossOpp") || oppObject.CompareTag("ZombieKing"));
+        if (neverRespawn)
             oppObject.SetActive(false);
         else
             StartCoroutine(RespawnOppCoroutine());
