@@ -281,7 +281,6 @@ GameObject:
   - component: {fileID: 5894128646609609072}
   - component: {fileID: 344278166810542422}
   - component: {fileID: 2080847831564881886}
-  - component: {fileID: 31091690467099813}
   m_Layer: 0
   m_Name: NPC 1
   m_TagString: Untagged
@@ -374,23 +373,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroObject: {fileID: 0}
   questionMark: {fileID: 4905380626905768085}
+  zombieKingObject: {fileID: 0}
   interactRadius: 2.5
   npcName: Villageois
-  zombieKingObject: {fileID: 0}
---- !u!114 &31091690467099813
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8416137026660396030}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f71adf1fc19963a478515b3ca22e5cec, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  targetMonsterTag: Zombie
-  killsRequired: 3
-  quest2MonsterTag: Goblin
-  quest2KillsRequired: 1
-  quest3MonsterTag: ZombieKing
+  isGuide: 1
+  guidePages:
+  - 'Aventurier ! Tu cherches le boss final ?
+
+    Suis mes indications et tu le
+    trouveras...'
+  - "Descends vers le bas de la map\npuis pars vers la gauche.\nTu arriveras \xE0
+    l'entr\xE9e du labyrinthe."
+  - 'Dans le labyrinthe, garde toujours
+
+    le mur de gauche. Continue
+
+    jusqu''au
+    fond sans te perdre.'
+  - "Une porte t'attendra au bout.\nDerri\xE8re elle se cache le boss final.\n\nBonne
+    chance, aventurier !"
