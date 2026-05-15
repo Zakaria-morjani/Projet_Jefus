@@ -137,10 +137,19 @@ public class MenuManager : Singleton<MenuManager>
         if (menuCanvas != null) menuCanvas.SetActive(false);
     }
 
+    //public void QuitterClicked()
+    //{
+    //    PlayerPrefs.Save();
+    //    Application.Quit();
+    //}
     public void QuitterClicked()
     {
         PlayerPrefs.Save();
+    #if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+    #else
         Application.Quit();
+    #endif
     }
 
     public void ConfirmerOptions()
