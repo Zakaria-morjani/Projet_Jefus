@@ -121,6 +121,8 @@ public class CombatHUDManager : MonoBehaviour
             else if (index == 1) spellButtons[i].onClick.AddListener(OnHealButtonClicked);
             // Bouton 2 : Conversion PM -> PA
             else if (index == 2) spellButtons[i].onClick.AddListener(OnConvertButtonClicked);
+            // NOUVEAU - Bouton 4 : Défense
+            else if (index == 3) spellButtons[i].onClick.AddListener(OnDefenseButtonClicked);
             // Autres : sorts supplémentaires
             else spellButtons[i].onClick.AddListener(() => OnSpellButtonClicked(index));
 
@@ -300,7 +302,28 @@ public class CombatHUDManager : MonoBehaviour
         CheckAutoEndTurn();
         SoundManager.Instance?.button_Convertir();
     }
+    // ─── NOUVEAU : Logique de Défense (Bouton 4) ─────────────────────────
+    void OnDefenseButtonClicked()
+    {
+        if (CombatManager.Instance != null && !CombatManager.PlayerCanAct) return;
+        if (heroVisual == null) return;
 
+        int cost = 1; // Coût de la défense en PA
+        if (remainingPA < cost || heroVisual.isDefending) return;
+
+        remainingPA -= cost;
+        heroVisual.SetDefensePosture(true);
+
+        // Lance l'animation de défense
+        heroVisual.PlayDefense();
+
+        RefreshHUD();
+        RefreshButtonsState();
+
+        // --- NOUVEAU : On passe le tour automatiquement avec un petit délai de 1 seconde ---
+        // (Le délai permet de voir l'animation du bouclier avant que le monstre n'attaque)
+        StartCoroutine(AutoEndTurnCoroutine());
+    }
     List<Vector2Int> GetCellsInRange(Vector2Int center, int range)
     {
         var cells = new List<Vector2Int>();
@@ -329,6 +352,10 @@ public class CombatHUDManager : MonoBehaviour
     {
         if (heroVisual == null)
             heroVisual = FindFirstObjectByType<HeroVisual>();
+
+        // --- NOUVEAU : On désactive le bouclier au début du tour ---
+        if (heroVisual != null) heroVisual.SetDefensePosture(false);
+
         int basePA  = heroVisual != null ? heroVisual.actionPoints : 2;
         currentPA   = basePA + bonusPA;   // base + bonus ramassés sur les cases dorées
         remainingPA = currentPA;
@@ -452,8 +479,16 @@ public class CombatHUDManager : MonoBehaviour
             int pmDispo = movementSystem != null ? movementSystem.RemainingPM : currentPM;
             spellButtons[2].interactable = (pmDispo >= 3);
         }
-        if (spellButtons.Length > 3 && spellButtons[3] != null) spellButtons[3].interactable = false;
+        // NOUVEAU - Bouton 4 (Index 3) : Défense
+        if (spellButtons.Length > 3 && spellButtons[3] != null)
+        {
+            // Le bouton est cliquable seulement si on a assez de PA 
+            // et qu'on n'est pas déjà en train de se défendre
+            spellButtons[3].interactable = (remainingPA >= 1 && heroVisual != null && !heroVisual.isDefending);
+        }
+
         if (spellButtons.Length > 4 && spellButtons[4] != null) spellButtons[4].interactable = false;
+
     }
 
     public void AddActionPoints(int value)
@@ -463,6 +498,14 @@ public class CombatHUDManager : MonoBehaviour
         currentPA   = Mathf.Max(0, currentPA   + value);
         RefreshHUD();
         Debug.Log($"[HUD] ✦ Bonus PA +{value}. Bonus total : {bonusPA}. PA restants : {remainingPA}");
+    }
+
+    public void CheatSetPA(int target)
+    {
+        remainingPA = target;
+        currentPA   = Mathf.Max(currentPA, target);
+        RefreshHUD();
+        Debug.Log($"[HUD] ✦ Cheat PA → {target}. PA restants : {remainingPA}");
     }
 
     public void AddBonusDamage(int value) { bonusSpellDamage += value; }

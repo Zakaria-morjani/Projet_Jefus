@@ -30,6 +30,7 @@ public class GridCombatManager : MonoBehaviour
     [Header("Objets à cacher pendant le combat (PNJ, décorations, etc.)")]
     [SerializeField] private GameObject[] objectsToHideDuringCombat;
 
+
     [Header("Proximité")]
     [SerializeField] private float combatTriggerDistance = 3f;
 
@@ -467,7 +468,7 @@ public class GridCombatManager : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!isInCombat)
+        if (!isInCombat && !DebugGridPreview.IsPreviewActive)
         {
             GameObject nearby = GetNearbyOpp();
             if (nearby != null)
@@ -495,7 +496,10 @@ public class GridCombatManager : MonoBehaviour
         bool neverRespawn = oppObject != null &&
                             (oppObject.CompareTag("BossOpp") || oppObject.CompareTag("ZombieKing"));
         if (neverRespawn)
+        {
             oppObject.SetActive(false);
+            CreditsScreen.Show();
+        }
         else
             StartCoroutine(RespawnOppCoroutine());
     }

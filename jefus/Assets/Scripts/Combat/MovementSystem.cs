@@ -66,6 +66,22 @@ public class MovementSystem : MonoBehaviour
         bonusPM = 0;
     }
 
+    // ── CHEAT : ajoute des PM immédiatement et recalcule le surlignage ──────
+    public void CheatAddPM(int amount)
+    {
+        remainingPM += amount;
+        bonusPM     += amount;
+        if (isActive && heroVisual != null)
+            CalculateAndHighlight();
+    }
+
+    public void CheatSetPM(int target)
+    {
+        remainingPM = target;
+        if (isActive && heroVisual != null)
+            CalculateAndHighlight();
+    }
+
     // Réaffiche les cases bleues de déplacement.
     // Appelé par CombatHUDManager quand le mode sort est annulé.
     public void ReshowHighlights()
