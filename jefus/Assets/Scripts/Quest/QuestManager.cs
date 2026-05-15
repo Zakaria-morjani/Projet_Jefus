@@ -1,123 +1,110 @@
 using UnityEngine;
 
-//   Quête 1 : vaincre le Zombie 3 fois → +1 PA permanent
-//   Quête 2 : vaincre le Gobelin 1 fois → +5 dégâts permanent
-//   Chaque quête ne peut pas être validée deux fois
+/// <summary>
+/// Gère l'état des trois quêtes et les bonus permanents du joueur.
+/// </summary>
 public class QuestManager : MonoBehaviour
 {
     public static QuestManager Instance { get; private set; }
 
+    private enum QuestProgress { NotStarted, InProgress, Complete }
+
     [Header("Quête 1 — Zombie")]
-    [SerializeField] private string targetMonsterTag = "Zombie";
-    [SerializeField] private int killsRequired = 1;
+    [SerializeField] private string targetMonsterTag    = "Zombie";
+    [SerializeField] private int    killsRequired       = 1;
 
     [Header("Quête 2 — Gobelin")]
-    [SerializeField] private string quest2MonsterTag = "Goblin";
-    [SerializeField] private int quest2KillsRequired = 1;
+    [SerializeField] private string quest2MonsterTag    = "Goblin";
+    [SerializeField] private int    quest2KillsRequired = 1;
 
     [Header("Quête 3 — Roi des Zombies")]
-    [SerializeField] private string quest3MonsterTag = "ZombieKing";
+    [SerializeField] private string quest3MonsterTag    = "ZombieKing";
 
-    // ── Quête 1 ──────────────────────────────────────────────────────────────
-    public bool QuestStarted  { get; private set; } = false;
-    public bool QuestComplete { get; private set; } = false;
-    public int  KillCount     { get; private set; } = 0;
-    public int  KillsRequired => killsRequired;
-    // Bonus PA permanent — lu par GridCombatManager au début de chaque combat
-    public int PermanentBonusPA { get; private set; } = 0;
+    private QuestProgress quest1Progress;
+    private QuestProgress quest2Progress;
+    private QuestProgress quest3Progress;
+    private int killCount;
+    private int quest2KillCount;
+    private int permanentBonusPA;
+    private int permanentBonusDamage;
 
-    // ── Quête 2 ──────────────────────────────────────────────────────────────
-    public bool Quest2Started  { get; private set; } = false;
-    public bool Quest2Complete { get; private set; } = false;
-    public int  Quest2KillCount    { get; private set; } = 0;
-    public int  Quest2KillsRequired => quest2KillsRequired;
-    // Bonus dégâts permanent — lu par GridCombatManager au début de chaque combat
-    public int PermanentBonusDamage { get; private set; } = 0;
+    // Propriétés calculées — aucun attribut supplémentaire
+    public bool QuestStarted          => quest1Progress == QuestProgress.InProgress;
+    public bool QuestComplete         => quest1Progress == QuestProgress.Complete;
+    public int  KillCount             => killCount;
+    public int  KillsRequired         => killsRequired;
+    public bool Quest2Started         => quest2Progress == QuestProgress.InProgress;
+    public bool Quest2Complete        => quest2Progress == QuestProgress.Complete;
+    public int  Quest2KillCount       => quest2KillCount;
+    public int  Quest2KillsRequired   => quest2KillsRequired;
+    public bool Quest3Accepted        => quest3Progress == QuestProgress.InProgress;
+    public bool Quest3Complete        => quest3Progress == QuestProgress.Complete;
+    public int  PermanentBonusPA      => permanentBonusPA;
+    public int  PermanentBonusDamage  => permanentBonusDamage;
 
-    // ── Quête 3 ──────────────────────────────────────────────────────────────
-
-    public bool Quest3Accepted { get; private set; } = false;
-    // Le joueur a accepté la quête (cliqué "Accepter") mais n'a pas encore combattu
-
-    public bool Quest3Complete { get; private set; } = false;
-    // Le Roi des Zombies a été vaincu
-
-    public int PermanentBonusPA3 { get; private set; } = 0;
-
-    void Awake()
+    private void Awake()
     {
         if (Instance != null) { Destroy(gameObject); return; }
         Instance = this;
         DontDestroyOnLoad(gameObject);
     }
 
-    // ── Démarrage des quêtes ─────────────────────────────────────────────────
-
     public void StartQuest()
     {
-        if (QuestStarted || QuestComplete) return;
-        QuestStarted = true;
-        Debug.Log($"[QuestManager] Quête 1 démarrée : vaincre le {targetMonsterTag} {killsRequired} fois !");
+        if (quest1Progress != QuestProgress.NotStarted) return;
+        quest1Progress = QuestProgress.InProgress;
+        Debug.Log($"[QuestManager] Quête 1 démarrée : vaincre {targetMonsterTag} {killsRequired} fois !");
     }
 
-    // Peut être appelé uniquement une fois la quête 1 terminée
     public void StartQuest2()
     {
-        if (!QuestComplete) return;
-        if (Quest2Started || Quest2Complete) return;
-        Quest2Started = true;
-        Debug.Log($"[QuestManager] Quête 2 démarrée : vaincre le {quest2MonsterTag} !");
+        if (quest1Progress != QuestProgress.Complete)  return;
+        if (quest2Progress != QuestProgress.NotStarted) return;
+        quest2Progress = QuestProgress.InProgress;
+        Debug.Log($"[QuestManager] Quête 2 démarrée : vaincre {quest2MonsterTag} !");
     }
+
     public void AcceptQuest3()
     {
-        if (!Quest2Complete) return;
-        // Bloque si la quête 2 n'est pas finie — ordre obligatoire
-
-        if (Quest3Accepted || Quest3Complete) return;
-        // Empêche d'accepter deux fois
-
-        Quest3Accepted = true;
+        if (quest2Progress != QuestProgress.Complete)   return;
+        if (quest3Progress != QuestProgress.NotStarted) return;
+        quest3Progress = QuestProgress.InProgress;
     }
-
-    // ── Notification de victoire ─────────────────────────────────────────────
 
     public void OnMonsterKilled(string monsterTag)
     {
-        // Quête 1
-        if (QuestStarted && !QuestComplete && monsterTag == targetMonsterTag)
-        {
-            KillCount++;
-            Debug.Log($"[QuestManager] Q1 : {KillCount}/{killsRequired}");
-            if (KillCount >= killsRequired)
-            {
-                QuestComplete    = true;
-                PermanentBonusPA += 1;
-                Debug.Log("[QuestManager] Quête 1 terminée ! +1 PA permanent.");
-            }
-        }
-
-        // Quête 2
-        if (Quest2Started && !Quest2Complete && monsterTag == quest2MonsterTag)
-        {
-            Quest2KillCount++;
-            Debug.Log($"[QuestManager] Q2 : {Quest2KillCount}/{quest2KillsRequired}");
-            if (Quest2KillCount >= quest2KillsRequired)
-            {
-                Quest2Complete       = true;
-                PermanentBonusDamage += 5;
-                Debug.Log("[QuestManager] Quête 2 terminée ! +5 dégâts permanent.");
-            }
-        }
-
-        // Quête 3
-        if (Quest3Accepted && !Quest3Complete && monsterTag == quest3MonsterTag)
-        {
-            Quest3Complete = true;
-            PermanentBonusPA3 += 1;
-            // +1 PA permanent comme récompense
-            Debug.Log("[QuestManager] Quête 3 terminée ! +1 PA permanent.");
-        }
+        HandleQuest1Kill(monsterTag);
+        HandleQuest2Kill(monsterTag);
+        HandleQuest3Kill(monsterTag);
     }
 
-    public bool IsTargetMonster(string tag) => tag == targetMonsterTag;
+    private void HandleQuest1Kill(string tag)
+    {
+        if (quest1Progress != QuestProgress.InProgress || tag != targetMonsterTag) return;
+        killCount++;
+        Debug.Log($"[QuestManager] Q1 : {killCount}/{killsRequired}");
+        if (killCount < killsRequired) return;
+        quest1Progress   = QuestProgress.Complete;
+        permanentBonusPA += 1;
+        Debug.Log("[QuestManager] Quête 1 terminée ! +1 PA permanent.");
+    }
+
+    private void HandleQuest2Kill(string tag)
+    {
+        if (quest2Progress != QuestProgress.InProgress || tag != quest2MonsterTag) return;
+        quest2KillCount++;
+        Debug.Log($"[QuestManager] Q2 : {quest2KillCount}/{quest2KillsRequired}");
+        if (quest2KillCount < quest2KillsRequired) return;
+        quest2Progress       = QuestProgress.Complete;
+        permanentBonusDamage += 5;
+        Debug.Log("[QuestManager] Quête 2 terminée ! +5 dégâts permanent.");
+    }
+
+    private void HandleQuest3Kill(string tag)
+    {
+        if (quest3Progress != QuestProgress.InProgress || tag != quest3MonsterTag) return;
+        quest3Progress   = QuestProgress.Complete;
+        permanentBonusPA += 1;
+        Debug.Log("[QuestManager] Quête 3 terminée ! +1 PA permanent.");
+    }
 }
