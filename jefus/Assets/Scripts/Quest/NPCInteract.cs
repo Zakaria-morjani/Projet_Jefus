@@ -20,6 +20,7 @@ public class NPCInteract : MonoBehaviour
     private bool rewardSoundPlayed;
     private bool reward2SoundPlayed;
     private bool reward3SoundPlayed;
+    private bool quest3RewardShown;
     private int  currentDialogueStep;
 
     private void Update()
@@ -60,7 +61,7 @@ public class NPCInteract : MonoBehaviour
 
     private string GetDialogueText(QuestManager q)
     {
-        if (q.Quest3Complete) return QuestDialogues.Q3Terminee;
+        if (q.Quest3Complete) return (currentDialogueStep == 0 && !quest3RewardShown) ? QuestDialogues.Q3Terminee : QuestDialogues.Q3Portail;
         if (q.Quest3Accepted) return QuestDialogues.Q3EnAttente;
         if (q.Quest2Complete) return currentDialogueStep == 0 ? QuestDialogues.Q2Recompense      : QuestDialogues.Q2NouvelleMission;
         if (q.Quest2Started)  return $"Le Gobelin est encore dangereux...\nVictoires : {q.Quest2KillCount} / {q.Quest2KillsRequired}\nContinue !";
@@ -71,10 +72,20 @@ public class NPCInteract : MonoBehaviour
 
     private void DrawContextButton(QuestManager q, Rect zone)
     {
-        if (!q.QuestStarted && !q.QuestComplete)                          DrawAcceptQ1Button(q, zone);
+        if (q.Quest3Complete)                                               DrawQ3CompleteNext(zone);
+        else if (!q.QuestStarted && !q.QuestComplete)                      DrawAcceptQ1Button(q, zone);
         else if (q.QuestComplete  && !q.Quest2Started && !q.Quest2Complete) DrawNextOrAcceptQ2Button(q, zone);
-        else if (q.Quest2Complete && !q.Quest3Accepted)                   DrawNextOrAcceptQ3Button(q, zone);
-        else if (q.Quest3Accepted && !q.Quest3Complete)                   DrawFightButton(zone);
+        else if (q.Quest2Complete && !q.Quest3Accepted)                    DrawNextOrAcceptQ3Button(q, zone);
+        else if (q.Quest3Accepted)                                          DrawFightButton(zone);
+    }
+
+    private void DrawQ3CompleteNext(Rect zone)
+    {
+        if (currentDialogueStep == 0 && !quest3RewardShown && GUI.Button(zone, "Suivant"))
+        {
+            currentDialogueStep = 1;
+            quest3RewardShown = true;
+        }
     }
 
     private void DrawAcceptQ1Button(QuestManager q, Rect zone)
