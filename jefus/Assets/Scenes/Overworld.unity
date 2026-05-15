@@ -227537,7 +227537,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7352452937504663041, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
   m_PrefabInstance: {fileID: 2205029414296833793}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2205029414296833794}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b248ef64aad4ad143b9a30b000da0339, type: 3}
@@ -227548,7 +227548,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6741893647718717057, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
   m_PrefabInstance: {fileID: 2205029414296833793}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2205029414296833794}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 60db93540e0638549b7be9d5f548ef43, type: 3}
@@ -227905,8 +227905,40 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7556493883896345015, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2205029414296833795}
   m_SourcePrefab: {fileID: 100100000, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
+--- !u!1 &2205029414296833794 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7556493883896345015, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
+  m_PrefabInstance: {fileID: 2205029414296833793}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2205029414296833795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2205029414296833794}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a1ae5d6be3aafe48ae22a631e2801ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  combatGrid: {fileID: 1869651973}
+  combatGridView: {fileID: 1869651972}
+  cameraFollow: {fileID: 519420033}
+  heroObject: {fileID: 177043250}
+  objectsToHideDuringPreview:
+  - {fileID: 177043250}
+  - {fileID: 231125725}
+  - {fileID: 971675383}
+  - {fileID: 243271485}
+  zoomSize: 7
+  yOffset: -2
+  animDuration: 0.4
 --- !u!1001 &4103420565774016606
 PrefabInstance:
   m_ObjectHideFlags: 0
