@@ -372,7 +372,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3386476887549131984, guid: f4e278decddef78428570632a0e3e3e1, type: 3}
       propertyPath: requiredLevel
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 9005519677066097565, guid: f4e278decddef78428570632a0e3e3e1, type: 3}
       propertyPath: m_LocalPosition.x
@@ -227763,11 +227763,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1913680038823501757, guid: 5e4aa45fe0143f34395e1413bc7b8548, type: 3}
       propertyPath: movePoints
-      value: 100
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 1913680038823501757, guid: 5e4aa45fe0143f34395e1413bc7b8548, type: 3}
       propertyPath: actionPoints
-      value: 100
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 2219848353141214179, guid: 5e4aa45fe0143f34395e1413bc7b8548, type: 3}
       propertyPath: InitialModule.startSize.scalar
