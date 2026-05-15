@@ -503,7 +503,12 @@ public class GridCombatManager : MonoBehaviour
 
         // Notifier le système de quête avec le tag du monstre vaincu
         if (oppObject != null)
+        {
             QuestManager.Instance?.OnMonsterKilled(oppObject.tag);
+            // Sécurité : si le tag Unity ne correspond pas exactement, on force la complétion
+            if (oppObject.CompareTag("ZombieKing"))
+                QuestManager.Instance?.ForceCompleteQuest3();
+        }
         ExitCombat();
 
         bool neverRespawn = oppObject != null &&
