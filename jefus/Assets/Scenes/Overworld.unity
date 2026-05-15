@@ -697,6 +697,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 31091690467099813, guid: 96bb149bf070b0d488e1c8097c6cc661, type: 3}
+      propertyPath: killsRequired
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2080847831564881886, guid: 96bb149bf070b0d488e1c8097c6cc661, type: 3}
       propertyPath: heroObject
       value: 
@@ -227759,11 +227763,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1913680038823501757, guid: 5e4aa45fe0143f34395e1413bc7b8548, type: 3}
       propertyPath: movePoints
-      value: 7
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 1913680038823501757, guid: 5e4aa45fe0143f34395e1413bc7b8548, type: 3}
       propertyPath: actionPoints
-      value: 2
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 2219848353141214179, guid: 5e4aa45fe0143f34395e1413bc7b8548, type: 3}
       propertyPath: InitialModule.startSize.scalar
