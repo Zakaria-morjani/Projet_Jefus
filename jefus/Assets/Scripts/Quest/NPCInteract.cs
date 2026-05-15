@@ -49,8 +49,9 @@ public class NPCInteract : MonoBehaviour
         if (questionMark != null && QuestManager.Instance != null)
         {
             QuestManager q = QuestManager.Instance;
-            bool entreQuetes = !q.QuestStarted && !q.Quest2Started && !q.Quest3Accepted && !q.Quest3Complete;
-            questionMark.SetActive(entreQuetes);
+            bool entreQuetes     = !q.QuestStarted && !q.Quest2Started && !q.Quest3Accepted && !q.Quest3Complete;
+            bool apresZombieKing = q.Quest3Complete && !quest3RewardShown; // après ZombieKing, jusqu'à ce que le joueur voie le message portail
+            questionMark.SetActive(entreQuetes || apresZombieKing);
         }
 
         if (heroObject == null || QuestManager.Instance == null) return;
