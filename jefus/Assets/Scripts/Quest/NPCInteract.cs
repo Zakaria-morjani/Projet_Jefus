@@ -24,11 +24,16 @@ public class NPCInteract : MonoBehaviour
 
     private void Update()
     {
+        if (questionMark != null && QuestManager.Instance != null)
+        {
+            QuestManager q = QuestManager.Instance;
+            bool entreQuetes = !q.QuestStarted && !q.Quest2Started && !q.Quest3Accepted && !q.Quest3Complete;
+            questionMark.SetActive(entreQuetes);
+        }
+
         if (heroObject == null || QuestManager.Instance == null) return;
         isNear = Vector2.Distance(transform.position, heroObject.transform.position) <= interactRadius;
         if (!isNear) { dialogueOpen = false; confirmPanelOpen = false; currentDialogueStep = 0; }
-        if (questionMark != null)
-            questionMark.SetActive(!QuestManager.Instance.Quest3Complete);
     }
 
     private void OnGUI()

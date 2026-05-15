@@ -77,6 +77,7 @@ public class CombatHUDManager : MonoBehaviour
 
     private Image bannerBg;
     private TextMeshProUGUI bannerText;
+    private MonoBehaviour bannerRunner;
     public static bool IsBannerShowing { get; private set; }
 
     void Awake()
@@ -529,6 +530,7 @@ public class CombatHUDManager : MonoBehaviour
 
     public void HideBannerImmediate()
     {
+        bannerRunner?.StopAllCoroutines();
         StopAllCoroutines();
         if (bannerBg != null) bannerBg.gameObject.SetActive(false);
         IsBannerShowing = false;
@@ -536,11 +538,20 @@ public class CombatHUDManager : MonoBehaviour
 
     void CreateBanner()
     {
-        Canvas canvas = FindFirstObjectByType<Canvas>();
-        Transform parent = canvas != null ? canvas.transform : transform;
+        if (bannerBg != null) return;
+
+        // Canvas dédié, indépendant du combatHUD — jamais désactivé entre les combats.
+        GameObject canvasGo = new GameObject("TurnBannerCanvas");
+        DontDestroyOnLoad(canvasGo);
+        Canvas c = canvasGo.AddComponent<Canvas>();
+        c.renderMode = RenderMode.ScreenSpaceOverlay;
+        c.sortingOrder = 999;
+        canvasGo.AddComponent<CanvasScaler>();
+        canvasGo.AddComponent<GraphicRaycaster>();
+        bannerRunner = canvasGo.AddComponent<BannerRunner>();
 
         GameObject bgObj = new GameObject("TurnBanner");
-        bgObj.transform.SetParent(parent, false);
+        bgObj.transform.SetParent(canvasGo.transform, false);
         bannerBg = bgObj.AddComponent<Image>();
         bannerBg.color = playerBgColor;
 
@@ -570,8 +581,9 @@ public class CombatHUDManager : MonoBehaviour
 
     void ShowBanner(string message, Color bgColor, Color textColor)
     {
-        StopAllCoroutines();
-        StartCoroutine(BannerRoutine(message, bgColor, textColor));
+        if (bannerBg == null) CreateBanner();
+        bannerRunner.StopAllCoroutines();
+        bannerRunner.StartCoroutine(BannerRoutine(message, bgColor, textColor));
     }
 
     IEnumerator BannerRoutine(string message, Color bgColor, Color textColor)
@@ -581,7 +593,7 @@ public class CombatHUDManager : MonoBehaviour
         bannerBg.gameObject.SetActive(true);
 
         yield return Fade(0f, 1f, 0.2f, bgColor, textColor);
-        yield return new WaitForSeconds(1.4f);
+        yield return new WaitForSecondsRealtime(1.4f);
         yield return Fade(1f, 0f, 0.4f, bgColor, textColor);
 
         bannerBg.gameObject.SetActive(false);
@@ -596,7 +608,7 @@ public class CombatHUDManager : MonoBehaviour
             float a = Mathf.Lerp(from, to, elapsed / duration);
             bannerBg.color = new Color(bgColor.r, bgColor.g, bgColor.b, bgColor.a * a);
             bannerText.color = new Color(txtColor.r, txtColor.g, txtColor.b, txtColor.a * a);
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             yield return null;
         }
         bannerBg.color = new Color(bgColor.r, bgColor.g, bgColor.b, bgColor.a * to);
@@ -639,3 +651,7 @@ public class CombatHUDManager : MonoBehaviour
         }
     }
 }
+
+// MonoBehaviour dédié sur le canvas de la bannière (DontDestroyOnLoad).
+// Les coroutines tournent ici — indépendant du cycle de vie du combatHUD.
+public class BannerRunner : MonoBehaviour { }
