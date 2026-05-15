@@ -54,6 +54,8 @@ public class CombatManager : MonoBehaviour
         CombatHUDManager.Instance?.OnPlayerTurn();
         PlayerCanAct = true;
         movementSystem?.ResumeMovementPhase();
+        // Synchronise l'affichage PM avec la valeur réelle après que les overrides cheat ont été appliqués
+        CombatHUDManager.Instance?.OnPlayerMoved(0);
     }
 
     private void StartEnemyTurn()

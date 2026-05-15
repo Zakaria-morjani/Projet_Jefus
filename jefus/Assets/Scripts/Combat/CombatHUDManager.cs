@@ -68,6 +68,8 @@ public class CombatHUDManager : MonoBehaviour
 
     // Bonus PA accumulés via les cases dorées — persisté d'un tour à l'autre.
     private int bonusPA = 0;
+    // Valeur cheat à appliquer après la réinitialisation de OnPlayerTurn (0 = aucun)
+    private int cheatPAOverride = 0;
 
     // ─── Bannière ────────────────────────────────────────────────────────────
     private static readonly Color playerBgColor = new Color(0.10f, 0.35f, 0.10f, 0.85f);
@@ -286,26 +288,23 @@ public class CombatHUDManager : MonoBehaviour
     void OnConvertButtonClicked()
     {
         if (CombatManager.Instance != null && !CombatManager.PlayerCanAct) return;
-        // Sécurité : il faut au moins 2 PM pour convertir
         if (movementSystem == null || movementSystem.RemainingPM < 2) return;
 
-        // 1. Déduire 2 PM
         movementSystem.ConsumePM(2);
-
-        // 2. Mettre à jour notre variable locale
         currentPM = movementSystem.RemainingPM;
 
-        // 3. Ajouter 1 PA
         AddActionPoints(1);
 
         if (paParticles != null) paParticles.Play();
-        // 4. Mettre à jour le texte des PM
+
         UpdatePMText();
 
-        // 5. Vérifier si on doit passer le tour automatiquement
+        RefreshButtonsState();
+
         CheckAutoEndTurn();
         SoundManager.Instance?.button_Convertir();
     }
+
     // ─── NOUVEAU : Logique de Défense (Bouton 4) ─────────────────────────
     void OnDefenseButtonClicked()
     {
@@ -363,6 +362,13 @@ public class CombatHUDManager : MonoBehaviour
         int basePA  = heroVisual != null ? heroVisual.actionPoints : 2;
         currentPA   = basePA + bonusPA;   // base + bonus ramassés sur les cases dorées
         remainingPA = currentPA;
+        // Appliquer le cheat PA si F2 a été pressé pendant la bannière
+        if (cheatPAOverride > 0)
+        {
+            remainingPA = cheatPAOverride;
+            currentPA   = Mathf.Max(currentPA, cheatPAOverride);
+            cheatPAOverride = 0;
+        }
         int basePM = heroVisual != null ? heroVisual.movePoints : 3;
         currentPM  = basePM + (movementSystem != null ? movementSystem.BonusPM : 0);
         isHeroTurn = true;
@@ -506,6 +512,8 @@ public class CombatHUDManager : MonoBehaviour
 
     public void CheatSetPA(int target)
     {
+        // Override seulement si la bannière est encore affichée (OnPlayerTurn va écraser sinon)
+        if (!CombatManager.PlayerCanAct) cheatPAOverride = target;
         remainingPA = target;
         currentPA   = Mathf.Max(currentPA, target);
         RefreshHUD();
