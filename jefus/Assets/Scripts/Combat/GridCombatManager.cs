@@ -468,7 +468,7 @@ public class GridCombatManager : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!isInCombat)
+        if (!isInCombat && !DebugGridPreview.IsPreviewActive)
         {
             GameObject nearby = GetNearbyOpp();
             if (nearby != null)
