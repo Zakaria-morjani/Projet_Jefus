@@ -942,6 +942,12 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3968532473203966518, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
+      propertyPath: m_text
+      value: 'Defense
+
+'
+      objectReference: {fileID: 0}
     - target: {fileID: 4445305845246581262, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1026,6 +1032,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5456409783944045372, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5778691309527131878, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1069,6 +1079,10 @@ PrefabInstance:
     - target: {fileID: 7292073221573207082, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
       propertyPath: m_Name
       value: CombatMenuCanvas
+      objectReference: {fileID: 0}
+    - target: {fileID: 7292073221573207082, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7863018774589650375, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
       propertyPath: m_Pivot.x
@@ -1219,7 +1233,8 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 4056446525032061593, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
