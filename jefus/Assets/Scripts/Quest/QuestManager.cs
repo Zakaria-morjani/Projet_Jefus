@@ -71,6 +71,14 @@ public class QuestManager : MonoBehaviour
         quest3Progress = QuestProgress.InProgress;
     }
 
+    public void ForceCompleteQuest3()
+    {
+        if (quest3Progress == QuestProgress.Complete) return;
+        quest3Progress   = QuestProgress.Complete;
+        permanentBonusPA += 1;
+        Debug.Log("[QuestManager] Quête 3 forcée terminée ! +1 PA permanent.");
+    }
+
     public void OnMonsterKilled(string monsterTag)
     {
         HandleQuest1Kill(monsterTag);
