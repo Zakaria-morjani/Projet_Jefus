@@ -14,6 +14,16 @@ public class NPCInteract : MonoBehaviour
     [SerializeField] private float  interactRadius = 2.5f;
     [SerializeField] private string npcName        = "Villageois";
 
+    [Header("Mode Guide (snow map)")]
+    [SerializeField] private bool isGuide = false;
+    [SerializeField][TextArea(3, 6)] private string[] guidePages = new string[]
+    {
+        "Aventurier ! Tu cherches le boss final ?\nSuis mes indications et tu le trouveras...",
+        "Descends vers le bas de la map\npuis pars vers la gauche.\nTu arriveras à l'entrée du labyrinthe.",
+        "Dans le labyrinthe, garde toujours\nle mur de gauche. Continue\njusqu'au fond sans te perdre.",
+        "Une porte t'attendra au bout.\nDerrière elle se cache le boss final.\n\nBonne chance, aventurier !"
+    };
+
     private bool isNear;
     private bool dialogueOpen;
     private bool confirmPanelOpen;
@@ -22,9 +32,20 @@ public class NPCInteract : MonoBehaviour
     private bool reward3SoundPlayed;
     private bool quest3RewardShown;
     private int  currentDialogueStep;
+    private int  guidePageIndex;
 
     private void Update()
     {
+        if (isGuide)
+        {
+            if (heroObject == null)
+                heroObject = GameObject.FindWithTag("Player");
+            if (heroObject == null) return;
+            isNear = Vector2.Distance(transform.position, heroObject.transform.position) <= interactRadius;
+            if (!isNear) { dialogueOpen = false; guidePageIndex = 0; }
+            return;
+        }
+
         if (questionMark != null && QuestManager.Instance != null)
         {
             QuestManager q = QuestManager.Instance;
@@ -39,11 +60,40 @@ public class NPCInteract : MonoBehaviour
 
     private void OnGUI()
     {
+        if (isGuide)
+        {
+            if (!isNear) return;
+            if (!dialogueOpen)
+            {
+                if (GUI.Button(new Rect(10, Screen.height - 60, 150, 40), "Parler"))
+                    { dialogueOpen = true; guidePageIndex = 0; }
+                return;
+            }
+            DrawGuideDialogue();
+            return;
+        }
+
         if (QuestManager.Instance == null) return;
         if (isNear && !dialogueOpen && !confirmPanelOpen)
             if (GUI.Button(new Rect(10, Screen.height - 60, 150, 40), "Parler")) dialogueOpen = true;
         if (dialogueOpen)     DrawDialogue();
         if (confirmPanelOpen) DrawConfirmPanel();
+    }
+
+    private void DrawGuideDialogue()
+    {
+        if (guidePages == null || guidePages.Length == 0) return;
+        Rect box      = CenteredRect(440f, 230f);
+        Rect btnLeft  = new Rect(box.x + 20,              box.y + box.height - 55, 160, 40);
+        Rect btnRight = new Rect(box.x + box.width - 180, box.y + box.height - 55, 160, 40);
+
+        GUI.Box(box, npcName);
+        GUI.Label(new Rect(box.x + 20, box.y + 40, box.width - 40, box.height - 100),
+                  guidePages[guidePageIndex]);
+
+        bool isLast = guidePageIndex >= guidePages.Length - 1;
+        if (!isLast && GUI.Button(btnLeft, "Suivant")) guidePageIndex++;
+        if (GUI.Button(btnRight, "Fermer")) { dialogueOpen = false; guidePageIndex = 0; }
     }
 
     private void DrawDialogue()
