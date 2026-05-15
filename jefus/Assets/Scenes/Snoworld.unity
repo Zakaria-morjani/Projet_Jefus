@@ -1859,7 +1859,7 @@ Tilemap:
     second:
       serializedVersion: 2
       m_TileIndex: 10
-      m_TileSpriteIndex: 10
+      m_TileSpriteIndex: 25
       m_TileMatrixIndex: 0
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
@@ -2529,7 +2529,7 @@ Tilemap:
     second:
       serializedVersion: 2
       m_TileIndex: 3
-      m_TileSpriteIndex: 3
+      m_TileSpriteIndex: 10
       m_TileMatrixIndex: 0
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
@@ -2744,8 +2744,8 @@ Tilemap:
     m_Data: {fileID: 0}
   - m_RefCount: 0
     m_Data: {fileID: 0}
-  - m_RefCount: 1
-    m_Data: {fileID: 2209541129498962580, guid: fa35492c196b1004e8e11a8083eefc8f, type: 3}
+  - m_RefCount: 0
+    m_Data: {fileID: 0}
   - m_RefCount: 1
     m_Data: {fileID: -5195100600666908460, guid: fa35492c196b1004e8e11a8083eefc8f, type: 3}
   - m_RefCount: 1
@@ -2759,7 +2759,7 @@ Tilemap:
   - m_RefCount: 2
     m_Data: {fileID: -4987070479806581821, guid: fa35492c196b1004e8e11a8083eefc8f, type: 3}
   - m_RefCount: 1
-    m_Data: {fileID: 1805635523718411048, guid: fa35492c196b1004e8e11a8083eefc8f, type: 3}
+    m_Data: {fileID: 2209541129498962580, guid: fa35492c196b1004e8e11a8083eefc8f, type: 3}
   - m_RefCount: 1
     m_Data: {fileID: 1134415177557890931, guid: fa35492c196b1004e8e11a8083eefc8f, type: 3}
   - m_RefCount: 4
@@ -2788,8 +2788,8 @@ Tilemap:
     m_Data: {fileID: -3278013818402889623, guid: fa35492c196b1004e8e11a8083eefc8f, type: 3}
   - m_RefCount: 9
     m_Data: {fileID: 5290300512379698770, guid: fa35492c196b1004e8e11a8083eefc8f, type: 3}
-  - m_RefCount: 0
-    m_Data: {fileID: 0}
+  - m_RefCount: 1
+    m_Data: {fileID: 1805635523718411048, guid: fa35492c196b1004e8e11a8083eefc8f, type: 3}
   - m_RefCount: 33
     m_Data: {fileID: -4280933140961515381, guid: fa35492c196b1004e8e11a8083eefc8f, type: 3}
   - m_RefCount: 2
@@ -69036,6 +69036,10 @@ PrefabInstance:
       propertyPath: 'obstacleTilemaps.Array.data[2]'
       value: 
       objectReference: {fileID: 566977916}
+    - target: {fileID: 7352452937504663041, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
+      propertyPath: sortingOrder
+      value: 200
+      objectReference: {fileID: 0}
     - target: {fileID: 7556493883896345015, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
       propertyPath: m_Name
       value: CombatGridManager
