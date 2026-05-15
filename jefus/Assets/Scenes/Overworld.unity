@@ -227834,6 +227834,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1046388417}
     - target: {fileID: 168855398395831106, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
+      propertyPath: oppVariants.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 168855398395831106, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
       propertyPath: 'oppVariants.Array.data[0]'
       value: 
       objectReference: {fileID: 971675383}
@@ -227841,6 +227845,10 @@ PrefabInstance:
       propertyPath: 'oppVariants.Array.data[1]'
       value: 
       objectReference: {fileID: 243271485}
+    - target: {fileID: 168855398395831106, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
+      propertyPath: 'oppVariants.Array.data[2]'
+      value: 
+      objectReference: {fileID: 34288124}
     - target: {fileID: 168855398395831106, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
       propertyPath: 'objectsToHideDuringCombat.Array.data[0]'
       value: 
