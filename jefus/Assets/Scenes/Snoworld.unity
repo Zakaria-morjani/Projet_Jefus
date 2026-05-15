@@ -35332,7 +35332,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b61aa875dbdc62b448bfd63f1e1cf55e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  targetScene: Map 3
+  targetScene: Overworld
   requiredLevel: 3
 --- !u!61 &395394561
 BoxCollider2D:
