@@ -21,6 +21,8 @@ public class MovementSystem : MonoBehaviour
 
     // PM restants pour ce tour
     private int remainingPM;
+    // Valeur cheat à appliquer après ResumeMovementPhase (0 = aucun)
+    private int cheatPMOverride = 0;
 
     // Bonus PM accumulés via les cases dorées — persisté d'un tour à l'autre.
     // Remis à zéro uniquement au début ou redémarrage du combat.
@@ -77,6 +79,8 @@ public class MovementSystem : MonoBehaviour
 
     public void CheatSetPM(int target)
     {
+        // Override seulement si la bannière est encore affichée (ResumeMovementPhase va écraser sinon)
+        if (!CombatManager.PlayerCanAct) cheatPMOverride = target;
         remainingPM = target;
         if (isActive && heroVisual != null)
             CalculateAndHighlight();
@@ -95,6 +99,12 @@ public class MovementSystem : MonoBehaviour
     {
         if (heroVisual == null) return;
         remainingPM = heroVisual.movePoints + bonusPM;   // base + bonus persistants
+        // Appliquer le cheat PM si F2 a été pressé pendant la bannière
+        if (cheatPMOverride > 0)
+        {
+            remainingPM     = cheatPMOverride;
+            cheatPMOverride = 0;
+        }
         CalculateAndHighlight();
         isActive = true;
     }
