@@ -158,8 +158,6 @@ public class GridCombatManager : MonoBehaviour
             OppAI oppAI = oppObject.GetComponent<OppAI>();
             if (oppAI != null) oppAI.ResetForCombat();
         }
-        PlaceHeroOnGrid();
-        PlaceOppOnGrid();
 
         // ── Animation smoothstep caméra → vue combat ──────────────────────────
         float elapsed = 0f;
