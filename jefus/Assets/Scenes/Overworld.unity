@@ -227594,6 +227594,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 221207400}
     - target: {fileID: 168855398395831106, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
+      propertyPath: combatZoomSize
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 168855398395831106, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
       propertyPath: movementSystem
       value: 
       objectReference: {fileID: 1848122841}
@@ -227601,6 +227605,10 @@ PrefabInstance:
       propertyPath: combatEndScreen
       value: 
       objectReference: {fileID: 1046388417}
+    - target: {fileID: 168855398395831106, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
+      propertyPath: animationDuration
+      value: 0.2
+      objectReference: {fileID: 0}
     - target: {fileID: 168855398395831106, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
       propertyPath: 'oppVariants.Array.data[0]'
       value: 
@@ -227690,9 +227698,21 @@ PrefabInstance:
       value: CombatGridManager
       objectReference: {fileID: 0}
     - target: {fileID: 8667890741196631948, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
+      propertyPath: yOffset
+      value: 1.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 8667890741196631948, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
+      propertyPath: zoomSize
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8667890741196631948, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
       propertyPath: heroObject
       value: 
       objectReference: {fileID: 177043250}
+    - target: {fileID: 8667890741196631948, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
+      propertyPath: animDuration
+      value: 0.2
+      objectReference: {fileID: 0}
     - target: {fileID: 8667890741196631948, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
       propertyPath: cameraFollow
       value: 
