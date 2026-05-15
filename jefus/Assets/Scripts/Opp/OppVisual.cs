@@ -105,8 +105,14 @@ public class OppVisual : MonoBehaviour
 
     public void PlayAttackRanged()
     {
-        animator.ResetTrigger("Attack");
-        animator.SetTrigger("Attack");
+        bool hasSort = false;
+        foreach (var p in animator.parameters)
+            if (p.name == "Attack_Sort") { hasSort = true; break; }
+
+        string trigger = hasSort ? "Attack_Sort" : "Attack";
+        animator.ResetTrigger(trigger);
+        animator.SetTrigger(trigger);
+        SoundManager.Instance?.PlayAttackDistance();
     }
 
     public void PlayDefense()
