@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -19,6 +19,10 @@ public class MenuManager : Singleton<MenuManager>
     public AudioSource musiqueMenu;
     public Slider volumeSlider;
     public Slider sliderSFX;
+
+    private float _tempVolMusique;
+    private float _tempVolSFX;
+    private int _tempLangue;
 
     [Header("Affichage")]
     public Toggle toggleFullScreen;
@@ -69,13 +73,14 @@ public class MenuManager : Singleton<MenuManager>
         if (musiqueMenu != null && volumeSlider != null)
         {
             musiqueMenu.volume = volumeSlider.value;
-            PlayerPrefs.SetFloat("VolumeMusique", volumeSlider.value);
+            //PlayerPrefs.SetFloat("VolumeMusique", volumeSlider.value);
         }
     }
 
     public void SetVolumeSFX()
     {
-        PlayerPrefs.SetFloat("VolumeSFX", sliderSFX.value);
+
+       // PlayerPrefs.SetFloat("VolumeSFX", sliderSFX.value);
         SoundManager.Instance.SfxVolume = sliderSFX.value;
     }
 
@@ -87,25 +92,41 @@ public class MenuManager : Singleton<MenuManager>
 
     public void LangueFR()
     {
-        PlayerPrefs.SetInt("Langue", (int)Languages.FR);
-        LanguageChanged.Invoke(Languages.FR);
+        //PlayerPrefs.SetInt("Langue", (int)Languages.FR);
+        LanguageChanged?.Invoke(Languages.FR);
     }
 
     public void LangueEN()
     {
-        PlayerPrefs.SetInt("Langue", (int)Languages.EN);
-        LanguageChanged.Invoke(Languages.EN);
+        //PlayerPrefs.SetInt("Langue", (int)Languages.EN);
+        LanguageChanged?.Invoke(Languages.EN);
     }
 
     public void OuvrirOptions()
     {
         if (panelOptions != null) panelOptions.SetActive(true);
+        _tempVolMusique = PlayerPrefs.GetFloat("VolumeMusique", 1f);
+        _tempVolSFX = PlayerPrefs.GetFloat("VolumeSFX", 1f);
+        _tempLangue = PlayerPrefs.GetInt("Langue", 0);
     }
 
     public void FermerOptions()
     {
-        if (panelOptions != null) panelOptions.SetActive(false);
-        PlayerPrefs.Save();
+        if (panelOptions == null) return;
+
+        // Restaurer les anciennes valeurs
+        volumeSlider.value = _tempVolMusique;
+        sliderSFX.value = _tempVolSFX;
+
+        if (musiqueMenu != null)
+            musiqueMenu.volume = _tempVolMusique;
+        SoundManager.Instance.SfxVolume = _tempVolSFX;
+
+        LanguageChanged?.Invoke((Languages)_tempLangue);
+
+        panelOptions.SetActive(false);
+        //if (panelOptions != null) panelOptions.SetActive(false);
+        //PlayerPrefs.Save();
     }
 
     public void JouerClicked()
@@ -120,5 +141,21 @@ public class MenuManager : Singleton<MenuManager>
     {
         PlayerPrefs.Save();
         Application.Quit();
+    }
+
+    public void ConfirmerOptions()
+    {
+        Debug.Log("ConfirmerOptions appele !");  // ← ajoute ça
+        // Sauvegarder toutes les valeurs
+        PlayerPrefs.SetFloat("VolumeMusique", volumeSlider.value);
+        PlayerPrefs.SetFloat("VolumeSFX", sliderSFX.value);
+        PlayerPrefs.SetInt("Langue", (int)GetCurrentLanguage);
+        PlayerPrefs.Save();
+        Debug.Log("Avant SetActive false");  // ← ajoute ça
+        if (panelOptions != null) panelOptions.SetActive(false);
+
+        Debug.Log("panelOptions name: " + panelOptions.name + " | activeSelf: " + panelOptions.activeSelf);
+        if (panelOptions != null) panelOptions.SetActive(false);
+        Debug.Log("après SetActive false, activeSelf: " + panelOptions.activeSelf);
     }
 }
