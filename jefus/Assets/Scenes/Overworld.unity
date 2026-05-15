@@ -1040,6 +1040,12 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3968532473203966518, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
+      propertyPath: m_text
+      value: 'Defense
+
+'
+      objectReference: {fileID: 0}
     - target: {fileID: 4445305845246581262, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1123,6 +1129,10 @@ PrefabInstance:
     - target: {fileID: 5122876821366717365, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5456409783944045372, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5778691309527131878, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1321,7 +1331,8 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 4056446525032061593, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
@@ -228141,6 +228152,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1046388417}
     - target: {fileID: 168855398395831106, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
+      propertyPath: oppVariants.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 168855398395831106, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
       propertyPath: 'oppVariants.Array.data[0]'
       value: 
       objectReference: {fileID: 971675383}
@@ -228148,6 +228163,10 @@ PrefabInstance:
       propertyPath: 'oppVariants.Array.data[1]'
       value: 
       objectReference: {fileID: 243271485}
+    - target: {fileID: 168855398395831106, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
+      propertyPath: 'oppVariants.Array.data[2]'
+      value: 
+      objectReference: {fileID: 34288124}
     - target: {fileID: 168855398395831106, guid: 3cc4d1a450a01f04093aba39305b5d2a, type: 3}
       propertyPath: 'objectsToHideDuringCombat.Array.data[0]'
       value: 

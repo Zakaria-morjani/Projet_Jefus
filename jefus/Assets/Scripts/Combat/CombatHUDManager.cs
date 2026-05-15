@@ -181,13 +181,18 @@ public class CombatHUDManager : MonoBehaviour
                         : FindFirstObjectByType<HeroVisual>();
                     OppAI activeOppAI = activeOpp != null ? activeOpp.GetComponent<OppAI>() : null;
 
-                    bool isRanged = activeSpellRange > 1 && rangedProjectilePrefab != null && heroViz != null;
+                    int distToOpp = heroViz != null
+                        ? Mathf.Abs(heroViz.currentCell.x - opp.currentCell.x)
+                          + Mathf.Abs(heroViz.currentCell.y - opp.currentCell.y)
+                        : 0;
+                    bool isRanged = activeSpellRange > 1 && distToOpp > 1 && rangedProjectilePrefab != null && heroViz != null;
                     if (isRanged)
                     {
                         StartCoroutine(LaunchHeroProjectile(heroViz, opp, activeOppAI, activeSpellDamage));
                     }
                     else
                     {
+                        heroViz?.PlayAttack();
                         if (activeOppAI != null)
                             activeOppAI.ReactToAttack(activeSpellDamage);
                         else
@@ -251,8 +256,6 @@ public class CombatHUDManager : MonoBehaviour
         IsSpellMode = true;
         activeSpellDamage = spellDamages[index] + bonusSpellDamage;
         activeSpellRange  = spellRanges[index];
-        if (activeSpellRange == 1)
-            heroVisual.PlayAttack();
         highlightedCells = GetCellsInRange(heroVisual.currentCell, spellRanges[index]);
         // Effacer les cases bleues PM avant d'afficher les cases de portée du sort
         combatGridView.ClearHighlights();
