@@ -46,33 +46,35 @@ public class SoundManager : MonoBehaviour
     public void buton_Health()       => Play(healthClipName);
     public void button_Convertir()   => Play(convertirClipName);
 
-    public void StopAndPlayQuestComplete()
-    {
-        _audioSource.Stop();
-        Play(questCompleteClipName);
-    }
+    public void StopAndPlayQuestComplete() => PlayMusic(questCompleteClipName);
 
     public void PlayVictory()
     {
         _audioSource.volume = 0.2f;
-        Play(victoryClipName, onFinished: RestoreMusicVolume);
+        PlayMusic(victoryClipName, RestoreMusicVolume);
     }
 
     // ─── Interne ─────────────────────────────────────────────────────────────
 
-    private void Play(string clipName, System.Action onFinished = null)
+    private void Play(string clipName)
     {
         if (string.IsNullOrEmpty(clipName)) return;
-
         AudioClip clip = Resources.Load<AudioClip>(clipName);
-        if (clip == null)
-        {
-            Debug.LogWarning($"[SoundManager] Clip introuvable dans Resources : \"{clipName}\"");
-            return;
-        }
-
+        if (clip == null) { Debug.LogWarning($"[SoundManager] Clip introuvable : \"{clipName}\""); return; }
         _audioSource.PlayOneShot(clip, SfxVolume);
+    }
 
+    // Pour la musique (victoire, quête) : stoppe l'ancienne avant de lancer la nouvelle.
+    private void PlayMusic(string clipName, System.Action onFinished = null)
+    {
+        if (string.IsNullOrEmpty(clipName)) return;
+        AudioClip clip = Resources.Load<AudioClip>(clipName);
+        if (clip == null) { Debug.LogWarning($"[SoundManager] Clip introuvable : \"{clipName}\""); return; }
+        StopAllCoroutines();
+        _audioSource.Stop();
+        _audioSource.clip  = clip;
+        _audioSource.volume = SfxVolume;
+        _audioSource.Play();
         if (onFinished != null)
             StartCoroutine(CallAfter(clip.length, onFinished));
     }
