@@ -498,7 +498,8 @@ public class GridCombatManager : MonoBehaviour
         if (neverRespawn)
         {
             oppObject.SetActive(false);
-            CreditsScreen.Show();
+            if (oppObject.CompareTag("BossOpp"))
+                CreditsScreen.Show();
         }
         else
             StartCoroutine(RespawnOppCoroutine());

@@ -48,7 +48,7 @@ public class OppCombatActions : MonoBehaviour
                 break;
             }
             Debug.Log($"[Action] Frappe à distance ! {oppVisual.rangedDamage} dégâts — PA restants : {pa - 1}");
-            oppVisual.PlayAttack();
+            oppVisual.PlayAttackRanged();
             yield return new WaitForSeconds(0.55f);
             heroVisual.ReactToAttack(oppVisual.rangedDamage);
             pa--;
