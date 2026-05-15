@@ -19,7 +19,15 @@
       "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\" -Recurse -File)",
       "Bash(Select-Object -First 50)",
       "PowerShell(git -C \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\" diff --name-only --diff-filter=U)",
-      "PowerShell(\\(Get-Content \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\\\\ProjectSettings\\\\TagManager.asset\" -Raw\\) -replace \"  - Zombie`r`n<<<<<<< HEAD`r`n  - BossOpp`r`n=======`r`n  - Goblin`r`n>>>>>>> origin/dev\", \"  - Zombie`r`n  - BossOpp`r`n  - Goblin\" | Set-Content \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\\\\ProjectSettings\\\\TagManager.asset\" -NoNewline)"
+      "PowerShell(\\(Get-Content \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\\\\ProjectSettings\\\\TagManager.asset\" -Raw\\) -replace \"  - Zombie`r`n<<<<<<< HEAD`r`n  - BossOpp`r`n=======`r`n  - Goblin`r`n>>>>>>> origin/dev\", \"  - Zombie`r`n  - BossOpp`r`n  - Goblin\" | Set-Content \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\\\\ProjectSettings\\\\TagManager.asset\" -NoNewline)",
+      "Bash(dir /s /b \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\\\\Assets\")",
+      "Bash(findstr /i \"snow\\\\|hiver\\\\|winter\\\\|boss\\\\|credit\\\\|finale\")",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\\\\Assets\" -Recurse -Include \"*Snow*\",\"*snow*\",\"*Boss*\",\"*boss*\",\"*Credit*\",\"*End*\")",
+      "Bash(Select-Object FullName)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\\\\Assets\\\\Scripts\" -Recurse -File)",
+      "Bash(Select-String -Pattern \"\\(Audio|Sound|Music\\)\")",
+      "Bash(Select-Object -First 30)",
+      "Bash(xargs grep -l \"AudioSource\\\\|PlayOneShot\\\\|AudioClip\")"
     ]
   }
 }
