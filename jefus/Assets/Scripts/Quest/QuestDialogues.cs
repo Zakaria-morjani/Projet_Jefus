@@ -12,5 +12,6 @@ public static class QuestDialogues
     public const string Q2NouvelleMission = "Le Roi des Zombies réclame ta tête. Oses-tu l'affronter ?";
 
     public const string Q3EnAttente  = "Le Roi des Zombies t'attend.\nEs-tu prêt à l'affronter ?";
-    public const string Q3Terminee   = "Impressionnant ! Tu as vaincu le Roi des Zombies !\nTu as gagné +1 PA permanent.\n\nMaintenant, traverse le portail et affronte le Mushroom\npour défendre le village contre tous les monstres !";
+    public const string Q3Terminee   = "Impressionnant ! Tu as vaincu le Roi des Zombies !\nTu as gagné +1 PA permanent !";
+    public const string Q3Portail    = "Maintenant, traverse le portail et affronte le Roi des Champignons\npour défendre le village contre tous les monstres !";
 }
