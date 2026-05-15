@@ -19,19 +19,19 @@ public class PlayerSpawnManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // 1. Trouver le SpawnPoint et s'y téléporter
+        // 1. Trouver le SpawnPoint et s'y tï¿½lï¿½porter
         GameObject spawnPoint = GameObject.FindWithTag("SpawnPoint");
         if (spawnPoint != null)
         {
             transform.position = spawnPoint.transform.position;
         }
 
-        // 2. Trouver la caméra de la nouvelle scène et la forcer à suivre le héros
+        // 2. Trouver la camï¿½ra de la nouvelle scï¿½ne et la forcer ï¿½ suivre le hï¿½ros
         CameraFollow camFollow = Object.FindFirstObjectByType<CameraFollow>();
         if (camFollow != null)
         {
             camFollow.target = this.transform;
-            camFollow.SnapToTarget(); // On utilise ta méthode pour éviter un mouvement de caméra brusque !
+            camFollow.SnapToTarget(); // On utilise ta mï¿½thode pour ï¿½viter un mouvement de camï¿½ra brusque !
         }
     }
 

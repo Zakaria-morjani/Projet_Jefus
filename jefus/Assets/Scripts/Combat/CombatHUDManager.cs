@@ -417,6 +417,11 @@ public class CombatHUDManager : MonoBehaviour
 
     public void UpdateHeroHealthBar()
     {
+        if (heroVisual == null)
+            heroVisual = heroObject != null ? heroObject.GetComponentInChildren<HeroVisual>()
+                                            : FindFirstObjectByType<HeroVisual>();
+        if (heroVisual != null && heroMaxHealth == 0)
+            heroMaxHealth = heroVisual.maxHealth;
         if (heroVisual != null && heroHealthSlider != null && heroMaxHealth > 0)
             heroHealthSlider.value = (float)heroVisual.health / heroMaxHealth;
     }
@@ -625,25 +630,29 @@ public class CombatHUDManager : MonoBehaviour
 
     public void RefreshHUD()
     {
-        if (heroObject != null)
+        // Fallback : si heroObject n'est pas assigné dans l'Inspector (héros arrivé
+        // par DontDestroyOnLoad sur la map snow par ex.), on utilise le cache heroVisual.
+        HeroVisual hero = heroObject != null
+            ? heroObject.GetComponentInChildren<HeroVisual>()
+            : heroVisual;
+        if (hero == null) hero = FindFirstObjectByType<HeroVisual>();
+
+        if (hero != null)
         {
-            HeroVisual hero = heroObject.GetComponentInChildren<HeroVisual>();
-            if (hero != null)
-            {
-                if (heroHealthSlider != null)
-                    heroHealthSlider.value = hero.maxHealth > 0
-                        ? (float)hero.health / hero.maxHealth
-                        : 0f;
+            if (heroMaxHealth == 0) heroMaxHealth = hero.maxHealth;
+            if (heroHealthSlider != null)
+                heroHealthSlider.value = hero.maxHealth > 0
+                    ? (float)hero.health / hero.maxHealth
+                    : 0f;
 
-                if (heroHealthText != null)
-                    heroHealthText.text = $"Vie : {hero.health}";
+            if (heroHealthText != null)
+                heroHealthText.text = $"Vie : {hero.health}";
 
-                if (heroPAText != null)
-                    heroPAText.text = $"PA : {remainingPA}";
+            if (heroPAText != null)
+                heroPAText.text = $"PA : {remainingPA}";
 
-                if (heroPMText != null)
-                    heroPMText.text = $"PM : {(movementSystem != null ? movementSystem.RemainingPM : hero.movePoints)}";
-            }
+            if (heroPMText != null)
+                heroPMText.text = $"PM : {(movementSystem != null ? movementSystem.RemainingPM : hero.movePoints)}";
         }
 
         // ── OPP (droite) — toujours utiliser le monstre actif ──
