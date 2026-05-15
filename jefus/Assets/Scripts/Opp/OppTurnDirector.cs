@@ -41,7 +41,11 @@ public class OppTurnDirector : MonoBehaviour
     private IEnumerator TourAgressif()
     {
         yield return StartCoroutine(movement.SeRapprocher(heroVisual.currentCell, oppVisual.movePoints));
-        yield return StartCoroutine(actions.AttaquerCAC(oppVisual.actionPoints));
+
+        if (gridHelper.IsAtMelee(oppVisual.currentCell, heroVisual.currentCell))
+            yield return StartCoroutine(actions.AttaquerCAC(oppVisual.actionPoints));
+        else if (gridHelper.IsAtRange(oppVisual.currentCell, heroVisual.currentCell, oppVisual.rangedRange))
+            yield return StartCoroutine(actions.AttaquerDistance(oppVisual.actionPoints));
     }
 
     private IEnumerator TourDefensif()
