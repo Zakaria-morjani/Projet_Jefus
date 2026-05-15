@@ -12,6 +12,8 @@ public class HeroVisual : MonoBehaviour
     public int actionPoints = 2;
     public int damage = 5;
     public int maxHealth = 25;
+    [Header("Effets Visuels")]
+    public ParticleSystem healParticles; 
     public int health = 25;
 
     public Vector2Int currentCell { get; private set; }
@@ -147,7 +149,10 @@ public class HeroVisual : MonoBehaviour
     {
         animator.SetBool("IsWalking", false);
     }
-
+    public int GetBaseActionPoints()
+    {
+        return baseActionPoints;
+    }
     // ─────────────────────────────────────────
     // RÉACTION AUX ATTAQUES
     // ─────────────────────────────────────────
@@ -232,4 +237,25 @@ public class HeroVisual : MonoBehaviour
         if (health <= 0)
             StartCoroutine(DieAndTriggerDefeat());
     }
+
+    // ─────────────────────────────────────────
+    // SOIN
+    // ─────────────────────────────────────────
+    public void Heal(int amount)
+    {
+        if (health <= 0) return; // Un héros mort ne se soigne pas
+
+        health += amount;
+        health = Mathf.Min(health, maxHealth); // On s'assure de ne pas dépasser le max
+
+        Debug.Log($"[HeroVisual] Héros soigné de {amount} PV. HP actuels : {health}");
+
+        if (healParticles != null)
+        {
+            healParticles.Play();
+        }
+        // On prévient l'UI de se mettre à jour
+        CombatHUDManager.Instance?.UpdateHealthBars();
+    }
 }
+

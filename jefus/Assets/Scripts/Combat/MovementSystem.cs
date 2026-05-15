@@ -66,6 +66,22 @@ public class MovementSystem : MonoBehaviour
         bonusPM = 0;
     }
 
+    // ── CHEAT : ajoute des PM immédiatement et recalcule le surlignage ──────
+    public void CheatAddPM(int amount)
+    {
+        remainingPM += amount;
+        bonusPM     += amount;
+        if (isActive && heroVisual != null)
+            CalculateAndHighlight();
+    }
+
+    public void CheatSetPM(int target)
+    {
+        remainingPM = target;
+        if (isActive && heroVisual != null)
+            CalculateAndHighlight();
+    }
+
     // Réaffiche les cases bleues de déplacement.
     // Appelé par CombatHUDManager quand le mode sort est annulé.
     public void ReshowHighlights()
@@ -257,6 +273,9 @@ public class MovementSystem : MonoBehaviour
     {
         BFS(heroVisual.currentCell, remainingPM, out reachableWithCost, out reachableParent);
 
+        combatGridView.ClearHighlights();
+        BFS(heroVisual.currentCell, remainingPM, out reachableWithCost, out reachableParent);
+
         // HighlightCells attend une List<Vector2Int> des coordonnées
         combatGridView.HighlightCells(
             new List<Vector2Int>(reachableWithCost.Keys),
@@ -300,5 +319,31 @@ public class MovementSystem : MonoBehaviour
         }
 
         costs.Remove(startCell);
+    }
+    // ─────────────────────────────────────────
+    // MODIFICATION PM EXTERNE (Conversion PM -> PA)
+    // ─────────────────────────────────────────
+    public void ConsumePM(int amount)
+    {
+        if (remainingPM >= amount)
+        {
+            remainingPM -= amount;
+            Debug.Log($"[MovementSystem] {amount} PM sacrifiés. PM restants : {remainingPM}");
+
+            if (remainingPM > 0)
+            {
+                // On recalcule la zone bleue avec les nouveaux PM
+                CalculateAndHighlight();
+                isActive = true;
+            }
+            else
+            {
+                // Plus de PM, on efface tout
+                isActive = false;
+                combatGridView.ClearHighlights();
+                reachableWithCost.Clear();
+                reachableParent.Clear();
+            }
+        }
     }
 }

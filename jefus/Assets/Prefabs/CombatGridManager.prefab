@@ -1,0 +1,109 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7556493883896345015
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1256744375131538481}
+  - component: {fileID: 6741893647718717057}
+  - component: {fileID: 7352452937504663041}
+  - component: {fileID: 168855398395831106}
+  m_Layer: 0
+  m_Name: CombatGridManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1256744375131538481
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7556493883896345015}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.41622, y: -2.65592, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6741893647718717057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7556493883896345015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60db93540e0638549b7be9d5f548ef43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  config: {fileID: 11400000, guid: 3676715a6a82dbb45a9e579053710fc0, type: 2}
+  groundTilemap: {fileID: 0}
+  obstacleTilemaps:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  unityGrid: {fileID: 0}
+  combatCamera: {fileID: 0}
+  topRowsToRemove: 1
+  bottomRowsToRemove: 0
+  hudBottomFraction: 0.28
+--- !u!114 &7352452937504663041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7556493883896345015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b248ef64aad4ad143b9a30b000da0339, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  combatGrid: {fileID: 6741893647718717057}
+  normalBorderColor: {r: 0.13181019, g: 0, b: 1, a: 0.8784314}
+  obstacleBorderColor: {r: 1, g: 0.042452812, b: 0.042452812, a: 0.8352941}
+  bonusBorderColor: {r: 1, g: 0.85, b: 0, a: 0.8}
+  moveHighlightColor: {r: 0.2, g: 0.5, b: 1, a: 0.4}
+  spellHighlightColor: {r: 1, g: 0.2, b: 0.2, a: 0.4}
+  sortingOrder: 2
+--- !u!114 &168855398395831106
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7556493883896345015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1012bc256d7c8d49a73df023efe6017, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  combatGrid: {fileID: 6741893647718717057}
+  combatGridView: {fileID: 7352452937504663041}
+  heroObject: {fileID: 0}
+  oppVariants:
+  - {fileID: 0}
+  - {fileID: 0}
+  config: {fileID: 11400000, guid: 3676715a6a82dbb45a9e579053710fc0, type: 2}
+  cameraFollow: {fileID: 0}
+  movementSystem: {fileID: 0}
+  combatHUD: {fileID: 0}
+  combatEndScreen: {fileID: 0}
+  combatVignette: {fileID: 0}
+  objectsToHideDuringCombat:
+  - {fileID: 0}
+  - {fileID: 0}
+  combatTriggerDistance: 3
+  combatZoomSize: 7
+  cameraYOffset: 1.75
+  animationDuration: 0.5

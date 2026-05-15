@@ -281,6 +281,7 @@ GameObject:
   - component: {fileID: 5894128646609609072}
   - component: {fileID: 344278166810542422}
   - component: {fileID: 2080847831564881886}
+  - component: {fileID: 31091690467099813}
   m_Layer: 0
   m_Name: NPC
   m_TagString: Untagged
@@ -298,7 +299,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 4, y: 4, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2590880331991823280}
@@ -347,7 +348,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 3
   m_Sprite: {fileID: -2478889539282618257, guid: ad91f13132d52364fbe47163505f1c11, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -373,7 +374,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroObject: {fileID: 0}
   questionMark: {fileID: 4905380626905768085}
-  interactButton: {fileID: 0}
-  dialoguePanel: {fileID: 0}
-  dialogueText: {fileID: 0}
   interactRadius: 2.5
+  npcName: Villageois
+  zombieKingObject: {fileID: 0}
+--- !u!114 &31091690467099813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8416137026660396030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f71adf1fc19963a478515b3ca22e5cec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetMonsterTag: Zombie
+  killsRequired: 3
+  quest2MonsterTag: Goblin
+  quest2KillsRequired: 1
+  quest3MonsterTag: ZombieKing

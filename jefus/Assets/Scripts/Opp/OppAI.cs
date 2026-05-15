@@ -112,7 +112,7 @@ public class OppAI : MonoBehaviour
     private IEnumerator TurnCoroutine()
     {
         isTakingTurn = true;
-        CombatHUDManager.Instance?.SetButtonsInteractable(false);
+        CombatHUDManager.Instance.RefreshButtonsState();
 
         yield return new WaitForSeconds(turnStartDelay);
 
