@@ -75,6 +75,19 @@ public class CheatManager : MonoBehaviour
             return;
         }
 
+        if (!CombatManager.PlayerCanAct)
+        {
+            Debug.LogWarning("[CHEAT F3] Impossible : ce n'est pas le tour du joueur.");
+            return;
+        }
+
+        MovementSystem ms = Object.FindFirstObjectByType<MovementSystem>();
+        if (ms != null && ms.IsHeroMoving)
+        {
+            Debug.LogWarning("[CHEAT F3] Impossible : le héros est en déplacement.");
+            return;
+        }
+
         GameObject opp = GridCombatManager.Instance?.CurrentOppObject;
         if (opp == null) { Debug.LogWarning("[CHEAT F3] Aucun ennemi actif trouvé."); return; }
 
