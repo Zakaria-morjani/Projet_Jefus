@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using TMPro;
 
 public class CreditsScreen : MonoBehaviour
@@ -157,7 +158,17 @@ public class CreditsScreen : MonoBehaviour
             yield return null;
         }
 
-        Destroy(gameObject);
+        // Détruire tous les objets DontDestroyOnLoad (singletons persistants)
+        // pour repartir d'un état vraiment vierge
+        var temp = new GameObject();
+        DontDestroyOnLoad(temp);
+        var ddolScene = temp.scene;
+        Destroy(temp);
+        foreach (var root in ddolScene.GetRootGameObjects())
+            Destroy(root);
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(0);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

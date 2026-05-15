@@ -53,8 +53,17 @@ public class MenuManager : Singleton<MenuManager>
             volumeSlider.onValueChanged.AddListener(delegate { SetVolume(); });
         }
 
-        if (musiqueMenu != null && volumeSlider != null)
-            musiqueMenu.volume = volumeSlider.value;
+        if (musiqueMenu != null)
+        {
+            AudioClip debut = Resources.Load<AudioClip>("debut");
+            if (debut != null)
+            {
+                musiqueMenu.clip = debut;
+                musiqueMenu.Play();
+            }
+            if (volumeSlider != null)
+                musiqueMenu.volume = volumeSlider.value;
+        }
 
         if (sliderSFX == null)
             throw new Exception("sliderSFX null");

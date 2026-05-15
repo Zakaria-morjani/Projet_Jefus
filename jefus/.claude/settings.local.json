@@ -30,7 +30,8 @@
       "Bash(xargs grep -l \"AudioSource\\\\|PlayOneShot\\\\|AudioClip\")",
       "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\533\\\\Documents\\\\GitHub\\\\Projet_Jefus\\\\jefus\\\\Assets\\\\Scripts\" -Recurse -Filter \"*.cs\")",
       "Bash(Select-Object -Property FullName)",
-      "Bash(Sort-Object FullName)"
+      "Bash(Sort-Object FullName)",
+      "Bash(xargs grep -l \"Menu\")"
     ]
   }
 }
