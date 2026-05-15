@@ -43,6 +43,7 @@ public class GridCombatManager : MonoBehaviour
     private bool isInCombat = false;
     private Vector3 preCombatHeroPosition;
     private Vector3 preCombatOppPosition;
+    private bool[] oppVariantsInitialActive;
     Camera mainCam;
 
     void Awake()
@@ -56,6 +57,15 @@ public class GridCombatManager : MonoBehaviour
         SetGridVisible(false);
         if (combatHUD != null)
             combatHUD.SetActive(false);
+
+        // Mémorise quels monstres étaient actifs au démarrage pour ne pas
+        // réactiver ceux qui démarrent cachés (ex : ZombieKing).
+        if (oppVariants != null)
+        {
+            oppVariantsInitialActive = new bool[oppVariants.Length];
+            for (int i = 0; i < oppVariants.Length; i++)
+                oppVariantsInitialActive[i] = oppVariants[i] != null && oppVariants[i].activeSelf;
+        }
 
         // Le héros peut arriver par téléportation (DontDestroyOnLoad) et ne pas
         // être assigné dans l'Inspector de Map 2 — on le trouve via son tag.
@@ -221,11 +231,16 @@ public class GridCombatManager : MonoBehaviour
         if (!isInCombat) return;
         isInCombat = false;
 
-        // Remettre tous les monstres visibles (sauf ceux en cours de respawn)
+        // Remettre visibles uniquement les monstres qui étaient actifs au démarrage
+        // (évite de réafficher des boss comme ZombieKing qui démarrent cachés).
         if (oppVariants != null)
-            foreach (GameObject opp in oppVariants)
-                if (opp != null && opp != oppObject)
+            for (int i = 0; i < oppVariants.Length; i++)
+            {
+                GameObject opp = oppVariants[i];
+                bool wasInitiallyActive = oppVariantsInitialActive != null && oppVariantsInitialActive[i];
+                if (opp != null && opp != oppObject && wasInitiallyActive)
                     opp.SetActive(true);
+            }
 
         SetGridVisible(false);
 
