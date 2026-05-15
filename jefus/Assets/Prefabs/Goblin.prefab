@@ -13,9 +13,14 @@ GameObject:
   - component: {fileID: 3156177435502164781}
   - component: {fileID: 6260057754381539166}
   - component: {fileID: 1126639147640458847}
+  - component: {fileID: 591673858781458899}
+  - component: {fileID: 4596282835990171481}
+  - component: {fileID: 2775623979039572327}
+  - component: {fileID: 7043193638144960933}
+  - component: {fileID: 2599708118830045150}
   m_Layer: 0
   m_Name: Goblin
-  m_TagString: Untagged
+  m_TagString: Goblin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -30,7 +35,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 10.29405, y: -6.29326, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 4, y: 4, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -78,7 +83,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 3
   m_Sprite: {fileID: 4723107735738678597, guid: 31c3d2f2a383d6d44a4a55c45455be5e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -149,7 +154,73 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   combatGrid: {fileID: 0}
   heroObject: {fileID: 0}
+  rangedProjectilePrefab: {fileID: 5634891265676322216, guid: 5ff2bc024f4e3424f8a004d87b3f8269, type: 3}
   defenseChance: 0.3
   turnStartDelay: 1
   stepDuration: 0.4
   pauseBeforeAction: 0.3
+  rangedProjectileDelay: 1.2
+--- !u!114 &591673858781458899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3354284847361536981}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04a87e007ae280846a6b2acdea95f912, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &4596282835990171481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3354284847361536981}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35c7d9bfa1d03e1498d0a54f6c9a548d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  debugForceCoince: 0
+--- !u!114 &2775623979039572327
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3354284847361536981}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 880ffa02ba6311e47b4dfda9e01b7fc8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  combatGrid: {fileID: 0}
+  stepDuration: 0.4
+--- !u!114 &7043193638144960933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3354284847361536981}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 394ba688bcd96eb40b102ee9702ee0f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  combatGrid: {fileID: 0}
+--- !u!114 &2599708118830045150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3354284847361536981}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d5bba00433d5c5479985a97291e473b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

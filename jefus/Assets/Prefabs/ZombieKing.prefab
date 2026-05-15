@@ -14,13 +14,18 @@ GameObject:
   - component: {fileID: 4650100734114221275}
   - component: {fileID: 8616023691305260561}
   - component: {fileID: 5466632525292118885}
+  - component: {fileID: 2125083230441678503}
+  - component: {fileID: 5250183461053358010}
+  - component: {fileID: 8810733241987185218}
+  - component: {fileID: 6960587096245477427}
+  - component: {fileID: 1870400016230337201}
   m_Layer: 0
   m_Name: ZombieKing
-  m_TagString: Untagged
+  m_TagString: ZombieKing
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &7247882213194451494
 Transform:
   m_ObjectHideFlags: 0
@@ -29,7 +34,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7190907072132973985}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -11.07438, y: 7.79716, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -133,7 +138,7 @@ MonoBehaviour:
   maxHealth: 20
   meleeDamage: 7
   meleePACost: 3
-  rangedDamage: 5
+  rangedDamage: 3
   rangedPACost: 2
   rangedRange: 5
 --- !u!114 &8616023691305260561
@@ -167,7 +172,73 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   combatGrid: {fileID: 0}
   heroObject: {fileID: 0}
+  rangedProjectilePrefab: {fileID: 0}
   defenseChance: 0.3
   turnStartDelay: 1
   stepDuration: 0.4
   pauseBeforeAction: 0.3
+  rangedProjectileDelay: 0.6
+--- !u!114 &2125083230441678503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7190907072132973985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04a87e007ae280846a6b2acdea95f912, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &5250183461053358010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7190907072132973985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d5bba00433d5c5479985a97291e473b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &8810733241987185218
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7190907072132973985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 394ba688bcd96eb40b102ee9702ee0f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  combatGrid: {fileID: 0}
+--- !u!114 &6960587096245477427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7190907072132973985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 880ffa02ba6311e47b4dfda9e01b7fc8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  combatGrid: {fileID: 0}
+  stepDuration: 0.4
+--- !u!114 &1870400016230337201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7190907072132973985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35c7d9bfa1d03e1498d0a54f6c9a548d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  debugForceCoince: 0
