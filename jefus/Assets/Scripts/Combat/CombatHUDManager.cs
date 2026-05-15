@@ -500,6 +500,14 @@ public class CombatHUDManager : MonoBehaviour
         Debug.Log($"[HUD] ✦ Bonus PA +{value}. Bonus total : {bonusPA}. PA restants : {remainingPA}");
     }
 
+    public void CheatSetPA(int target)
+    {
+        remainingPA = target;
+        currentPA   = Mathf.Max(currentPA, target);
+        RefreshHUD();
+        Debug.Log($"[HUD] ✦ Cheat PA → {target}. PA restants : {remainingPA}");
+    }
+
     public void AddBonusDamage(int value) { bonusSpellDamage += value; }
 
     public void QuitCombat() { GridCombatManager.Instance?.ExitCombat(); }
