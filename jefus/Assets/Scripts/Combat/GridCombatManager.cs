@@ -530,6 +530,9 @@ public class GridCombatManager : MonoBehaviour
         oppObject.SetActive(false);
         yield return new WaitForSeconds(5f);
 
+        // Si un nouveau combat a été lancé entre-temps, ne pas écraser la position combat
+        if (isInCombat) yield break;
+
         oppObject.transform.position = preCombatOppPosition;
         oppObject.GetComponentInChildren<OppVisual>()?.ResetStats();
         oppObject.SetActive(true);
