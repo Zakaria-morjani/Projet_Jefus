@@ -48,6 +48,12 @@ public class SoundManager : MonoBehaviour
 
     public void StopAndPlayQuestComplete() => PlayMusic(questCompleteClipName);
 
+    public void StopMusic()
+    {
+        StopAllCoroutines();
+        _audioSource.Stop();
+    }
+
     public void PlayVictory()
     {
         _audioSource.volume = 0.2f;

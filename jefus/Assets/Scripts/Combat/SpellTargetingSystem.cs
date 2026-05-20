@@ -39,7 +39,10 @@ public class SpellTargetingSystem : MonoBehaviour
     public void ActivateSpell(int index, int bonusDamage)
     {
         if (movementSystem != null && movementSystem.IsHeroMoving) return;
-        HeroVisual heroViz = heroObject.GetComponentInChildren<HeroVisual>();
+        // heroObject peut être null sur les scènes où le héros est importé (DontDestroyOnLoad)
+        HeroVisual heroViz = heroObject != null
+            ? heroObject.GetComponentInChildren<HeroVisual>()
+            : Object.FindFirstObjectByType<HeroVisual>();
         if (heroViz == null || combatGrid == null || combatGridView == null) return;
 
         IsSpellMode       = true;
@@ -77,7 +80,9 @@ public class SpellTargetingSystem : MonoBehaviour
         OppVisual opp        = activeOpp?.GetComponentInChildren<OppVisual>();
         if (opp == null || opp.currentCell != targetCell) return;
 
-        HeroVisual heroViz = heroObject.GetComponentInChildren<HeroVisual>();
+        HeroVisual heroViz = heroObject != null
+            ? heroObject.GetComponentInChildren<HeroVisual>()
+            : Object.FindFirstObjectByType<HeroVisual>();
         OppAI oppAI        = activeOpp.GetComponent<OppAI>();
         int dist           = heroViz != null
             ? Mathf.Abs(heroViz.currentCell.x - opp.currentCell.x) + Mathf.Abs(heroViz.currentCell.y - opp.currentCell.y)
