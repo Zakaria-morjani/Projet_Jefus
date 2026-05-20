@@ -8522,6 +8522,18 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6462825876946561775, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
+      propertyPath: combatGrid
+      value: 
+      objectReference: {fileID: 1277490714}
+    - target: {fileID: 6462825876946561775, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
+      propertyPath: combatGridView
+      value: 
+      objectReference: {fileID: 1277490713}
+    - target: {fileID: 6462825876946561775, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
+      propertyPath: movementSystem
+      value: 
+      objectReference: {fileID: 295429326}
     - target: {fileID: 7292073221573207082, guid: bcd5170a2e0126b47b5e210ae63a49ba, type: 3}
       propertyPath: m_Name
       value: CombatMenuCanvas
@@ -263835,6 +263847,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 344278166810542422, guid: 0e632fd58f5fd004b8ed2a231566ae81, type: 3}
+      propertyPath: m_SortingOrder
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 5894128646609609072, guid: 0e632fd58f5fd004b8ed2a231566ae81, type: 3}
       propertyPath: m_LocalPosition.x
       value: -3.2773027

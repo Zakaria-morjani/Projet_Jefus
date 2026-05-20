@@ -42,11 +42,10 @@ public class OppVisual : MonoBehaviour
 
         if (animator == null)
             Debug.LogError("ANIMATOR OPP INTROUVABLE !");
-        else
-            Debug.Log("Animator Opp OK !");
+        // [nettoyage] log de succès retiré — inutile en production
     }
 
-    void Start() { }
+    // [nettoyage] void Start() vide retiré — aucune logique d'init nécessaire ici
 
     void Update()
     {
