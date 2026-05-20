@@ -26,6 +26,7 @@ public class CombatHUDManager : MonoBehaviour
     private SpellTargetingSystem spellSystem;
     private CombatButtonController buttonController;
     private TurnBannerController bannerController;
+    private Button quitButton;
 
     private HeroVisual heroVisual;
     private int heroMaxHealth;
@@ -77,8 +78,17 @@ public class CombatHUDManager : MonoBehaviour
     {
         Button endBtn = buttonController.EndTurnButton;
         if (endBtn == null) return;
-        Button quitBtn = endBtn.transform.parent?.Find("Quit_Button")?.GetComponent<Button>();
-        quitBtn?.onClick.AddListener(QuitCombat);
+        quitButton = endBtn.transform.parent?.Find("Quit_Button")?.GetComponent<Button>();
+        quitButton?.onClick.AddListener(QuitCombat);
+    }
+
+    // Quitter est autorisé seulement quand c'est le tour du joueur
+    // ET que le héros n'est pas en train de se déplacer (animation en cours).
+    private bool CanQuit()
+    {
+        if (!isHeroTurn) return false;
+        if (movementSystem != null && movementSystem.IsHeroMoving) return false;
+        return true;
     }
 
     private void TryActivateSpell(int index)
@@ -128,6 +138,7 @@ public class CombatHUDManager : MonoBehaviour
     private void OnEndTurnClicked()
     {
         if (!isHeroTurn) return;
+        if (movementSystem != null && movementSystem.IsHeroMoving) return;
         spellSystem.CancelSpellMode();
         CombatManager.Instance?.EndPlayerTurn();
     }
@@ -248,9 +259,18 @@ public class CombatHUDManager : MonoBehaviour
 
     public void RefreshButtonsState()
     {
+        // Mettre à jour le bouton Quitter indépendamment des autres boutons
+        if (quitButton != null)
+            quitButton.interactable = CanQuit();
+
         if (!isHeroTurn) { buttonController.DisableAll(); return; }
         int pm = movementSystem != null ? movementSystem.RemainingPM : 0;
         buttonController.RefreshButtons(remainingPA, pm, heroVisual, heroMaxHealth);
+
+        // Bloquer "Fin de tour" pendant que le héros se déplace
+        bool heroMoving = movementSystem != null && movementSystem.IsHeroMoving;
+        if (heroMoving && buttonController.EndTurnButton != null)
+            buttonController.EndTurnButton.interactable = false;
     }
 
     public void AddActionPoints(int value)
@@ -271,7 +291,11 @@ public class CombatHUDManager : MonoBehaviour
 
     public void AddBonusDamage(int value) => bonusSpellDamage += value;
 
-    public void QuitCombat() => GridCombatManager.Instance?.ExitCombat();
+    public void QuitCombat()
+    {
+        if (!CanQuit()) return;
+        GridCombatManager.Instance?.ExitCombat();
+    }
 
     public void ResetCombatBonuses()
     {
