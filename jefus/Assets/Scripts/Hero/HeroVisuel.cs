@@ -151,6 +151,7 @@ public class HeroVisual : MonoBehaviour
     {
         animator.SetBool("IsWalking", false);
     }
+
     public int GetBaseActionPoints()
     {
         return baseActionPoints;
