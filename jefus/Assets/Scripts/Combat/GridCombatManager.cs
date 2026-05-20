@@ -356,6 +356,16 @@ public class GridCombatManager : MonoBehaviour
         HeroVisual visual = heroObject.GetComponentInChildren<HeroVisual>();
         visual?.SetFaceTarget(null);
         visual?.ResetStats();
+
+        // Réinitialiser le scale X du héros — MovementSystem utilise localScale.x
+        // pour flipper le sprite en combat, HeroController utilise spriteRenderer.flipX
+        // en overworld. Si le scale reste négatif après le combat, les deux systèmes
+        // se contredisent et les directions sont inversées.
+        Transform heroTransform = visual != null ? visual.transform : heroObject.transform;
+        Vector3 scale = heroTransform.localScale;
+        scale.x = Mathf.Abs(scale.x);
+        heroTransform.localScale = scale;
+
         HeroController heroCtrl = heroObject.GetComponent<HeroController>();
         if (heroCtrl != null) heroCtrl.enabled = true;
         heroObject.transform.position = preCombatHeroPosition;
