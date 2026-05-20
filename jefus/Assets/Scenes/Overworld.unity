@@ -210,6 +210,10 @@ PrefabInstance:
       propertyPath: combatGrid
       value: 
       objectReference: {fileID: 1869651973}
+    - target: {fileID: 2924731495150145040, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
+      propertyPath: m_SortingOrder
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 3354284847361536981, guid: c59699a9ab3cc674e8ce64c0e26ea9ed, type: 3}
       propertyPath: m_Name
       value: Goblin
@@ -292,6 +296,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7637523900857783958, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
+      propertyPath: m_SortingOrder
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 8810733241987185218, guid: 48b09f62fb076b1418b6e7a954bb7b2a, type: 3}
       propertyPath: combatGrid
       value: 
@@ -356,7 +364,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3386476887549131984, guid: f4e278decddef78428570632a0e3e3e1, type: 3}
       propertyPath: requiredLevel
-      value: 3
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9005519677066097565, guid: f4e278decddef78428570632a0e3e3e1, type: 3}
       propertyPath: m_LocalPosition.x
@@ -684,6 +692,10 @@ PrefabInstance:
     - target: {fileID: 31091690467099813, guid: 96bb149bf070b0d488e1c8097c6cc661, type: 3}
       propertyPath: killsRequired
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 344278166810542422, guid: 96bb149bf070b0d488e1c8097c6cc661, type: 3}
+      propertyPath: m_SortingOrder
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 794803061227674166, guid: 96bb149bf070b0d488e1c8097c6cc661, type: 3}
       propertyPath: m_Camera
@@ -146411,6 +146423,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Opp
       objectReference: {fileID: 0}
+    - target: {fileID: 2792665489993223680, guid: ed7f0f85145384f44a67401e053c4d49, type: 3}
+      propertyPath: m_SortingOrder
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 3589771032390247829, guid: ed7f0f85145384f44a67401e053c4d49, type: 3}
       propertyPath: m_LocalPosition.x
       value: -7.21
@@ -227567,6 +227583,10 @@ PrefabInstance:
     - target: {fileID: 3173127960777993012, guid: 5e4aa45fe0143f34395e1413bc7b8548, type: 3}
       propertyPath: m_Name
       value: Hero
+      objectReference: {fileID: 0}
+    - target: {fileID: 5363727239441422963, guid: 5e4aa45fe0143f34395e1413bc7b8548, type: 3}
+      propertyPath: m_SortingOrder
+      value: 4
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
