@@ -4571,11 +4571,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9065108778915772461, guid: 0845b6b2d9c33324586427b51944618b, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -15
+      value: 97
       objectReference: {fileID: 0}
     - target: {fileID: 9065108778915772461, guid: 0845b6b2d9c33324586427b51944618b, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 425
+      value: 354
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 131485959064421975, guid: 0845b6b2d9c33324586427b51944618b, type: 3}
@@ -4585,9 +4585,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7807258475577967159, guid: 0845b6b2d9c33324586427b51944618b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 617910167}
-    - targetCorrespondingSourceObject: {fileID: 7807258475577967159, guid: 0845b6b2d9c33324586427b51944618b, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 617910169}
     - targetCorrespondingSourceObject: {fileID: 7807258475577967159, guid: 0845b6b2d9c33324586427b51944618b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 617910168}
@@ -34363,18 +34360,6 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &617910169
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 617910160}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dcf2f6ad03f6cac4fbabded02b4cecd1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
