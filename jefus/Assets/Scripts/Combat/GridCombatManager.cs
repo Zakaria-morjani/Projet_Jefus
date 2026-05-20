@@ -139,8 +139,11 @@ public class GridCombatManager : MonoBehaviour
         ApplyQuestBonuses();
         movementSystem?.ResetBonusPM();
         SetupFacingTargets();
-        CombatHUDManager.Instance?.ForceRefreshHUD();
+        // StartCombatActions en premier pour que StartMovementPhase initialise
+        // RemainingPM avant que ForceRefreshHUD le lise — sinon le HUD affiche
+        // l'ancienne valeur PM du combat précédent.
         StartCombatActions();
+        CombatHUDManager.Instance?.ForceRefreshHUD();
     }
 
     private void ApplyQuestBonuses()
