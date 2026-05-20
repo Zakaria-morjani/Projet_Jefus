@@ -131,14 +131,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   startCell: {x: 5, y: 5}
   cellSize: 1
-  movePoints: 3
-  actionPoints: 4
-  health: 45
-  maxHealth: 45
-  meleeDamage: 7
-  meleePACost: 3
-  rangedDamage: 3
-  rangedPACost: 2
+  movePoints: 4
+  actionPoints: 2
+  health: 55
+  maxHealth: 55
+  meleeDamage: 8
+  meleePACost: 1
+  rangedDamage: 5
+  rangedPACost: 1
   rangedRange: 5
 --- !u!114 &1126639147640458847
 MonoBehaviour:

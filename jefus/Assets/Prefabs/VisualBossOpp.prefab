@@ -165,14 +165,14 @@ MonoBehaviour:
   startCell: {x: 5, y: 5}
   cellSize: 1
   movePoints: 5
-  actionPoints: 2
-  health: 60
-  maxHealth: 60
-  meleeDamage: 15
-  meleePACost: 3
-  rangedDamage: 10
-  rangedPACost: 2
-  rangedRange: 5
+  actionPoints: 3
+  health: 130
+  maxHealth: 130
+  meleeDamage: 12
+  meleePACost: 1
+  rangedDamage: 8
+  rangedPACost: 1
+  rangedRange: 6
 --- !u!50 &-3813772683277186879
 Rigidbody2D:
   serializedVersion: 5
