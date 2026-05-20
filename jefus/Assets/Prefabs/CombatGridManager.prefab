@@ -13,6 +13,8 @@ GameObject:
   - component: {fileID: 7352452937504663041}
   - component: {fileID: 168855398395831106}
   - component: {fileID: 8667890741196631948}
+  - component: {fileID: 5228894090667400974}
+  - component: {fileID: 3253660133897047689}
   m_Layer: 0
   m_Name: CombatGridManager
   m_TagString: Untagged
@@ -96,7 +98,6 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
-  config: {fileID: 11400000, guid: 3676715a6a82dbb45a9e579053710fc0, type: 2}
   cameraFollow: {fileID: 0}
   movementSystem: {fileID: 0}
   combatHUD: {fileID: 0}
@@ -106,9 +107,6 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   combatTriggerDistance: 3
-  combatZoomSize: 7
-  cameraYOffset: 1.75
-  animationDuration: 0.5
 --- !u!114 &8667890741196631948
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -130,6 +128,33 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
-  zoomSize: 7
-  yOffset: -2
-  animDuration: 0.4
+  zoomSize: 8
+  yOffset: 1.75
+  animDuration: 0.2
+--- !u!114 &5228894090667400974
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7556493883896345015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4e01bb49a8b5b4f9ae4f4b0d74630e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &3253660133897047689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7556493883896345015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89572963d17a63d48bdc9dd55748825a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  combatZoomSize: 7
+  cameraYOffset: 1.75
+  animationDuration: 0.5

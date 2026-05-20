@@ -115,7 +115,7 @@ public class MovementSystem : MonoBehaviour
     {
         if (!isActive) return;
         if (CombatManager.Instance != null && !CombatManager.PlayerCanAct) return;
-        if (CombatHUDManager.IsSpellMode) return; // le sort prend le contrôle du clic
+        if (SpellTargetingSystem.IsSpellMode) return; // le sort prend le contrôle du clic
 
         if (Input.GetMouseButtonDown(0))
             HandleClick();
