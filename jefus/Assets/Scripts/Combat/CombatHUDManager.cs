@@ -138,6 +138,7 @@ public class CombatHUDManager : MonoBehaviour
     private void OnEndTurnClicked()
     {
         if (!isHeroTurn) return;
+        if (movementSystem != null && movementSystem.IsHeroMoving) return;
         spellSystem.CancelSpellMode();
         CombatManager.Instance?.EndPlayerTurn();
     }
@@ -265,6 +266,11 @@ public class CombatHUDManager : MonoBehaviour
         if (!isHeroTurn) { buttonController.DisableAll(); return; }
         int pm = movementSystem != null ? movementSystem.RemainingPM : 0;
         buttonController.RefreshButtons(remainingPA, pm, heroVisual, heroMaxHealth);
+
+        // Bloquer "Fin de tour" pendant que le héros se déplace
+        bool heroMoving = movementSystem != null && movementSystem.IsHeroMoving;
+        if (heroMoving && buttonController.EndTurnButton != null)
+            buttonController.EndTurnButton.interactable = false;
     }
 
     public void AddActionPoints(int value)
