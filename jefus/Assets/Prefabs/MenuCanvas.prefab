@@ -3793,6 +3793,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3316822442206356228}
   - component: {fileID: 8612759161630809586}
+  - component: {fileID: 1948372605843917284}
   m_Layer: 5
   m_Name: Toggle_FullScreen
   m_TagString: Untagged
@@ -3869,6 +3870,18 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_IsOn: 1
+--- !u!114 &1948372605843917284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7575214478487421451}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3e7c4f1a92d5e084f6b1c3d7a8e2f50, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &7618126085118420072
 GameObject:
   m_ObjectHideFlags: 0
