@@ -244,16 +244,24 @@ public class CombatHUDManager : MonoBehaviour
 
     public void ForceRefreshHUD()
     {
-        if (heroVisual == null) heroVisual = FindFirstObjectByType<HeroVisual>();
+        // Priorité : GetComponentInChildren (trouve même les enfants inactifs),
+        // contrairement à FindFirstObjectByType qui ignore les objets inactifs.
+        if (heroVisual == null)
+            heroVisual = heroObject != null
+                ? heroObject.GetComponentInChildren<HeroVisual>()
+                : FindFirstObjectByType<HeroVisual>();
         if (heroVisual != null)
         {
-            remainingPA = heroVisual.actionPoints + bonusPA;
+            heroMaxHealth = heroVisual.maxHealth;
+            remainingPA   = heroVisual.actionPoints + bonusPA;
         }
         isHeroTurn       = false;
         isAutoEndingTurn = false;
         UpdatePAText();
         UpdatePMText();
-        UpdateHealthBars();
+        // RefreshHUD met à jour slider + texte PV via UpdateHeroStats,
+        // contrairement à UpdateHealthBars qui ne touche pas au texte.
+        RefreshHUD();
         RefreshButtonsState();
     }
 

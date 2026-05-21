@@ -72,9 +72,14 @@ public class MenuManager : Singleton<MenuManager>
         sliderSFX.onValueChanged.AddListener(delegate { SetVolumeSFX(); });
 
         if (toggleFullScreen != null)
-            toggleFullScreen.isOn = Screen.fullScreen;
-
-
+        {
+            // Applique la preference sauvegardee
+            bool savedFullScreen = PlayerPrefs.GetInt("FullScreen", Screen.fullScreen ? 1 : 0) == 1;
+            Screen.fullScreen = savedFullScreen;
+            toggleFullScreen.isOn = savedFullScreen;
+            // Connecte le toggle : chaque clic bascule plein ecran / fenetré
+            toggleFullScreen.onValueChanged.AddListener(SetFullScreen);
+        }
     }
 
     public void SetVolume()
@@ -93,10 +98,18 @@ public class MenuManager : Singleton<MenuManager>
         SoundManager.Instance.SfxVolume = sliderSFX.value;
     }
 
+    // Appele par le Toggle (onValueChanged) — isFullScreen = etat du toggle
+    public void SetFullScreen(bool isFullScreen)
+    {
+        Screen.fullScreen = isFullScreen;
+        PlayerPrefs.SetInt("FullScreen", isFullScreen ? 1 : 0);
+    }
+
+    // Garde l'ancienne methode au cas ou elle est appelee dans l'Inspecteur
     public void ToggleFullScreen()
     {
-        Screen.fullScreen = !Screen.fullScreen;
-        PlayerPrefs.SetInt("FullScreen", Screen.fullScreen ? 1 : 0);
+        SetFullScreen(!Screen.fullScreen);
+        if (toggleFullScreen != null) toggleFullScreen.isOn = Screen.fullScreen;
     }
 
     public void LangueFR()
