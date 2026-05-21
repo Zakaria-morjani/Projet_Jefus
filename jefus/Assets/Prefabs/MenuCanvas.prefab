@@ -4188,7 +4188,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcf2f6ad03f6cac4fbabded02b4cecd1, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  duration: 1.5
+  duration: 10
   startScale: 0.3
 --- !u!95 &131485959064421975
 Animator:
