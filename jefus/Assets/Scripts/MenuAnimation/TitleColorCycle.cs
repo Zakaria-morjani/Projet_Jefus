@@ -1,35 +1,48 @@
-﻿using UnityEngine;
-using TMPro;
+using UnityEngine;
 
+// Attache ce script directement sur l'objet Tittle.
+// Il fait apparaitre le titre avec un effet de zoom + fondu
+// sans utiliser l'Animator (Time.timeScale = 0 au menu).
 public class TitleColorCycle : MonoBehaviour
 {
-    private Transform tittle;
-    private TextMeshProUGUI titleText;
+    [SerializeField] private float duration = 1.5f;
+    [SerializeField] private float startScale = 0.3f;
+
+    private CanvasGroup canvasGroup;
+    private RectTransform rectTransform;
+    private Vector3 targetScale;
     private float timer = 0f;
-    private bool anime = true;
-    private float fontSizeDepart = 0f;
-    private float fontSizeFin = 117.62f;
+    private bool animating = true;
 
     void Start()
     {
-        tittle = transform.Find("Tittle");
-        titleText = tittle.GetComponentInChildren<TextMeshProUGUI>();
-        titleText.fontSize = 0f;
+        canvasGroup  = GetComponent<CanvasGroup>();
+        rectTransform = GetComponent<RectTransform>();
+
+        // Memorise la taille finale definie dans l'inspecteur
+        targetScale = rectTransform.localScale;
+
+        // Demarre petit et invisible
+        rectTransform.localScale = targetScale * startScale;
+        if (canvasGroup != null)
+            canvasGroup.alpha = 0f;
     }
 
     void Update()
     {
-        if (titleText == null) return;
+        if (!animating) return;
 
-        if (anime)
-        {
-            timer += Time.deltaTime * 2f;
-            titleText.fontSize = Mathf.Lerp(fontSizeDepart, fontSizeFin, timer);
-            if (timer >= 1f)
-            {
-                titleText.fontSize = fontSizeFin;
-                anime = false;
-            }
-        }
+        // unscaledDeltaTime ignore le Time.timeScale = 0 du menu
+        timer += Time.unscaledDeltaTime;
+        float t      = Mathf.Clamp01(timer / duration);
+        float smooth = Mathf.SmoothStep(0f, 1f, t);
+
+        rectTransform.localScale = Vector3.Lerp(targetScale * startScale, targetScale, smooth);
+
+        if (canvasGroup != null)
+            canvasGroup.alpha = smooth;
+
+        if (t >= 1f)
+            animating = false;
     }
 }

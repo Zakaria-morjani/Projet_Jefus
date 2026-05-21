@@ -4513,6 +4513,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: MenuCanvas
       objectReference: {fileID: 0}
+    - target: {fileID: 3721948560194837291, guid: 0845b6b2d9c33324586427b51944618b, type: 3}
+      propertyPath: duration
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 3721948560194837291, guid: 0845b6b2d9c33324586427b51944618b, type: 3}
+      propertyPath: startScale
+      value: 0.3
+      objectReference: {fileID: 0}
     - target: {fileID: 4368599400590327688, guid: 0845b6b2d9c33324586427b51944618b, type: 3}
       propertyPath: m_enableVertexGradient
       value: 0
@@ -4589,17 +4597,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 354
       objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 131485959064421975, guid: 0845b6b2d9c33324586427b51944618b, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 7807258475577967159, guid: 0845b6b2d9c33324586427b51944618b, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 617910167}
-    - targetCorrespondingSourceObject: {fileID: 7807258475577967159, guid: 0845b6b2d9c33324586427b51944618b, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 617910168}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0845b6b2d9c33324586427b51944618b, type: 3}
 --- !u!1 &368244275
 GameObject:
@@ -34328,50 +34329,6 @@ TilemapCollider2D:
   m_MaximumTileChangeCount: 1000
   m_ExtrusionFactor: 0
   m_UseDelaunayMesh: 0
---- !u!1 &617910160 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7807258475577967159, guid: 0845b6b2d9c33324586427b51944618b, type: 3}
-  m_PrefabInstance: {fileID: 291067148}
-  m_PrefabAsset: {fileID: 0}
---- !u!111 &617910167
-Animation:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 617910160}
-  m_Enabled: 1
-  serializedVersion: 4
-  m_Animation: {fileID: 7400000, guid: 41cd3425f77409f4d9ddd11da08174d0, type: 2}
-  m_Animations:
-  - {fileID: 7400000, guid: 41cd3425f77409f4d9ddd11da08174d0, type: 2}
-  m_WrapMode: 0
-  m_PlayAutomatically: 1
-  m_AnimatePhysics: 0
-  m_UpdateMode: 0
-  m_CullingType: 0
---- !u!95 &617910168
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 617910160}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 0}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0

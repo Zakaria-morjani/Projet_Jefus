@@ -4037,6 +4037,7 @@ GameObject:
   - component: {fileID: 4368599400590327688}
   - component: {fileID: 131485959064421975}
   - component: {fileID: 5004426591161772961}
+  - component: {fileID: 3721948560194837291}
   m_Layer: 5
   m_Name: Tittle
   m_TagString: Untagged
@@ -4162,6 +4163,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3721948560194837291
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7807258475577967159}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcf2f6ad03f6cac4fbabded02b4cecd1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  duration: 1.5
+  startScale: 0.3
 --- !u!95 &131485959064421975
 Animator:
   serializedVersion: 7
@@ -4172,9 +4187,9 @@ Animator:
   m_GameObject: {fileID: 7807258475577967159}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 8b31c68f3a2020b4fb3cab8f1926fdfc, type: 2}
+  m_Controller: {fileID: 0}
   m_CullingMode: 0
-  m_UpdateMode: 0
+  m_UpdateMode: 2
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
