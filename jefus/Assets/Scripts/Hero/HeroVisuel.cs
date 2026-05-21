@@ -26,6 +26,7 @@ public class HeroVisual : MonoBehaviour
     private HeroController heroController;
     private SpriteRenderer cachedSR;
     private OppVisual cachedOppForFacing;
+    private Coroutine flashCoroutine;
 
     void Start()
     {
@@ -150,6 +151,7 @@ public class HeroVisual : MonoBehaviour
     {
         animator.SetBool("IsWalking", false);
     }
+
     public int GetBaseActionPoints()
     {
         return baseActionPoints;
@@ -192,6 +194,8 @@ public class HeroVisual : MonoBehaviour
 
         health -= amount;
         health = Mathf.Max(0, health);
+        if (flashCoroutine != null) StopCoroutine(flashCoroutine);
+        flashCoroutine = StartCoroutine(FlashRed());
         PlayerStatsManager.Instance?.AddDamageTaken(amount);
         Debug.Log($"[HeroVisual] Héros reçoit {amount} dégâts. HP restants : {health}");
 
@@ -199,6 +203,13 @@ public class HeroVisual : MonoBehaviour
 
         if (health <= 0)
             StartCoroutine(DieAndTriggerDefeat());
+    }
+
+    private IEnumerator FlashRed()
+    {
+        if (cachedSR != null) cachedSR.color = Color.red;
+        yield return new WaitForSeconds(0.2f);
+        if (cachedSR != null) cachedSR.color = Color.white;
     }
 
     private IEnumerator DieAndTriggerDefeat()
@@ -246,6 +257,8 @@ public class HeroVisual : MonoBehaviour
 
         health -= amount;
         health = Mathf.Max(0, health);
+        if (flashCoroutine != null) StopCoroutine(flashCoroutine);
+        flashCoroutine = StartCoroutine(FlashRed());
         PlayerStatsManager.Instance?.AddDamageTaken(amount);
 
         CombatHUDManager.Instance?.RefreshHUD();

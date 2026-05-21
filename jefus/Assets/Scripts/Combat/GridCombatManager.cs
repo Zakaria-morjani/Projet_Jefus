@@ -307,7 +307,11 @@ public class GridCombatManager : MonoBehaviour
         if (neverRespawn)
         {
             oppObject.SetActive(false);
-            if (oppObject.CompareTag("BossOpp")) CreditsScreen.Show();
+            if (oppObject.CompareTag("BossOpp"))
+            {
+                SoundManager.Instance?.StopMusic();
+                CreditsScreen.Show();
+            }
         }
         else StartCoroutine(RespawnOppCoroutine());
     }
