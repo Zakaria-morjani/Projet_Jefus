@@ -259,7 +259,7 @@ MonoBehaviour:
   movePoints: 100
   actionPoints: 100
   damage: 5
-  maxHealth: 25
+  maxHealth: 50
   healParticles: {fileID: 1797596663789409329}
   health: 50
   isDefending: 1

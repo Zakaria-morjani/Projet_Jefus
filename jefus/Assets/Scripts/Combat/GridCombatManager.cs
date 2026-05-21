@@ -24,6 +24,12 @@ public class GridCombatManager : MonoBehaviour
     [SerializeField] private GameObject[] objectsToHideDuringCombat;
     [SerializeField] private float combatTriggerDistance = 3f;
 
+    [Header("Démarrage automatique")]
+    [Tooltip("Cocher si le combat doit démarrer automatiquement au chargement de la scène (ex: scène boss après portail)")]
+    [SerializeField] private bool startCombatOnLoad = false;
+    [Tooltip("Le monstre à affronter si startCombatOnLoad est coché")]
+    [SerializeField] private GameObject autoStartOpp;
+
     private CombatCharacterPlacer characterPlacer;
     private CombatCameraAnimator cameraAnimator;
     private GameObject oppObject;
@@ -57,6 +63,17 @@ public class GridCombatManager : MonoBehaviour
             heroObject = GameObject.FindWithTag("Player");
             if (heroObject == null) Debug.LogWarning("[GridCombatManager] Hero introuvable ! Vérifie le tag 'Player'.");
         }
+
+        // Démarrage automatique du combat (ex : scène boss après portail)
+        if (startCombatOnLoad && autoStartOpp != null)
+            StartCoroutine(AutoStartCombatRoutine());
+    }
+
+    // Attend une frame pour que tous les Start() s'exécutent avant de lancer le combat
+    private IEnumerator AutoStartCombatRoutine()
+    {
+        yield return null;
+        StartCombatWithMonster(autoStartOpp);
     }
 
     private GameObject GetNearbyOpp()
